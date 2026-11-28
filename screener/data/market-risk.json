@@ -1,28 +1,28 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-27T21:28:27.439554+00:00",
+  "generatedAt": "2026-11-28T21:29:45.114115+00:00",
   "items": {
     "nikkei": {
-      "date": "2026-11-26",
-      "value": 57499.16015625,
+      "date": "2026-11-27",
+      "value": 58711.109375,
       "status": "fresh",
       "stale": false,
       "source": "https://finance.yahoo.com/quote/^N225/history/",
-      "fetchedAt": "2026-11-27T21:28:27.439554+00:00",
-      "return5": -2.583887616166436,
-      "close": 57499.16015625,
-      "return20": -9.11863358857664,
-      "ma20": 60235.765234375,
+      "fetchedAt": "2026-11-28T21:29:45.114115+00:00",
+      "return5": -1.2332598093879765,
+      "close": 58711.109375,
+      "return20": -8.198183599797048,
+      "ma20": 59973.6111328125,
       "raw": true,
       "active": true,
       "recoveryDays": 0,
       "entry": "2026-10-13",
       "previous": {
-        "date": "2026-11-25",
-        "close": 57011.62109375,
-        "return5": -3.141004242690104,
-        "return20": -8.32618847966936,
-        "ma20": 60524.22578125,
+        "date": "2026-11-26",
+        "close": 57499.16015625,
+        "return5": -2.583887616166436,
+        "return20": -9.11863358857664,
+        "ma20": 60235.765234375,
         "raw": true,
         "active": true,
         "recoveryDays": 0,
@@ -30,13 +30,13 @@
       }
     },
     "vix": {
-      "date": "2026-11-26",
-      "value": 26.8,
+      "date": "2026-11-27",
+      "value": 23.81,
       "status": "fresh",
       "stale": false,
       "source": "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv",
-      "fetchedAt": "2026-11-27T21:28:27.722017+00:00",
-      "return5": -5.766526019690577
+      "fetchedAt": "2026-11-28T21:29:45.235440+00:00",
+      "return5": -33.65840066870995
     },
     "nasdaq": {
       "date": "2026-11-27",
@@ -44,7 +44,7 @@
       "status": "fresh",
       "stale": false,
       "source": "https://finance.yahoo.com/quote/^IXIC/history/",
-      "fetchedAt": "2026-11-27T21:28:28.849498+00:00",
+      "fetchedAt": "2026-11-28T21:29:46.150756+00:00",
       "return5": 1.0481958752346365
     }
   },
