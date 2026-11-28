@@ -2863,92 +2863,44 @@
    ]
   },
   "macro": {
-   "hash": "68060ade4c45590f151ff73f8bb7033cf6318212a7f40f61afcc151c23b533ad",
-   "date": "2026-11-27T21:28:17+00:00",
+   "hash": "a3fadaab951517b75773fcf02c8cb1a4feaf06cc6e899cd66d1a1cb84d25de3f",
+   "date": "2026-11-28T21:29:35+00:00",
    "count": 12,
    "comparison": true,
-   "previous_date": "2026-11-26T21:29:43+00:00",
+   "previous_date": "2026-11-27T21:28:17+00:00",
    "previous_label": "前回公開データ",
    "added": [],
    "removed": [],
    "changed": [
     {
-     "key": "DFII10",
-     "name": "米10年実質金利",
+     "key": "T10YIE",
+     "name": "米10年期待インフレ（BEI）",
      "changes": [
       {
        "field": "観測日",
-       "before": "2026-11-24",
-       "after": "2026-11-25"
+       "before": "2026-11-25",
+       "after": "2026-11-27"
       },
       {
        "field": "観測値",
-       "before": 2.79,
-       "after": 2.73
+       "before": 2.12,
+       "after": 2.15
       }
      ]
     },
     {
-     "key": "DGS10",
-     "name": "米10年国債利回り",
+     "key": "T10Y2Y",
+     "name": "米10年−2年金利差",
      "changes": [
       {
        "field": "観測日",
-       "before": "2026-11-24",
-       "after": "2026-11-25"
+       "before": "2026-11-25",
+       "after": "2026-11-27"
       },
       {
        "field": "観測値",
-       "before": 4.91,
-       "after": 4.85
-      }
-     ]
-    },
-    {
-     "key": "DGS2",
-     "name": "米2年国債利回り",
-     "changes": [
-      {
-       "field": "観測日",
-       "before": "2026-11-24",
-       "after": "2026-11-25"
-      },
-      {
-       "field": "観測値",
-       "before": 4.63,
-       "after": 4.61
-      }
-     ]
-    },
-    {
-     "key": "BAMLH0A0HYM2",
-     "name": "米HY信用スプレッド",
-     "changes": [
-      {
-       "field": "観測日",
-       "before": "2026-11-24",
-       "after": "2026-11-26"
-      },
-      {
-       "field": "観測値",
-       "before": 3.72,
-       "after": 3.77
-      }
-     ]
-    },
-    {
-     "key": "BAMLC0A4CBBB",
-     "name": "米BBB信用スプレッド",
-     "changes": [
-      {
-       "field": "観測日",
-       "before": "2026-11-24",
-       "after": "2026-11-26"
-      },
-      {
-       "field": "観測値",
-       "before": 1.22,
-       "after": 1.24
+       "before": 0.24,
+       "after": 0.25
       }
      ]
     },
@@ -2958,34 +2910,18 @@
      "changes": [
       {
        "field": "観測日",
-       "before": "2026-11-25",
-       "after": "2026-11-26"
-      },
-      {
-       "field": "観測値",
-       "before": 28.29,
-       "after": 26.8
-      }
-     ]
-    },
-    {
-     "key": "SP500",
-     "name": "S&P 500指数",
-     "changes": [
-      {
-       "field": "観測日",
-       "before": "2026-11-25",
+       "before": "2026-11-26",
        "after": "2026-11-27"
       },
       {
        "field": "観測値",
-       "before": 7182.7798,
-       "after": 7297.4902
+       "before": 26.8,
+       "after": 23.81
       }
      ]
     }
    ],
-   "unchanged": 5
+   "unchanged": 9
   },
   "catalysts": {
    "hash": "5102fe525872239a2cdca27cd7be6b3e15741a6eefb8ae5f008d2486b04f8ea0",
