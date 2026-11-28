@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-11-27T21:28:17+00:00",
+  "generated_at": "2026-11-28T21:29:35+00:00",
   "items": [
     {
       "id": "DFII10",
@@ -313,7 +313,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-11-27T21:28:15+00:00",
+      "fetched_at": "2026-11-28T21:29:33+00:00",
       "percentile": 97.6,
       "sample_count": 1248,
       "sample_start": "2021-11-29"
@@ -629,7 +629,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-11-27T21:28:15+00:00",
+      "fetched_at": "2026-11-28T21:29:33+00:00",
       "percentile": 95.2,
       "sample_count": 1248,
       "sample_start": "2021-11-29"
@@ -945,7 +945,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-11-27T21:28:15+00:00",
+      "fetched_at": "2026-11-28T21:29:33+00:00",
       "percentile": 78.3,
       "sample_count": 1248,
       "sample_start": "2021-11-29"
@@ -958,34 +958,26 @@
       "meaning": "市場価格から得られる指標。インフレ予想に加えて流動性などの影響も含む。",
       "source": "https://fred.stlouisfed.org/series/T10YIE",
       "frequency": "daily",
-      "value": 2.12,
-      "date": "2026-11-25",
+      "value": 2.15,
+      "date": "2026-11-27",
       "changes": {
         "1w": {
-          "value": -0.07,
-          "from": "2026-11-18",
-          "to": "2026-11-25"
+          "value": 0.0,
+          "from": "2026-11-20",
+          "to": "2026-11-27"
         },
         "1m": {
-          "value": -0.22,
-          "from": "2026-10-26",
-          "to": "2026-11-25"
+          "value": -0.23,
+          "from": "2026-10-28",
+          "to": "2026-11-27"
         },
         "3m": {
-          "value": -0.21,
-          "from": "2026-08-27",
-          "to": "2026-11-25"
+          "value": -0.16,
+          "from": "2026-08-28",
+          "to": "2026-11-27"
         }
       },
       "history": [
-        {
-          "date": "2026-08-17",
-          "value": 2.28
-        },
-        {
-          "date": "2026-08-18",
-          "value": 2.3
-        },
         {
           "date": "2026-08-19",
           "value": 2.3
@@ -1257,13 +1249,17 @@
         {
           "date": "2026-11-25",
           "value": 2.12
+        },
+        {
+          "date": "2026-11-27",
+          "value": 2.15
         }
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-11-27T21:28:14+00:00",
-      "percentile": 2.2,
-      "sample_count": 1248,
+      "fetched_at": "2026-11-28T21:29:33+00:00",
+      "percentile": 3.3,
+      "sample_count": 1249,
       "sample_start": "2021-11-29"
     },
     {
@@ -1274,34 +1270,26 @@
       "meaning": "負の値は逆イールド。差の拡大だけでは景気回復と判断できない。",
       "source": "https://fred.stlouisfed.org/series/T10Y2Y",
       "frequency": "daily",
-      "value": 0.24,
-      "date": "2026-11-25",
+      "value": 0.25,
+      "date": "2026-11-27",
       "changes": {
         "1w": {
-          "value": -0.03,
-          "from": "2026-11-18",
-          "to": "2026-11-25"
+          "value": -0.04,
+          "from": "2026-11-20",
+          "to": "2026-11-27"
         },
         "1m": {
-          "value": -0.08,
-          "from": "2026-10-26",
-          "to": "2026-11-25"
+          "value": -0.13,
+          "from": "2026-10-28",
+          "to": "2026-11-27"
         },
         "3m": {
-          "value": -0.23,
-          "from": "2026-08-27",
-          "to": "2026-11-25"
+          "value": -0.14,
+          "from": "2026-08-28",
+          "to": "2026-11-27"
         }
       },
       "history": [
-        {
-          "date": "2026-08-17",
-          "value": 0.53
-        },
-        {
-          "date": "2026-08-18",
-          "value": 0.52
-        },
         {
           "date": "2026-08-19",
           "value": 0.46
@@ -1573,13 +1561,17 @@
         {
           "date": "2026-11-25",
           "value": 0.24
+        },
+        {
+          "date": "2026-11-27",
+          "value": 0.25
         }
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-11-27T21:28:14+00:00",
-      "percentile": 54.1,
-      "sample_count": 1248,
+      "fetched_at": "2026-11-28T21:29:33+00:00",
+      "percentile": 54.9,
+      "sample_count": 1249,
       "sample_start": "2021-11-29"
     },
     {
@@ -1905,7 +1897,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-11-27T21:28:15+00:00",
+      "fetched_at": "2026-11-28T21:29:34+00:00",
       "percentile": 96.6,
       "sample_count": 786,
       "sample_start": "2023-11-28"
@@ -2233,7 +2225,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-11-27T21:28:15+00:00",
+      "fetched_at": "2026-11-28T21:29:34+00:00",
       "percentile": 88.9,
       "sample_count": 786,
       "sample_start": "2023-11-28"
@@ -2246,30 +2238,26 @@
       "meaning": "米株オプションが示す予想変動率。水準だけで底打ちとは判断しない。",
       "source": "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv",
       "frequency": "daily",
-      "value": 26.8,
-      "date": "2026-11-26",
+      "value": 23.81,
+      "date": "2026-11-27",
       "changes": {
         "1w": {
-          "value": -1.64,
-          "from": "2026-11-19",
-          "to": "2026-11-26"
+          "value": -12.08,
+          "from": "2026-11-20",
+          "to": "2026-11-27"
         },
         "1m": {
-          "value": 9.28,
-          "from": "2026-10-27",
-          "to": "2026-11-26"
+          "value": 6.9,
+          "from": "2026-10-28",
+          "to": "2026-11-27"
         },
         "3m": {
-          "value": 12.37,
+          "value": 9.38,
           "from": "2026-08-28",
-          "to": "2026-11-26"
+          "to": "2026-11-27"
         }
       },
       "history": [
-        {
-          "date": "2026-08-18",
-          "value": 15.84
-        },
         {
           "date": "2026-08-19",
           "value": 14.89
@@ -2557,27 +2545,31 @@
         {
           "date": "2026-11-26",
           "value": 26.8
+        },
+        {
+          "date": "2026-11-27",
+          "value": 23.81
         }
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-11-27T21:28:15.943301+00:00",
-      "percentile": 89.5,
+      "fetched_at": "2026-11-28T21:29:34.173305+00:00",
+      "percentile": 81.7,
       "sample_count": 1289,
-      "sample_start": "2021-11-26",
+      "sample_start": "2021-11-27",
       "macd_daily": {
         "status": "ok",
-        "date": "2026-11-26",
-        "value": 26.8,
-        "macd": 2.6535957923080495,
-        "signal": 2.2888579178475283,
-        "histogram": 0.3647378744605212,
+        "date": "2026-11-27",
+        "value": 23.81,
+        "macd": 2.295711542903682,
+        "signal": 2.290228642858759,
+        "histogram": 0.0054829000449228005,
         "above": true,
         "last_cross": {
           "date": "2026-11-17",
           "direction": "above"
         },
-        "count": 9325,
+        "count": 9326,
         "start": "1990-01-02",
         "parameters": [
           12,
@@ -2905,7 +2897,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-11-27T21:28:15.943301+00:00",
+      "fetched_at": "2026-11-28T21:29:34.149199+00:00",
       "percentile": 89.1,
       "sample_count": 1255,
       "sample_start": "2021-11-29",
@@ -3223,7 +3215,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-11-27T21:28:15+00:00",
+      "fetched_at": "2026-11-28T21:29:34+00:00",
       "percentile": 90.1,
       "sample_count": 1246,
       "sample_start": "2021-11-29"
@@ -3271,7 +3263,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-11-27T21:28:15+00:00",
+      "fetched_at": "2026-11-28T21:29:34+00:00",
       "percentile": 40.0,
       "sample_count": 60,
       "sample_start": "2021-11-01"
@@ -3319,7 +3311,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-11-27T21:28:15+00:00",
+      "fetched_at": "2026-11-28T21:29:34+00:00",
       "percentile": 60.2,
       "sample_count": 59,
       "sample_start": "2021-11-01"
