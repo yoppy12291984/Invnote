@@ -3,11 +3,12 @@ let ratingViewMode='groups', ratingHorizon='long', ratingBoardLayout='compact', 
 const ratingAnchors={10:'例外的に条件が揃う',9:'最有力',8:'明確に魅力',7:'魅力・懸念あり',6:'やや魅力',5:'中立',4:'やや見送り',3:'見送り',2:'強く見送り',1:'避けたい'};
 function boardAssessment(item,cross,ranking){
  const a=item.assessment||ratings[item.code];
+ const quote=typeof researchQuote==='function'?researchQuote(item.code,a):null;
  // Domestic scores use their own assessed price, not the cross-market comparison quote.
  return {code:item.code,name:item.name||a?.name||notes[item.code]?.name||item.code,
   short:cross?item.short:a?.short_3m,long:cross?item.long:a?.long_12m,
-  close:a?.baseline_close??item.close,currency:a?.currency||item.currency||'JPY',
-  priceDate:a?.baseline_price_date||(cross?ranking.priceDate:null),
+  close:quote?.close??a?.baseline_close??item.close,currency:a?.currency||item.currency||'JPY',
+  priceDate:quote?.date||a?.baseline_price_date||(cross?ranking.priceDate:null),
   assessed:a?.assessment_date||(cross?ranking.date:null),confidence:a?.evidence_confidence||'未記録',
   reason:a?.long_reason||item.reason||'',shortReason:a?.short_reason||item.reason||'',
   counter:a?.change_conditions||notes[item.code]?.counter||'',rating:a,item};

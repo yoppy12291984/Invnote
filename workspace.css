@@ -462,3 +462,10 @@ html[data-theme="dark"] .price-accent.price-accent-bear{color:#ffb5bc;background
 @media(max-width:650px){.rb-priority-row-head,.rb-priority-columns{grid-template-columns:24px minmax(0,1fr) 76px;gap:7px;min-height:48px}.rb-priority-per,.rb-priority-columns span:last-child{display:none}.rb-priority-name small{display:none}.rb-priority-rank{align-self:center;font-size:.95rem}.rb-priority-close{font-size:.875rem}.rb-priority-expanded{padding:0 0 14px}}
 
 .rb-priority-comparison .rb-saved-kicker,.rb-priority-comparison a{color:var(--green)}
+
+/* Full private research: preserve every character and wrap on phones. */
+.full-research details{margin:12px 0;padding:12px 0;border-bottom:1px solid var(--line,#64748b44)}
+.full-research summary{cursor:pointer;font-weight:650;line-height:1.6}
+.full-research summary small{font-weight:400;opacity:.7}
+.full-research-text{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;font:inherit;line-height:1.9;max-width:100%;margin:18px 0}
+.earnings-evidence{font-size:12px;margin:4px 0 16px;overflow-wrap:anywhere}

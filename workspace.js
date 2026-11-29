@@ -85,7 +85,7 @@ function holdingsPlanPage(){
  if(holdingsLayout==='line'){app.innerHTML+=holdingsLineTable(rows);bindLayout();return;}
  app.innerHTML+='<div class="grid">'+rows.map(p=>{
   const code=p.code,n=notes[code],r=ratings[code];
-  return `<article class="card"><h2><button class="open" data-company="${esc(code)}">${esc(n?.name||p.name)}（${esc(code)}）</button></h2>${priceOverview(code)}<p>保有 ${p.shares.toLocaleString('ja-JP')}株${p.accounts.length?' · '+p.accounts.map(esc).join(' / '):''}</p><p class="holding-current-price">最新の保有株価：${p.price!=null?`<strong class="price-accent">${p.price.toLocaleString('ja-JP')}円</strong><br><small>価格日 ${esc(p.priceDate)} · ポートフォリオの更新・同期に連動</small>`:'未取得・未同期'}</p>${companyMemos.some(m=>m.code===code&&!m.memoDeleted)?holdingMemoHTML(code):''}${r?`<div class="rating-pair"><div><span>3か月</span><b>${esc(r.short_3m)}</b> / 10</div><div><span>12か月</span><b>${esc(r.long_12m)}</b> / 10</div></div><small>採点 ${esc(r.assessment_date||R.assessment_date)} · 採点時の株価 ${Number(r.baseline_close).toLocaleString('ja-JP')}円（${esc(r.baseline_price_date)}）</small>`:'<p>投資妙味：未採点・未同期</p>'}${n?earningsDates(n):'<p>研究本文は未収録です。</p>'}${rankingPriceDetails(code)}<details><summary>次の確認・見立てが変わる条件</summary><p>${esc(n?.next||'未記録')}</p><p>${esc(r?.change_conditions||n?.counter||'未記録')}</p></details></article>`;
+  return `<article class="card"><h2><button class="open" data-company="${esc(code)}">${esc(n?.name||p.name)}（${esc(code)}）</button></h2>${priceOverview(code)}<p>保有 ${p.shares.toLocaleString('ja-JP')}株${p.accounts.length?' · '+p.accounts.map(esc).join(' / '):''}</p><p class="holding-current-price">最新の保有株価：${p.price!=null?`<strong class="price-accent">${p.price.toLocaleString('ja-JP')}円</strong><br><small>価格日 ${esc(p.priceDate)} · ポートフォリオの更新・同期に連動</small>`:'未取得・未同期'}</p>${companyMemos.some(m=>m.code===code&&!m.memoDeleted)?holdingMemoHTML(code):''}${r?`<div class="rating-pair"><div><span>3か月</span><b>${esc(r.short_3m)}</b> / 10</div><div><span>12か月</span><b>${esc(r.long_12m)}</b> / 10</div></div><small>採点 ${esc(r.assessment_date||R.assessment_date)} · ${researchPriceLine(code,r)}</small>`:'<p>投資妙味：未採点・未同期</p>'}${n?earningsDates(n,code):'<p>研究本文は未収録です。</p>'}${rankingPriceDetails(code)}<details><summary>次の確認・見立てが変わる条件</summary><p>${esc(n?.next||'未記録')}</p><p>${esc(r?.change_conditions||n?.counter||'未記録')}</p></details></article>`;
  }).join('')+'</div>';
  bindLayout();
 }
@@ -192,6 +192,23 @@ function syncWorkspace(){
 }
 const initialData=JSON.parse(JSON.stringify(D));
 function validBundle(d){
+ if(d?.researchLibrary!==undefined){
+  const l=d.researchLibrary,hash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x),object=x=>x&&typeof x==='object'&&!Array.isArray(x);
+  if(!object(l)||l.schema!==1||!object(l.documents)||!object(l.companies)||!object(l.archive))return false;
+  const a=l.archive;
+  if(a.encoding!=='gzip-base64-json'||!Number.isInteger(a.bytes)||a.bytes<2||a.bytes>50000000||!hash(a.sha256)||typeof a.body!=='string'||a.body.length>20000000||!/^[A-Za-z0-9+/]+={0,2}$/.test(a.body))return false;
+  for(const [id,x] of Object.entries(l.documents)){
+   if(!/^[a-f0-9]{24}$/.test(id)||!object(x)||!['path','title','scope','format'].every(k=>typeof x[k]==='string')||!x.path.startsWith('research/method-lab/')||!hash(x.sourceSha256)||!hash(x.textSha256)||!Number.isInteger(x.bytes)||x.bytes<1||x.bytes>2000000||!Number.isInteger(x.characters)||x.characters<1)return false;
+  }
+  if(l.excerpts!==undefined){
+   if(!object(l.excerpts))return false;
+   for(const [id,x] of Object.entries(l.excerpts))if(!/^[a-f0-9]{24}$/.test(id)||!object(x)||!hash(x.textSha256)||!Number.isInteger(x.bytes)||x.bytes<0||x.bytes>2000000)return false;
+  }
+  for(const [code,x] of Object.entries(l.companies)){
+   if(!/^[0-9A-Z]{4,5}$/.test(code)||!object(x)||!Array.isArray(x.documents)||!x.documents.every(id=>Object.hasOwn(l.documents,id))||new Set(x.documents).size!==x.documents.length||!object(x.earnings_dates))return false;
+   for(const date of Object.values(x.earnings_dates))if(!object(date)||(date.date&&!/^\d{4}-\d{2}-\d{2}$/.test(date.date)))return false;
+  }
+ }
  if(d?.ratingContext!==undefined){
   const c=d.ratingContext;
   if(!c||c.schema!==1||!/^\d{4}-\d{2}-\d{2}$/.test(c.date)||!c.companies||typeof c.companies!=='object'||Array.isArray(c.companies))return false;
@@ -304,7 +321,8 @@ function validBundle(d){
    if(!r.records.every(x=>x&&typeof x.path==='string'&&Array.isArray(x.coverage)&&x.coverage.every(z=>z&&typeof z.field==='string'&&typeof z.scope==='string')))return false;
    if(!r.records.every((x,i)=>x.excerpt_ref===undefined||
     (Number.isInteger(x.excerpt_ref)&&x.excerpt_ref>=0&&x.excerpt_ref<i&&x.excerpt===undefined&&
-     typeof r.records[x.excerpt_ref]?.excerpt==='string'&&r.records[x.excerpt_ref].excerpt.length>0)))return false;
+     ((typeof r.records[x.excerpt_ref]?.excerpt==='string'&&r.records[x.excerpt_ref].excerpt.length>0)||d.researchLibrary?.excerpts?.[r.records[x.excerpt_ref]?.excerpt_key]))))return false;
+   if(!r.records.every(x=>x.excerpt_key===undefined||(x.excerpt===undefined&&d.researchLibrary?.excerpts?.[x.excerpt_key])))return false;
   }
  }
  if(d?.news!==undefined){
