@@ -469,3 +469,24 @@ html[data-theme="dark"] .price-accent.price-accent-bear{color:#ffb5bc;background
 .full-research summary small{font-weight:400;opacity:.7}
 .full-research-text{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;font:inherit;line-height:1.9;max-width:100%;margin:18px 0}
 .earnings-evidence{font-size:12px;margin:4px 0 16px;overflow-wrap:anywhere}
+
+/* Demand sectors: a complete directory before choosing a concrete pathway. */
+#app .map-directory-heading,#app .map-theme-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#app .map-directory-heading h2,#app .map-theme-heading h2{margin:0;font-size:20px;line-height:1.5}
+#app .map-directory-heading p,#app .map-theme-heading small{margin:0;color:var(--sub,var(--mut));font-size:12px;font-variant-numeric:tabular-nums}
+#app .map-sector-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+#app .map-sector-card{display:flex;flex-direction:column;gap:9px;align-items:stretch;text-align:left;min-width:0;min-height:152px;padding:18px;background:var(--paper,var(--card));border:1px solid var(--line);border-radius:12px;color:var(--ink,var(--tx));cursor:pointer;white-space:normal;overflow-wrap:anywhere}
+#app .map-sector-card:hover{border-color:var(--read-blue,#8fb7ed)}
+#app .map-sector-card:focus-visible{outline:2px solid var(--read-blue,#8fb7ed);outline-offset:3px}
+#app .map-sector-name{font-size:16px;font-weight:650;line-height:1.5}
+#app .map-sector-description{font-size:12px;line-height:1.7;color:var(--sub,var(--mut))}
+#app .map-sector-count{display:flex;justify-content:space-between;gap:8px;margin-top:auto;padding-top:5px;font-size:12px;color:var(--read-blue,#8fb7ed);font-variant-numeric:tabular-nums}
+#app .map-sector-heading{padding:0 0 20px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+#app .map-sector-heading h2{font-size:25px;line-height:1.45;margin:7px 0}
+#app .map-sector-heading p{margin:8px 0;line-height:1.75}
+#app .map-sector-heading small,#app .map-breadcrumb{color:var(--sub,var(--mut));font-size:12px}
+#app .map-sector-back{margin-bottom:15px;min-height:40px}
+#app .map-theme-heading{margin:22px 0 6px}
+#app .map-research-dates span{display:block;font-size:12px;line-height:1.8}
+#app .map-picker .action{white-space:normal;text-align:left;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:650px){#app .map-sector-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#app .map-sector-card{min-height:145px;padding:13px;gap:7px}#app .map-sector-name{font-size:14px}#app .map-sector-description{font-size:11px}#app .map-sector-heading h2{font-size:22px}}

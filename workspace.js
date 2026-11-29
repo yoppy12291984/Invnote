@@ -192,6 +192,31 @@ function syncWorkspace(){
 }
 const initialData=JSON.parse(JSON.stringify(D));
 function validBundle(d){
+ if(d?.demandMaps?.sectors!==undefined){
+  const p=d.demandMaps,object=x=>x&&typeof x==='object'&&!Array.isArray(x),text=x=>typeof x==='string'&&!!x.trim();
+  const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&x.slice(0,4)!=='0000'&&Number.isFinite(Date.parse(x+'T00:00:00.000Z'))&&new Date(x+'T00:00:00.000Z').toISOString().slice(0,10)===x;
+  if(p.taxonomyVersion!==1||!Array.isArray(p.sectors)||!p.sectors.length||!Array.isArray(p.maps)||!object(d.notes)||!day(p.updated))return false;
+  const ids=new Set(),used=new Set(),mapIds=new Set();
+  for(const s of p.sectors){
+   if(!object(s)||!['id','title','description'].every(k=>text(s[k]))||ids.has(s.id))return false;
+   ids.add(s.id);
+  }
+  for(const m of p.maps){
+   if(!object(m)||!text(m.id)||mapIds.has(m.id)||!Array.isArray(m.branches))return false;
+   mapIds.add(m.id);const branchIds=new Set();
+   for(const b of m.branches){
+    if(!object(b)||!text(b.id)||branchIds.has(b.id)||!Array.isArray(b.sectorIds)||!b.sectorIds.length||new Set(b.sectorIds).size!==b.sectorIds.length||!b.sectorIds.every(id=>ids.has(id)))return false;
+    branchIds.add(b.id);b.sectorIds.forEach(id=>used.add(id));
+    if(!Array.isArray(b.codes)||!b.codes.every(c=>typeof c==='string'&&Object.hasOwn(d.notes,c)))return false;
+    if(b.researchDates!==undefined){
+     const codes=new Set(b.codes),sameCodes=x=>object(x)&&Object.keys(x).length===codes.size&&Object.keys(x).every(c=>codes.has(c));
+     if(!sameCodes(b.researchDates)||!sameCodes(b.researchRecords)||!Object.values(b.researchDates).every(x=>day(x)&&x<=p.updated)||!Object.values(b.researchRecords).every(text))return false;
+     if(!Array.isArray(b.sources)||!b.sources.length||!b.sources.every(s=>typeof s==='string'&&/^https:\/\//.test(s)))return false;
+    }
+   }
+  }
+  if(used.size!==ids.size)return false;
+ }
  if(d?.researchLibrary!==undefined){
   const l=d.researchLibrary,hash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x),object=x=>x&&typeof x==='object'&&!Array.isArray(x);
   if(!object(l)||l.schema!==1||!object(l.documents)||!object(l.companies)||!object(l.archive))return false;
