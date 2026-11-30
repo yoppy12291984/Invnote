@@ -11,7 +11,7 @@
   "version": 1
  },
  "recorded_at": "2026-09-19T09:39:39+09:00",
- "snapshot_count": 46,
+ "snapshot_count": 47,
  "started": "2026-09-24",
  "last_date": "2026-10-28",
  "status": "blocked",
@@ -5808,7 +5808,7 @@
   {
    "source": "candidates",
    "name": "候補",
-   "date": "2026-11-13",
+   "date": "2026-11-30",
    "count": 3,
    "members": [
     {
@@ -6078,6 +6078,6 @@
    ]
   }
  ],
- "generated_at": "2026-11-27T19:09:00+09:00",
- "latest_snapshot_at": "2026-11-27T19:09:00+09:00"
+ "generated_at": "2026-11-30T21:04:07+09:00",
+ "latest_snapshot_at": "2026-11-30T21:04:07+09:00"
 }
