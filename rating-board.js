@@ -1,3 +1,58 @@
+/* Price comparison for the private Ranking trial. Business assessments are saved separately. */
+function pilotExpectedPriceDay(quotes, now) {
+ const parts=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now);
+ const fields=Object.fromEntries(parts.map(({type,value})=>[type,value]));
+ const day=`${fields.year}-${fields.month}-${fields.day}`, time=`${fields.hour}:${fields.minute}`;
+ if(day>quotes.calendarThrough)return null;
+ const expected=quotes.sessions.filter(d=>d<day||(d===day&&time>='19:30')).at(-1);
+ const received=quotes.date&&quotes.date<=day?quotes.date:null;
+ return received&&(!expected||received>expected)?received:expected||null;
+}
+
+function pilotComparison(pilot, quotes, now=new Date()) {
+ const date=quotes?.date||null;
+ const expectedDate=quotes?.calendarThrough?pilotExpectedPriceDay(quotes,now):null;
+ const available=!!date&&date===expectedDate;
+ const rows=(pilot?.companies||[]).map(company=>{
+  const quote=quotes?.rows?.[company.code]||null;
+  const row={...company,quote,normalUpside:null,weakDownside:null,rank:null};
+  const state=(state,reason)=>({...row,state,reason});
+  if(!quote)return state('missing_quote','共通日の終値を取得できていません。');
+  if(!available||quote.date!==expectedDate)return state('stale_quote',expectedDate?'最新の比較日に対応する終値を待っています。':'取引日を確認できるカレンダーの更新を待っています。');
+  const model=company.valuation;
+  if(!model)return state('missing_valuation','比較できる通常・弱気の価格帯が未確認です。');
+  if(quote.valuationCheck!=='ok')return state('valuation_review',quote.valuationCheck==='corporate_action'?'分割・併合などの後の価格帯を確認する必要があります。':'試算と終値の株数・価格単位の照合を待っています。');
+  const age=(Date.parse(date)-Date.parse(model.asOf))/864e5;
+  if(age>45)return state('valuation_review','価格帯の試算から45日を超えました。利益の前提を再点検します。');
+  row.normalUpside=(model.normal[0]+model.normal[1])/2/quote.close-1;
+  row.weakDownside=model.weak[0]/quote.close-1;
+  if(row.normalUpside<=0)return state('price_wait','終値が通常ケースの中心値以上です。');
+  return state('ranked','通常ケースの中心までの余地と、弱気ケースの下限を比較しています。');
+ });
+
+ const comparable=rows.filter(row=>row.state==='ranked').map(row=>({
+  row,normal:Math.round(row.normalUpside*20),weak:Math.round(row.weakDownside*20),better:0,following:[]
+ }));
+ const dominates=(a,b)=>a.normal>=b.normal&&a.weak>=b.weak&&(a.normal>b.normal||a.weak>b.weak);
+ for(const a of comparable){
+  for(const b of comparable){
+   if(dominates(a,b)){a.following.push(b);b.better++;}
+  }
+ }
+ let layer=comparable.filter(item=>item.better===0),rank=1;
+ while(layer.length){
+  const next=[];
+  for(const item of layer){
+   item.row.rank=rank;
+   for(const b of item.following){if(--b.better===0)next.push(b);}
+  }
+  layer=next;
+  rank++;
+ }
+ rows.sort((a,b)=>(a.rank??Infinity)-(b.rank??Infinity)||a.code.localeCompare(b.code,'en'));
+ return {date,expectedDate,rows,available,source:quotes?.provider||'J-Quants'};
+}
+
 /* Price-based assessment board. Rendering only: never writes scores or entry rules. */
 let ratingViewMode='groups', ratingHorizon='long', ratingBoardLayout='compact', ratingQuery='', ratingFilter='all';
 const ratingAnchors={10:'例外的に条件が揃う',9:'最有力',8:'明確に魅力',7:'魅力・懸念あり',6:'やや魅力',5:'中立',4:'やや見送り',3:'見送り',2:'強く見送り',1:'避けたい'};
@@ -226,4 +281,105 @@ function purchaseRanking(){
  renderBoardResults();
  if(!rows.length)document.getElementById('rb-results').innerHTML='<p class="empty">研究データがまだ読み込まれていません。</p><button type="button" class="action" id="rb-sync">研究データを同期</button>';
  document.getElementById('rb-sync')?.addEventListener('click',()=>document.getElementById('workspace-sync')?.click());
+}
+
+const pilotLevels={high:'高い',medium:'中程度',low:'低い'};
+const pilotStates={
+ price_wait:'株価待ち',missing_quote:'終値未取得',stale_quote:'終値の更新待ち',
+ missing_valuation:'価格帯未算定',valuation_review:'前提の見直し待ち'
+};
+const pilotPercent=new Intl.NumberFormat('ja-JP',{style:'percent',maximumFractionDigits:1,signDisplay:'exceptZero'});
+let pilotSort='priority';
+
+function pilotPercentage(value){
+ const tone=!Number.isFinite(value)||value===0?'neutral':value>0?'positive':'negative';
+ return `<b class="pilot-return" data-tone="${tone}">${Number.isFinite(value)?pilotPercent.format(value):'—'}</b>`;
+}
+
+function pilotPriceRange(range){
+ return Array.isArray(range)&&range.length===2&&range.every(Number.isFinite)
+  ? `${new Intl.NumberFormat('ja-JP',{maximumFractionDigits:2}).format(range[0])}〜${boardMoney(range[1],'JPY')}`
+  : '未算定';
+}
+
+function pilotTime(date){
+ return typeof date==='string'&&date?`<time datetime="${esc(date)}">${esc(date.replaceAll('-','/'))}</time>`:'未確認';
+}
+
+function pilotRow(row){
+ const ranked=Number.isInteger(row.rank)&&row.rank>0;
+ const state=ranked?'':pilotStates[row.state]||'比較待ち';
+ const level=axis=>Object.hasOwn(pilotLevels,axis?.level)?axis.level:'unknown';
+ const axis=(label,axis,css)=>`<span class="pilot-axis pilot-metric ${css}"><span class="pilot-metric-label">${label}</span><span class="pilot-level" data-level="${level(axis)}">${pilotLevels[level(axis)]||'未評価'}</span></span>`;
+ const quote=row.quote;
+ const valuation=row.valuation;
+ const quoteLabel=quote&&Number.isFinite(quote.close)?boardMoney(quote.close,'JPY'):'未取得';
+ const sourceDate=row.source?.date;
+ return `<details class="pilot-row" data-pilot-code="${esc(row.code)}">
+  <summary class="pilot-row-summary">
+   <span class="pilot-rank${ranked?'':' pilot-rank-pending'}"><span class="pilot-sr-only">購入優先順位 </span>${ranked?`${row.rank}<small>位</small>`:'—'}</span>
+   <span class="pilot-company"><strong>${esc(row.name||row.code)}</strong><span class="pilot-company-meta">${esc(row.code)}${state?`<span class="pilot-state">${state}</span>`:''}</span></span>
+   ${axis('事業の質',row.quality,'pilot-quality')}${axis('利益の伸び',row.growth,'pilot-growth')}
+   <span class="pilot-quote"><span class="pilot-metric-label">終値</span><b>${quoteLabel}</b>${quote?.date?pilotTime(quote.date):''}</span>
+   <span class="pilot-normal pilot-metric"><span class="pilot-metric-label">通常・中点</span>${pilotPercentage(row.normalUpside)}</span>
+   <span class="pilot-weak pilot-metric"><span class="pilot-metric-label">弱気・下限</span>${pilotPercentage(row.weakDownside)}</span>
+   <span class="pilot-chevron" aria-hidden="true"></span>
+  </summary>
+  <div class="pilot-row-detail">
+   ${row.reason?`<p class="pilot-reason"><b>${ranked?'順位の根拠':'比較の状況'}</b> ${esc(row.reason)}</p>`:''}
+   <dl class="pilot-detail-grid">
+    <div><dt>事業の質</dt><dd>${esc(row.quality?.reason||'評価の根拠を確認中です。')}</dd></div>
+    <div><dt>利益の伸び</dt><dd>${esc(row.growth?.reason||'評価の根拠を確認中です。')}</dd></div>
+    <div><dt>価格帯の前提</dt><dd>${valuation?`<p class="pilot-case-values"><span>通常 <b>${pilotPriceRange(valuation.normal)}</b></span><span>弱気 <b>${pilotPriceRange(valuation.weak)}</b></span></p><p class="pilot-small">${esc(valuation.period||'')}${valuation.asOf?` · 評価日 ${pilotTime(valuation.asOf)}`:''}</p><p>${esc(valuation.reason||'')}</p>`:'価格帯は未算定です。'}</dd></div>
+    ${row.watch?`<div><dt>次に確認すること</dt><dd>${esc(row.watch)}</dd></div>`:''}
+   </dl>
+   <p class="pilot-source"><a href="#company/${encodeURIComponent(row.code)}">四季報で調査と出典を見る <span aria-hidden="true">→</span></a>${sourceDate?`<span>参照した調査 ${pilotTime(sourceDate)}</span>`:''}</p>
+  </div>
+ </details>`;
+}
+
+function pilotResults(rows){
+ const columnHead='<div class="pilot-columns" aria-hidden="true"><span>順位</span><span>会社</span><span>事業の質</span><span>利益の伸び</span><span>終値</span><span>通常・中点</span><span>弱気・下限</span><span></span></div>';
+ const section=(label,list)=>list.length?`<section class="pilot-group" aria-label="${label}"><div class="pilot-group-head"><h2>${label}</h2><span>${list.length}社</span></div><div class="pilot-list">${columnHead}${list.map(pilotRow).join('')}</div></section>`:'';
+ if(pilotSort==='quality'){
+  const weight=level=>({high:3,medium:2,low:1})[level]||0;
+  return section('事業の質・利益の伸び',rows.slice().sort((a,b)=>weight(b.quality?.level)-weight(a.quality?.level)||weight(b.growth?.level)-weight(a.growth?.level)||String(a.code).localeCompare(String(b.code))));
+ }
+ if(pilotSort==='valuation'){
+  const priced=rows.filter(r=>Number.isFinite(r.normalUpside)).sort((a,b)=>b.normalUpside-a.normalUpside);
+  return section('通常ケースの余地',priced)+section('価格の比較待ち',rows.filter(r=>!Number.isFinite(r.normalUpside)));
+ }
+ return section('購入優先順位',rows.filter(r=>Number.isInteger(r.rank)&&r.rank>0))
+  +section('株価待ち',rows.filter(r=>r.state==='price_wait'))
+  +section('比較待ち',rows.filter(r=>!(Number.isInteger(r.rank)&&r.rank>0)&&r.state!=='price_wait'));
+}
+
+function purchasePilotPage(){
+ const pilot=D.purchasePilot;
+ const comparison=pilot?.schema===1&&typeof pilotComparison==='function'?pilotComparison(pilot,D.purchasePilotQuotes):null;
+ const rows=comparison?.rows||[];
+ const active=rows.filter(r=>Number.isInteger(r.rank)&&r.rank>0).length;
+ const commonDate=comparison?.date;
+ const expectedDate=comparison?.expectedDate;
+ const freshness=!commonDate?'未取得':comparison?.available?'取得済み':expectedDate?'更新待ち':'取引日確認待ち';
+ const unavailableText=expectedDate?'対象営業日の終値を確認できていません。比較待ちの行から状況を確認できます。':'対象の取引日を確認できるカレンダーの更新を待っています。';
+ const months=Number.isInteger(pilot?.horizonMonths)?pilot.horizonMonths:12;
+ const heading=`<div class="pilot-banner"><div class="pilot-intro"><p class="pilot-kicker">${months}か月の比較 · 試用</p><h1>買い優先</h1><p>事業の質、利益の伸び、今の価格から比較します。</p></div>
+  ${rows.length?`<dl class="pilot-overview"><div><dt>順位を表示</dt><dd><b>${active}</b> / ${rows.length}社</dd></div><div><dt>取得した終値 <span>${freshness}</span></dt><dd>${pilotTime(commonDate)}</dd></div></dl>`:''}</div>`;
+ if(!rows.length){
+  app.innerHTML=`<section class="purchase-pilot" aria-label="買い優先の試用">${heading}<div class="pilot-empty"><h2>比較のデータを同期してください</h2><p>既存の私用研究の同期から、試用対象の企業評価を読み込みます。</p><button type="button" class="action" id="pilot-sync">研究データを同期</button></div></section>`;
+  document.getElementById('pilot-sync').onclick=()=>document.getElementById('workspace-sync')?.click();
+  return;
+ }
+ const sorts=[['priority','購入優先順位'],['quality','事業の質と利益の伸び'],['valuation','通常ケースの余地']];
+ app.innerHTML=`<section class="purchase-pilot" aria-label="買い優先の試用">${heading}
+  <div class="pilot-context">${comparison.source?`<span>株価出典 ${esc(comparison.source)}</span>`:''}${expectedDate&&expectedDate!==commonDate?`<span>確認する終値 ${pilotTime(expectedDate)}</span>`:''}${pilot.reviewedOn?`<span>事業評価の整理日 ${pilotTime(pilot.reviewedOn)}</span>`:''}</div>
+  <p class="pilot-unavailable" role="status"${comparison.available&&commonDate===expectedDate?' hidden':''}>${unavailableText}</p>
+  <div class="pilot-tools"><label>表示順 <select id="pilot-sort">${sorts.map(([key,label])=>`<option value="${key}" ${pilotSort===key?'selected':''}>${label}</option>`).join('')}</select></label>
+   <details class="pilot-guide"><summary>順位の決め方</summary><p>通常価格帯の中点と弱気価格帯の下限を終値と比べ、差を5ポイント刻みで見ます。両方で同等以上かつ片方で上回る候補を優先します。上値と下振れで優劣が分かれる候補は同じ優先度に入ることがあります。</p><p>通常の中点が終値以下なら株価待ちです。株価が変わると価格の差と購入優先順位を見直します。事業の質と利益の伸びは、決算や競争環境など事業の根拠に応じて見直します。金額は保存済み条件に基づく価格帯で、配当を含みません。</p></details></div>
+  <div id="pilot-results">${pilotResults(rows)}</div></section>`;
+ document.getElementById('pilot-sort').onchange=event=>{
+  pilotSort=event.target.value;
+  document.getElementById('pilot-results').innerHTML=pilotResults(rows);
+ };
 }

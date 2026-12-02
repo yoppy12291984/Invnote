@@ -192,6 +192,28 @@ function syncWorkspace(){
 }
 const initialData=JSON.parse(JSON.stringify(D));
 function validBundle(d){
+ if(d?.purchasePilot!==undefined||d?.purchasePilotQuotes!==undefined){
+  const p=d.purchasePilot,q=d.purchasePilotQuotes;
+  const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
+  const text=x=>typeof x==='string'&&!!x.trim();
+  const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
+  const label=x=>object(x)&&['high','medium','low'].includes(x.level)&&text(x.reason);
+  const band=x=>Array.isArray(x)&&x.length===2&&x.every(v=>Number.isFinite(v)&&v>0)&&x[0]<=x[1];
+  if(!object(p)||p.schema!==1||p.horizonMonths!==12||!day(p.reviewedOn)||!Array.isArray(p.companies)||!p.companies.length||p.companies.length>500)return false;
+  const codes=new Set();
+  for(const r of p.companies){
+   if(!object(r)||!/^\d[0-9A-Z]{3}$/.test(r.code||'')||codes.has(r.code)||!Object.hasOwn(d.notes||{},r.code)||!text(r.name)||!label(r.quality)||!label(r.growth)||!text(r.watch)||!object(r.source)||!text(r.source.path)||!day(r.source.date))return false;
+   codes.add(r.code);
+   const v=r.valuation;
+   if(v!==null&&(!object(v)||!day(v.asOf)||(v.priceBasisDate!==undefined&&(!day(v.priceBasisDate)||v.priceBasisDate>v.asOf))||!text(v.period)||!text(v.reason)||!band(v.normal)||!band(v.weak)||v.weak[0]>v.normal[0]||v.weak[1]>v.normal[1]))return false;
+  }
+  if(!object(q)||q.provider!=='J-Quants'||!object(q.rows)||!Array.isArray(q.sessions))return false;
+  if(q.date===null){if(q.calendarThrough!==null||q.sessions.length||Object.keys(q.rows).length)return false;}
+  else if(!day(q.date)||!day(q.calendarThrough)||q.date>q.calendarThrough||!q.sessions.includes(q.date)||!q.sessions.every((s,i)=>day(s)&&s<=q.calendarThrough&&(!i||s>q.sessions[i-1]))||!/^[a-f0-9]{64}$/.test(q.panelSha256||''))return false;
+  for(const [code,r] of Object.entries(q.rows)){
+   if(!codes.has(code)||!object(r)||r.date!==q.date||!Number.isFinite(r.close)||r.close<=0||!['ok','basis_unverified','corporate_action'].includes(r.valuationCheck))return false;
+  }
+ }
  if(d?.demandMaps?.sectors!==undefined){
   const p=d.demandMaps,object=x=>x&&typeof x==='object'&&!Array.isArray(x),text=x=>typeof x==='string'&&!!x.trim();
   const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&x.slice(0,4)!=='0000'&&Number.isFinite(Date.parse(x+'T00:00:00.000Z'))&&new Date(x+'T00:00:00.000Z').toISOString().slice(0,10)===x;

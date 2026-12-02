@@ -490,3 +490,383 @@ html[data-theme="dark"] .price-accent.price-accent-bear{color:#ffb5bc;background
 #app .map-research-dates span{display:block;font-size:12px;line-height:1.8}
 #app .map-picker .action{white-space:normal;text-align:left;max-width:100%;overflow-wrap:anywhere}
 @media(max-width:650px){#app .map-sector-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#app .map-sector-card{min-height:145px;padding:13px;gap:7px}#app .map-sector-name{font-size:14px}#app .map-sector-description{font-size:11px}#app .map-sector-heading h2{font-size:22px}}
+
+.purchase-pilot {
+  --pilot-gain:#24604f;
+  --pilot-loss:#9c4b3d;
+  --pilot-columns:3.2rem minmax(8rem,1.75fr) minmax(4rem,.8fr) minmax(4rem,.8fr) minmax(5.1rem,1fr) minmax(4.8rem,.85fr) minmax(4.8rem,.85fr) .6rem;
+  color:var(--ink);
+  padding:10px 0 26px;
+}
+[data-theme=dark] .purchase-pilot {
+  --pilot-gain:#8bd5ba;
+  --pilot-loss:#ffac99;
+}
+.pilot-banner {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:end;
+  gap:16px 28px;
+  padding:clamp(18px,4vw,34px);
+  border:1px solid var(--line);
+  border-top:3px solid var(--green);
+  border-radius:16px;
+  background:linear-gradient(110deg,var(--paper) 35%,var(--soft));
+}
+.pilot-intro h1 {
+  margin:2px 0 6px;
+  font-size:clamp(1.9rem,4vw,2.55rem);
+  font-weight:700;
+  letter-spacing:.015em;
+  line-height:1.2;
+}
+.pilot-intro p {
+  margin:0;
+  color:var(--sub);
+  line-height:1.6;
+}
+.pilot-intro .pilot-kicker {
+  margin-bottom:8px;
+  font-size:.8rem;
+  font-weight:700;
+  color:var(--green);
+}
+.pilot-overview {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,auto));
+  gap:12px 22px;
+  margin:0;
+  font-variant-numeric:tabular-nums;
+}
+.pilot-overview div {
+  padding-left:14px;
+  border-left:1px solid var(--line);
+}
+.pilot-overview dt,
+.pilot-context,
+.pilot-small {
+  color:var(--sub);
+  font-size:.78rem;
+}
+.pilot-overview dt span {
+  display:inline-block;
+  margin-left:5px;
+  color:var(--green);
+  font-weight:650;
+}
+.pilot-overview dd {
+  margin:2px 0 0;
+  font-weight:650;
+  font-size:.95rem;
+}
+.pilot-overview dd b {
+  font-size:1.35rem;
+  color:var(--green);
+}
+.pilot-context {
+  display:flex;
+  flex-wrap:wrap;
+  gap:3px 16px;
+  margin:8px 2px 17px;
+  overflow-wrap:anywhere;
+}
+.pilot-unavailable {
+  padding:9px 12px;
+  border-left:3px solid var(--amber);
+  background:var(--notice);
+  color:var(--notice-ink);
+  font-size:.875rem;
+}
+.pilot-tools {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:start;
+  gap:8px 22px;
+  margin:0 0 19px;
+  color:var(--sub);
+  font-size:.86rem;
+}
+.pilot-tools label {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+}
+.pilot-tools select {
+  min-height:44px;
+  max-width:100%;
+  padding:6px 10px;
+  color:var(--ink);
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:8px;
+  font:inherit;
+}
+.pilot-guide {
+  flex:1 1 9rem;
+  margin:0;
+  padding:0;
+  border:0;
+}
+.pilot-guide summary {
+  min-height:44px;
+  padding:10px 0;
+  color:var(--green);
+}
+.pilot-guide p {
+  margin:2px 0 8px;
+  max-width:60ch;
+}
+.pilot-group {
+  margin-bottom:22px;
+}
+.pilot-group-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:8px;
+  margin:0 2px 9px;
+}
+.pilot-group-head h2,
+.pilot-empty h2 {
+  margin:0;
+  color:var(--ink);
+  font-size:1.05rem;
+}
+.pilot-group-head>span {
+  color:var(--sub);
+  font-size:.82rem;
+  white-space:nowrap;
+}
+.pilot-list,
+.pilot-empty {
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--paper);
+}
+.pilot-empty {
+  margin-top:12px;
+  padding:20px;
+}
+.pilot-columns,
+.pilot-row-summary {
+  display:grid;
+  grid-template-columns:var(--pilot-columns);
+  align-items:center;
+  gap:8px 12px;
+  padding:8px 16px;
+}
+.pilot-columns {
+  color:var(--sub);
+  font-size:.78rem;
+}
+.pilot-columns span:nth-child(n+3) {
+  text-align:right;
+}
+.pilot-row {
+  padding:0;
+  margin:0;
+  border-top:1px solid var(--line);
+}
+.pilot-row:first-child {
+  border-top:0;
+}
+.pilot-row-summary {
+  min-height:62px;
+  font-weight:400;
+  list-style:none;
+}
+.pilot-row-summary::-webkit-details-marker {
+  display:none;
+}
+.pilot-row-summary:focus-visible,
+.pilot-tools select:focus-visible {
+  outline:2px solid var(--green);
+  outline-offset:-2px;
+}
+.pilot-row[open]>.pilot-row-summary,
+.pilot-row-summary:hover {
+  background:var(--soft);
+}
+.pilot-rank {
+  color:var(--green);
+  font-size:1.28rem;
+  font-weight:750;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.pilot-rank small {
+  margin-left:2px;
+  font-size:.75rem;
+}
+.pilot-rank-pending {
+  color:var(--sub);
+  font-weight:400;
+}
+.pilot-company,
+.pilot-quote,
+.pilot-metric {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.pilot-company strong {
+  display:block;
+  color:var(--ink);
+  line-height:1.4;
+  font-size:.94rem;
+}
+.pilot-company-meta,
+.pilot-quote time {
+  display:block;
+  color:var(--sub);
+  font-size:.75rem;
+  line-height:1.45;
+  margin-top:3px;
+}
+.pilot-state {
+  margin-left:6px;
+  color:var(--amber);
+}
+.pilot-level {
+  display:inline-block;
+  padding:2px 7px;
+  border:1px solid var(--line);
+  border-radius:5px;
+  color:var(--sub);
+  text-align:center;
+  white-space:nowrap;
+  font-size:.78rem;
+  font-weight:650;
+}
+.pilot-level[data-level=high] {
+  color:var(--pilot-gain);
+  background:var(--soft);
+}
+.pilot-quote,
+.pilot-metric {
+  color:var(--ink);
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+  line-height:1.35;
+}
+.pilot-return,
+.pilot-quote b {
+  font-size:.92rem;
+  white-space:nowrap;
+}
+.pilot-return[data-tone=positive] {color:var(--pilot-gain)}
+.pilot-return[data-tone=negative] {color:var(--pilot-loss)}
+.pilot-chevron {
+  width:.45rem;
+  height:.45rem;
+  transform:rotate(45deg);
+  border-right:1.5px solid var(--sub);
+  border-bottom:1.5px solid var(--sub);
+}
+.pilot-row[open] .pilot-chevron {transform:rotate(225deg)}
+.pilot-row-detail {
+  padding:14px 16px 17px;
+  border-top:1px solid var(--line);
+  font-size:.88rem;
+  overflow-wrap:anywhere;
+}
+.pilot-reason {
+  margin:0 0 12px;
+  padding:9px 11px;
+  border-left:2px solid var(--green);
+  background:var(--soft);
+}
+.pilot-reason b {margin-right:6px}
+.pilot-detail-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px 14px;
+  margin:0;
+}
+.pilot-detail-grid>div {
+  padding:9px 11px;
+  background:var(--bg);
+  border-radius:8px;
+}
+.pilot-detail-grid dt {
+  color:var(--green);
+  font-weight:650;
+}
+.pilot-detail-grid dd {margin:4px 0 0}
+.pilot-detail-grid p {margin:2px 0 4px}
+.pilot-case-values {
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px 12px;
+  font-variant-numeric:tabular-nums;
+}
+.pilot-source {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:0 14px;
+  margin:10px 0 0;
+  color:var(--sub);
+  font-size:.8rem;
+}
+.pilot-source a {
+  color:var(--green);
+  font-weight:650;
+  padding-block:8px;
+}
+.pilot-sr-only,
+.pilot-metric-label {
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  margin:-1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+}
+@media(max-width:730px) {
+  .pilot-banner {grid-template-columns:1fr}
+  .pilot-overview {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pilot-overview div {padding-left:10px}
+  .pilot-columns {display:none}
+  .pilot-columns + .pilot-row {border-top:0}
+  .pilot-row-summary {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    grid-template-areas:"rank name name quote" "quality growth normal weak";
+    position:relative;
+    gap:8px 6px;
+    padding:10px 12px;
+  }
+  .pilot-rank {grid-area:rank;font-size:1.16rem}
+  .pilot-company {grid-area:name}
+  .pilot-quote {grid-area:quote}
+  .pilot-quote b {font-size:.87rem}
+  .pilot-quality {grid-area:quality}
+  .pilot-growth {grid-area:growth}
+  .pilot-normal {grid-area:normal}
+  .pilot-weak {grid-area:weak}
+  .pilot-chevron {position:absolute;top:43px;left:16px;width:.35rem;height:.35rem}
+  .pilot-metric {
+    text-align:left;
+    padding-top:7px;
+    border-top:1px solid var(--line);
+  }
+  .pilot-level {font-size:.73rem;padding-inline:4px}
+  .pilot-metric-label {
+    position:static;
+    display:block;
+    width:auto;
+    height:auto;
+    margin:0 0 3px;
+    overflow:visible;
+    clip-path:none;
+    color:var(--sub);
+    font-size:.68rem;
+  }
+  .pilot-row-detail {padding-inline:12px}
+}
+@media(max-width:440px) {
+  .pilot-row-summary {grid-template-columns:minmax(0,.85fr) minmax(0,1fr) minmax(0,1.05fr) minmax(0,1.1fr)}
+  .pilot-detail-grid {grid-template-columns:1fr;gap:6px}
+}
