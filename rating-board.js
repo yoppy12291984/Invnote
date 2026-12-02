@@ -54,8 +54,8 @@ function pilotComparison(pilot, quotes, now=new Date()) {
 }
 
 /* Price-based assessment board. Rendering only: never writes scores or entry rules. */
-let ratingViewMode='groups', ratingHorizon='long', ratingBoardLayout='compact', ratingQuery='', ratingFilter='all';
-let allRanksQuery='', allRanksLayout='compact';
+let ratingHorizon='long', ratingBoardLayout='compact', ratingQuery='', ratingFilter='all';
+let allRanksQuery='', allRanksLayout='compact', allRanksHorizon='long', allRanksMarket='domestic';
 const ratingAnchors={10:'例外的に条件が揃う',9:'最有力',8:'明確に魅力',7:'魅力・懸念あり',6:'やや魅力',5:'中立',4:'やや見送り',3:'見送り',2:'強く見送り',1:'避けたい'};
 function boardAssessment(item,cross,ranking){
  const a=item.assessment||ratings[item.code];
@@ -100,8 +100,8 @@ function boardPrices(row){
  return `<div class="rb-prices" aria-label="条件付きの価値試算"><div><span>通常価値${review?' · 旧試算':normal?.reference?' · 参考':''}</span><b>${value(normal)}</b></div><div><span>弱気時の価値${review?' · 旧試算':weak?.reference?' · 参考':''}</span><b>${value(weak)}</b></div></div>
  <p class="rb-price-date">試算基準 ${esc(normal?.date||weak?.date||'未記録')} · 弱気価格は購入の必須条件ではありません</p>`;
 }
-function boardCard(row,rank=null){
- const code=esc(row.code),profile=boardProfile(row),review=boardReview(row),h=ratingHorizon;
+function boardCard(row,{rank=null,horizon=ratingHorizon,showPrices=ratingBoardLayout!=='compact'}={}){
+ const code=esc(row.code),profile=boardProfile(row),review=boardReview(row),h=horizon;
  const score=row[h],other=h==='long'?'short':'long',primary=h==='long'?'12か月':'3か月',secondary=h==='long'?'3か月':'12か月';
  const risk=profile?.risk||row.counter||'リスクの記録を確認できません。';
  const reason=review?review.reason:(h==='long'?row.reason:row.shortReason);
@@ -115,7 +115,7 @@ function boardCard(row,rank=null){
  <div class="rb-baseline"><span>${review?'保存基準株価':'評価に使った株価'}</span><b>${esc(boardMoney(row.close,row.currency))}</b><time>${esc(row.priceDate||'日付未記録')}</time></div>
  <p class="rb-reason">${esc(reason||'評価理由は未記録です。')}</p>
  <div class="rb-meta"><span>${secondary} <b>${esc(row[other]??'—')}</b>/10</span><span>根拠：${esc(row.confidence)}</span></div>
- ${rank===null&&ratingBoardLayout==='compact'?'':boardPrices(row)}
+ ${showPrices?boardPrices(row):''}
  <div class="rb-risk"><span>外れる条件・リスク</span><p>${esc(risk)}</p></div>
  <details class="rb-detail"><summary>評価の根拠と見直す条件</summary>
   <p><b>3か月</b> ${esc(row.shortReason||'未記録')}</p><p><b>12か月</b> ${esc(row.reason||'未記録')}</p>
@@ -131,18 +131,36 @@ function boardCard(row,rank=null){
  </details>
  <footer class="rb-date">採点 ${esc(row.assessed||'未記録')} · 保存評価</footer></article>`;
 }
-function boardLineTable(rows,label,ranks=null){
- const periods=ratingHorizon==='short'?[['short','3か月'],['long','12か月']]:[['long','12か月'],['short','3か月']];
- const place=row=>{const rank=ranks.get(row.code);return `<td class="rb-rank">${rank==null?'—':`${rank}<small>位</small>`}</td>`;};
- return `<div class="line-table-scroll rating-line-scroll" role="region" aria-label="${esc(label)}の1行一覧" tabindex="0"><table class="line-table rating-line-table${ranks?' rb-all-table':''}"><colgroup>${ranks?'<col class="rating-col-rank">':''}<col class="rating-col-code"><col class="rating-col-name"><col class="rating-col-score"><col class="rating-col-score"><col class="rating-col-price"><col class="rating-col-date"><col class="rating-col-date"><col class="rating-col-state"></colgroup><thead><tr>${ranks?'<th scope="col">順位</th>':''}<th scope="col">コード</th><th scope="col">銘柄名</th>${periods.map(([,name])=>`<th scope="col">${name}</th>`).join('')}<th scope="col">基準株価</th><th scope="col">価格日</th><th scope="col">採点日</th><th scope="col">評価状態</th></tr></thead><tbody>${rows.map(row=>`<tr data-rating-code="${esc(row.code)}">${ranks?place(row):''}<td>${esc(row.code)}</td><td><button class="open" data-company="${esc(row.code)}" title="${esc(row.name)}">${esc(row.name)}</button></td>${periods.map(([key],i)=>`<td class="line-number${i===0?' line-selected':''}">${esc(row[key]??'—')}</td>`).join('')}<td class="line-number">${esc(boardMoney(row.close,row.currency))}</td><td>${esc(row.priceDate||'未記録')}</td><td>${esc(row.assessed||'未記録')}</td><td>${boardReview(row)?'<span class="line-review">旧評価・点検中</span>':row[ratingHorizon]==null?'未採点':'保存評価'}</td></tr>`).join('')}</tbody></table></div>`;
+function boardLineTable(rows,label,ranks=null,horizon=ratingHorizon){
+ const periods=horizon==='short'?[['short','3か月'],['long','12か月']]:[['long','12か月'],['short','3か月']];
+ const columns=[...(ranks?['rank','name','score','score','code']:['code','name','score','score']),'price','date','date','state'];
+ const codeHeading='<th scope="col">コード</th>';
+ const lines=rows.map(row=>{
+  const code=esc(row.code),review=boardReview(row),rank=ranks?.get(row.code);
+  const state=review?'旧評価・点検中':(ranks?rank==null:row[horizon]==null)?'未採点':'保存評価';
+  const codeCell=`<td>${code}</td>`;
+  const company=`<button type="button" class="open" data-company="${code}" title="${esc(row.name)}">${esc(row.name)}</button>`;
+  const place=rank==null?`<td class="rb-rank rb-unranked" aria-label="${state}">—</td>`:`<td class="rb-rank">${rank}<small>位</small></td>`;
+  const name=ranks&&rank==null?`<div class="rb-all-company">${company}<span class="rb-unranked-label${review?' line-review':''}">${review?'点検中':state}</span></div>`:company;
+  const scores=periods.map(([key],i)=>`<td class="line-number${ranks&&review?' rb-old-score':i===0?' line-selected':''}">${esc(row[key]??'—')}</td>`).join('');
+  return `<tr data-rating-code="${code}"${ranks?` data-all-rank="${rank??''}"`:''}>${ranks?place:codeCell}
+   <td>${name}</td>
+   ${scores}${ranks?codeCell:''}<td class="line-number">${esc(boardMoney(row.close,row.currency))}</td><td>${esc(row.priceDate||'未記録')}</td>
+   <td>${esc(row.assessed||'未記録')}</td><td>${review?`<span class="line-review">${state}</span>`:state}</td></tr>`;
+ }).join('');
+ return `<div class="line-table-scroll rating-line-scroll" role="region" aria-label="${esc(label)}の1行一覧" tabindex="0"><table class="line-table rating-line-table${ranks?' rb-all-table':''}">
+  <colgroup>${columns.map(column=>`<col class="rating-col-${column}">`).join('')}</colgroup>
+  <thead><tr>${ranks?'<th scope="col">順位</th>':codeHeading}<th scope="col">銘柄名</th>${periods.map(([,name],i)=>`<th scope="col"${ranks?' class="rb-period-heading"':''}${ranks&&i===0?' aria-sort="descending"':''}>${name}</th>`).join('')}
+  ${ranks?codeHeading:''}<th scope="col">基準株価</th><th scope="col">価格日</th><th scope="col">採点日</th><th scope="col">評価状態</th></tr></thead><tbody>${lines}</tbody></table></div>`;
 }
 
 function allRankedRows(rows,horizon){
  const {groups,review}=boardGroups(rows,horizon), ranks=new Map();
+ let rank=1;
  for(const {score,rows:group} of groups){
-  if(score===null)continue;
-  const rank=ranks.size+1;
+  if(score===null)break;
   for(const row of group)ranks.set(row.code,rank);
+  rank+=group.length;
  }
  return {rows:groups.flatMap(group=>group.rows).concat(review),ranks};
 }
@@ -152,21 +170,21 @@ function boardControls(label,attr,current,choices){
 }
 
 function allRankingsPage(){
- const {rows,ranks}=allRankedRows(boardRows(rankingMarket==='cross'),ratingHorizon);
+ const {rows,ranks}=allRankedRows(boardRows(allRanksMarket==='cross'),allRanksHorizon);
  const controls=[
-  boardControls('対象市場','data-all-market',rankingMarket,[['domestic','日本株'],['cross','日米欧']]),
-  boardControls('評価の期間','data-all-horizon',ratingHorizon,[['long','12か月'],['short','3か月']]),
+  boardControls('対象市場','data-all-market',allRanksMarket,[['domestic','日本株'],['cross','日米欧']]),
+  boardControls('評価の期間','data-all-horizon',allRanksHorizon,[['long','12か月'],['short','3か月']]),
   boardControls('表示形式','data-all-layout',allRanksLayout,[['compact','1行一覧'],['cards','カード']])
  ].join('');
  app.innerHTML=`<section class="rb-board" aria-label="全順位"><div class="rb-heading"><h1>全順位</h1></div>
  <div class="rb-toolbar"><div class="rb-controls">${controls}</div>
- <label class="rb-search"><span>銘柄を探す</span><input id="all-ranks-search" type="search" placeholder="会社名・コード" value="${esc(allRanksQuery)}" autocomplete="off"></label></div>
+ <label class="rb-search rb-all-search"><span>銘柄を探す</span><input id="all-ranks-search" type="search" placeholder="会社名・コード" value="${esc(allRanksQuery)}" autocomplete="off"></label></div>
  <div class="rb-results-heading"><span>選択期間の保存評価順 · 同点は同順位</span><span id="all-ranks-count" role="status" aria-live="polite"></span></div><div id="all-ranks-results"></div></section>`;
  for(const button of app.querySelectorAll('[data-all-market],[data-all-horizon],[data-all-layout]'))button.onclick=()=>{
   if(button.getAttribute('aria-pressed')==='true')return;
   let attr;
-  if(button.dataset.allMarket){rankingMarket=button.dataset.allMarket;ratingFilter='all';attr='data-all-market';}
-  else if(button.dataset.allHorizon){ratingHorizon=button.dataset.allHorizon;ratingFilter='all';attr='data-all-horizon';}
+  if(button.dataset.allMarket){allRanksMarket=button.dataset.allMarket;attr='data-all-market';}
+  else if(button.dataset.allHorizon){allRanksHorizon=button.dataset.allHorizon;attr='data-all-horizon';}
   else{allRanksLayout=button.dataset.allLayout;attr='data-all-layout';}
   route();app.querySelector(`[${attr}][aria-pressed="true"]`)?.focus({preventScroll:true});
  };
@@ -179,7 +197,7 @@ function allRankingsPage(){
    results.innerHTML='<p class="empty">ランキングを表示するには、研究データを同期してください。</p><button type="button" class="action" id="all-ranks-sync">研究データを同期</button>';
    results.querySelector('#all-ranks-sync').onclick=()=>document.getElementById('workspace-sync')?.click();
   }else if(!visible.length)results.innerHTML='<p class="empty">該当する銘柄がありません。</p>';
-  else results.innerHTML=allRanksLayout==='compact'?boardLineTable(visible,'全順位',ranks):`<div class="rb-grid">${visible.map(row=>boardCard(row,ranks.get(row.code))).join('')}</div>`;
+  else results.innerHTML=allRanksLayout==='compact'?boardLineTable(visible,'全順位',ranks,allRanksHorizon):`<div class="rb-grid">${visible.map(row=>boardCard(row,{rank:ranks.get(row.code),horizon:allRanksHorizon,showPrices:true})).join('')}</div>`;
  };
  app.querySelector('#all-ranks-search').oninput=event=>{allRanksQuery=event.target.value;render();};
  render();
@@ -309,16 +327,14 @@ function renderBoardResults(){
 }
 function purchaseRanking(){
  priorView='ranking/ranking';
- if(ratingViewMode==='legacy'){legacyPurchaseRanking();return;}
  const rows=boardRows(rankingMarket==='cross'),groups=boardGroups(rows,ratingHorizon);
  const scored=groups.groups.filter(g=>g.score!=null),profiles=rows.filter(row=>boardProfile(row)).length;
  app.innerHTML=`<section class="rb-board" aria-label="投資妙味の評価グループ">
- <div class="rb-heading"><div><h1>保存評価</h1><p>採点時の株価、評価理由、リスクを確認。</p></div><button type="button" class="action" id="rb-legacy">従来の買い優先一覧</button></div>
+ <div class="rb-heading"><div><h1>保存評価</h1><p>採点時の株価、評価理由、リスクを確認。</p></div></div>
  <div class="rb-intro"><p>点数は各銘柄の基準株価での評価です。同じ価格日で比較した購入優先順位がある場合は、評価一覧の前に表示します。</p><details><summary>評価の読み方</summary><p>保存評価の一覧はコード順です。購入優先の比較には別に判断日・共通価格日を表示します。保存済みの点数を使う表示の試用であり、今日の株価で全社を再採点したものではありません。各カードの価格日を確認してください。</p><p>需要の安定と株価の安全性は別です。相場局面は利益と評価倍率を点検するために使い、一律に点数を加減しません。現在の局面判定は未実施です。特性の試分類は${profiles}社、残りは未分類です。</p></details></div>
  <div class="rb-toolbar"><div class="rb-controls">${boardControls('対象市場','data-rb-market',rankingMarket,[['domestic','日本株'],['cross','日米欧']])}${boardControls('評価の期間','data-rb-horizon',ratingHorizon,[['long','12か月'],['short','3か月']])}${boardControls('表示形式','data-rb-layout',ratingBoardLayout,[['cards','カード'],['compact','1行一覧']])}</div>
  <div class="rb-search-row"><label class="rb-search"><span>銘柄を探す</span><input id="rb-search" type="search" placeholder="会社名・コード" value="${esc(ratingQuery)}" autocomplete="off"></label><label class="rb-filter"><span>評価で絞る</span><select id="rb-filter"><option value="all">すべての評価</option>${scored.map(g=>`<option value="${g.score}" ${ratingFilter===String(g.score)?'selected':''}>${g.score}点 · ${g.rows.length}社</option>`).join('')}<option value="review" ${ratingFilter==='review'?'selected':''}>評価点検中</option></select></label></div></div>
  <div class="rb-results-heading"><span>同点は同じ評価グループ</span><span id="rb-result-count" role="status" aria-live="polite"></span></div><div id="rb-results"></div></section>`;
- document.getElementById('rb-legacy').onclick=()=>{ratingViewMode='legacy';route();};
  for(const b of app.querySelectorAll('[data-rb-market],[data-rb-horizon],[data-rb-layout]'))b.onclick=()=>{
   let attr;if(b.dataset.rbMarket){rankingMarket=b.dataset.rbMarket;ratingFilter='all';attr='data-rb-market';}
   else if(b.dataset.rbHorizon){ratingHorizon=b.dataset.rbHorizon;ratingFilter='all';attr='data-rb-horizon';}
@@ -332,15 +348,19 @@ function purchaseRanking(){
  document.getElementById('rb-sync')?.addEventListener('click',()=>document.getElementById('workspace-sync')?.click());
 }
 
-const pilotLevels={high:{score:3,label:'高い'},medium:{score:2,label:'中程度'},low:{score:1,label:'低い'}};
+const pilotLevels={high:{order:3,label:'高い'},medium:{order:2,label:'中程度'},low:{order:1,label:'低い'}};
 function pilotLevel(assessment){
  return Object.hasOwn(pilotLevels,assessment?.level)?pilotLevels[assessment.level]:null;
 }
 
-function pilotLevelBadge(assessment){
- const level=pilotLevel(assessment);
- if(!level)return '<span class="pilot-level">未評価</span>';
- return `<span class="pilot-level" data-level="${assessment.level}" title="${level.label}"><b>${level.score}</b><span class="pilot-score-max">/3</span><span class="pilot-sr-only"> ${level.label}</span></span>`;
+function pilotSavedMetric(saved,period){
+ const short=period==='short';
+ const label=short?'3か月':'12か月';
+ const score=short?saved?.short_3m:saved?.long_12m;
+ const value=Number.isInteger(score)&&score>=1&&score<=10
+  ? `<b>${score}</b><small>/10</small>`
+  : '<b aria-label="未採点">—</b>';
+ return `<span class="pilot-metric pilot-score pilot-score-${period}" data-pilot-score="${period}"><span class="pilot-metric-label">${label}</span><span>${value}</span></span>`;
 }
 const pilotStates={
  price_wait:'株価待ち',missing_quote:'終値未取得',stale_quote:'終値の更新待ち',
@@ -367,18 +387,20 @@ function pilotTime(date){
 function pilotRow(row){
  const ranked=Number.isInteger(row.rank)&&row.rank>0;
  const state=ranked?'':pilotStates[row.state]||'比較待ち';
- const axis=(label,assessment,css)=>`<span class="pilot-axis pilot-metric ${css}"><span class="pilot-metric-label">${label}</span>${pilotLevelBadge(assessment)}</span>`;
+ const evidence=assessment=>{
+  const level=pilotLevel(assessment);
+  return `${level?`<b class="pilot-detail-level">${level.label}</b> `:''}${esc(assessment?.reason||'個別の評価は未記録です。')}`;
+ };
  const quote=row.quote;
  const valuation=row.valuation;
  const quoteLabel=quote&&Number.isFinite(quote.close)?boardMoney(quote.close,'JPY'):'未取得';
  const sourceDate=row.source?.date;
- const saved=ratings[row.code];
- const savedScore=key=>Number.isInteger(saved?.[key])?saved[key]:'—';
+ const saved=row.savedRating||ratings[row.code];
  return `<details class="pilot-row" data-pilot-code="${esc(row.code)}">
   <summary class="pilot-row-summary">
    <span class="pilot-rank${ranked?'':' pilot-rank-pending'}"><span class="pilot-sr-only">購入優先順位 </span>${ranked?`${row.rank}<small>位</small>`:'—'}</span>
-   <span class="pilot-company"><strong>${esc(row.name||row.code)}</strong><span class="pilot-company-meta">${esc(row.code)}${state?`<span class="pilot-state">${state}</span>`:''}</span><span class="pilot-saved-scores"><span>3か月 <b>${savedScore('short_3m')}</b></span><span>12か月 <b>${savedScore('long_12m')}</b></span></span></span>
-   ${axis('事業の質',row.quality,'pilot-quality')}${axis('利益の伸び',row.growth,'pilot-growth')}
+   <span class="pilot-company"><strong>${esc(row.name||row.code)}</strong><span class="pilot-company-meta">${esc(row.code)}${state?`<span class="pilot-state">${state}</span>`:''}</span></span>
+   ${pilotSavedMetric(saved,'short')}${pilotSavedMetric(saved,'long')}
    <span class="pilot-quote"><span class="pilot-metric-label">終値</span><b>${quoteLabel}</b>${quote?.date?pilotTime(quote.date):''}</span>
    <span class="pilot-normal pilot-metric"><span class="pilot-metric-label">通常・中点</span>${pilotPercentage(row.normalUpside)}</span>
    <span class="pilot-weak pilot-metric"><span class="pilot-metric-label">弱気・下限</span>${pilotPercentage(row.weakDownside)}</span>
@@ -387,22 +409,22 @@ function pilotRow(row){
   <div class="pilot-row-detail">
    ${row.reason?`<p class="pilot-reason"><b>${ranked?'順位の根拠':'比較の状況'}</b> ${esc(row.reason)}</p>`:''}
    <dl class="pilot-detail-grid">
-    <div><dt>事業の質</dt><dd>${esc(row.quality?.reason||'評価の根拠を確認中です。')}</dd></div>
-    <div><dt>利益の伸び</dt><dd>${esc(row.growth?.reason||'評価の根拠を確認中です。')}</dd></div>
+    <div><dt>事業の質</dt><dd>${evidence(row.quality)}</dd></div>
+    <div><dt>利益の伸び</dt><dd>${evidence(row.growth)}</dd></div>
     <div><dt>価格帯の前提</dt><dd>${valuation?`<p class="pilot-case-values"><span>通常 <b>${pilotPriceRange(valuation.normal)}</b></span><span>弱気 <b>${pilotPriceRange(valuation.weak)}</b></span></p><p class="pilot-small">${esc(valuation.period||'')}${valuation.asOf?` · 評価日 ${pilotTime(valuation.asOf)}`:''}</p><p>${esc(valuation.reason||'')}</p>`:'価格帯は未算定です。'}</dd></div>
     ${row.watch?`<div><dt>次に確認すること</dt><dd>${esc(row.watch)}</dd></div>`:''}
    </dl>
-   <p class="pilot-source"><a href="#company/${encodeURIComponent(row.code)}">四季報で調査と出典を見る <span aria-hidden="true">→</span></a>${sourceDate?`<span>参照した調査 ${pilotTime(sourceDate)}</span>`:''}</p>
+   <p class="pilot-source"><a href="#company/${encodeURIComponent(row.code)}">四季報で調査と出典を見る <span aria-hidden="true">→</span></a>${saved?.assessment_date?`<span>評価保存日 ${pilotTime(saved.assessment_date)}</span>`:''}${sourceDate?`<span>参照した調査 ${pilotTime(sourceDate)}</span>`:''}</p>
   </div>
  </details>`;
 }
 
 function pilotResults(rows){
- const columnHead='<div class="pilot-columns" aria-hidden="true"><span>順位</span><span>会社</span><span>事業の質</span><span>利益の伸び</span><span>終値</span><span>通常・中点</span><span>弱気・下限</span><span></span></div>';
+ const columnHead='<div class="pilot-columns" aria-hidden="true"><span>順位</span><span>会社</span><span>3か月</span><span>12か月</span><span>終値</span><span>通常・中点</span><span>弱気・下限</span><span></span></div>';
  const section=(label,list)=>list.length?`<section class="pilot-group" aria-label="${label}"><div class="pilot-group-head"><h2>${label}</h2><span>${list.length}社</span></div><div class="pilot-list">${columnHead}${list.map(pilotRow).join('')}</div></section>`:'';
  if(pilotSort==='quality'){
-  const score=assessment=>pilotLevel(assessment)?.score||0;
-  return section('事業の質・利益の伸び',rows.slice().sort((a,b)=>score(b.quality)-score(a.quality)||score(b.growth)-score(a.growth)||String(a.code).localeCompare(String(b.code))));
+  const order=assessment=>pilotLevel(assessment)?.order||0;
+  return section('事業の質・利益の伸び',rows.slice().sort((a,b)=>order(b.quality)-order(a.quality)||order(b.growth)-order(a.growth)||String(a.code).localeCompare(String(b.code))));
  }
  if(pilotSort==='valuation'){
   const priced=rows.filter(r=>Number.isFinite(r.normalUpside)).sort((a,b)=>b.normalUpside-a.normalUpside);
@@ -413,29 +435,42 @@ function pilotResults(rows){
   +section('比較待ち',rows.filter(r=>!(Number.isInteger(r.rank)&&r.rank>0)&&r.state!=='price_wait'));
 }
 
-function purchasePilotPage(){
- const pilot=D.purchasePilot;
- const comparison=pilot?.schema===1&&typeof pilotComparison==='function'?pilotComparison(pilot,D.purchasePilotQuotes):null;
+function purchasePilotPage(mode='top'){
+ const initial=mode==='initial';
+ const top=initial?null:boardGroups(boardRows(false),'long').groups.find(g=>g.score!==null);
+ const model=D.purchaseTop?.schema===1?D.purchaseTop:null;
+ const companies=new Map((model?.companies||[]).map(row=>[row.code,row]));
+ const pilot=initial?(D.purchasePilot?.schema===1?D.purchasePilot:null):{
+  ...model,companies:(top?.rows||[]).map(row=>({
+   ...companies.get(row.code),code:row.code,name:row.name,savedRating:row.rating
+  }))
+ };
+ const quotes=initial?D.purchasePilotQuotes:D.purchaseTopQuotes;
+ const comparison=pilot&&typeof pilotComparison==='function'?pilotComparison(pilot,quotes):null;
  const rows=comparison?.rows||[];
  const active=rows.filter(r=>Number.isInteger(r.rank)&&r.rank>0).length;
  const commonDate=comparison?.date;
  const expectedDate=comparison?.expectedDate;
  const freshness=!commonDate?'未取得':comparison?.available?'取得済み':expectedDate?'更新待ち':'取引日確認待ち';
  const unavailableText=expectedDate?'対象営業日の終値を確認できていません。比較待ちの行から状況を確認できます。':'対象の取引日を確認できるカレンダーの更新を待っています。';
- const months=Number.isInteger(pilot?.horizonMonths)?pilot.horizonMonths:12;
- const heading=`<div class="pilot-banner"><div class="pilot-intro"><p class="pilot-kicker">${months}か月の比較 · 試用</p><h1>買い優先</h1><p>事業の質、利益の伸び、今の価格から比較します。</p></div>
-  ${rows.length?`<dl class="pilot-overview"><div><dt>順位を表示</dt><dd><b>${active}</b> / ${rows.length}社</dd></div><div><dt>取得した終値 <span>${freshness}</span></dt><dd>${pilotTime(commonDate)}</dd></div></dl>`:''}</div>`;
+ const title=initial?'初回の比較':'購入候補';
+ const scope=initial?'日本株 · 12か月の比較':`日本株 · 12か月評価の最高点${top?` ${top.score}/10`:''}`;
+ const description=initial?'初回に選んだ銘柄を、同じ日の終値で比較します。':'12か月評価で最高点の全銘柄が対象です。購入優先順位は同じ日の終値で比較します。';
+ const initialCount=D.purchasePilot?.companies?.length;
+ const related=initial?'<a href="#ranking/candidates">購入候補に戻る <span aria-hidden="true">→</span></a>':initialCount?`<a href="#ranking/pilot/initial">初回の比較 ${initialCount}社 <span aria-hidden="true">→</span></a>`:'';
+ const heading=`<div class="pilot-banner"><div class="pilot-intro"><p class="pilot-scope">${scope}</p><h1>${title}</h1><p>${description}</p></div>
+  ${rows.length?`<dl class="pilot-overview"><div><dt>候補数</dt><dd><b>${rows.length}</b>社</dd></div><div><dt>順位を表示</dt><dd><b>${active}</b>社</dd></div><div><dt>終値 <span>${freshness}</span></dt><dd>${pilotTime(commonDate)}</dd></div></dl>`:''}</div>`;
  if(!rows.length){
-  app.innerHTML=`<section class="purchase-pilot" aria-label="買い優先の試用">${heading}<div class="pilot-empty"><h2>比較のデータを同期してください</h2><p>既存の私用研究の同期から、試用対象の企業評価を読み込みます。</p><button type="button" class="action" id="pilot-sync">研究データを同期</button></div></section>`;
+  app.innerHTML=`<section class="purchase-pilot" aria-label="${title}">${heading}${related?`<div class="pilot-context">${related}</div>`:''}<div class="pilot-empty"><h2>比較に使える評価がまだありません</h2><p>保存済みの研究を同期すると、候補を確認できます。</p><button type="button" class="action" id="pilot-sync">研究データを同期</button></div></section>`;
   document.getElementById('pilot-sync').onclick=()=>document.getElementById('workspace-sync')?.click();
   return;
  }
  const sorts=[['priority','購入優先順位'],['quality','事業の質と利益の伸び'],['valuation','通常ケースの余地']];
- app.innerHTML=`<section class="purchase-pilot" aria-label="買い優先の試用">${heading}
-  <div class="pilot-context">${comparison.source?`<span>株価出典 ${esc(comparison.source)}</span>`:''}${expectedDate&&expectedDate!==commonDate?`<span>確認する終値 ${pilotTime(expectedDate)}</span>`:''}${pilot.reviewedOn?`<span>事業評価の整理日 ${pilotTime(pilot.reviewedOn)}</span>`:''}</div>
+ app.innerHTML=`<section class="purchase-pilot" aria-label="${title}">${heading}
+  <div class="pilot-context">${commonDate&&comparison.source?`<span>株価出典 ${esc(comparison.source)}</span>`:''}${expectedDate&&expectedDate!==commonDate?`<span>確認する終値 ${pilotTime(expectedDate)}</span>`:''}${pilot.reviewedOn?`<span>比較条件の整理日 ${pilotTime(pilot.reviewedOn)}</span>`:''}${related}</div>
   <p class="pilot-unavailable" role="status"${comparison.available&&commonDate===expectedDate?' hidden':''}>${unavailableText}</p>
   <div class="pilot-tools"><label>表示順 <select id="pilot-sort">${sorts.map(([key,label])=>`<option value="${key}" ${pilotSort===key?'selected':''}>${label}</option>`).join('')}</select></label>
-   <details class="pilot-guide"><summary>点数と順位の見方</summary><p>3か月と12か月は、銘柄ごとに最後に保存した10点満点の評価です。事業の質と利益の伸びは、それぞれ3点満点です。3点は高い、2点は中程度、1点は低い。決算や競争環境など事業の根拠に応じて見直します。</p><p>通常価格帯の中点と弱気価格帯の下限を終値と比べ、差を5ポイント刻みで見ます。両方で同等以上かつ片方で上回る候補を優先します。上値と下振れで優劣が分かれる候補は同順位になることがあります。同率1位が3社なら次は4位です。</p><p>通常の中点が終値以下なら株価待ちです。終値の変化に応じて価格差と購入優先順位を見直します。価格帯は保存済みの条件に基づき、配当を含みません。</p></details></div>
+   <details class="pilot-guide"><summary>点数と順位の見方</summary><p>3か月と12か月は最後に保存した10点満点の評価です。保存日と事業の分析は、銘柄の行を開くと確認できます。</p><p>通常価格帯の中点と弱気価格帯の下限を同じ日の終値と比べ、差を5ポイント刻みで見ます。両方で同等以上かつ片方で上回る候補を優先します。上値と下振れで優劣が分かれる候補は同順位になることがあります。同率1位が3社なら次は4位です。</p><p>通常の中点が終値以下なら株価待ちです。確認済みの価格帯や終値が揃うまで比較待ちに表示します。終値の変化に応じて価格差と購入優先順位を見直します。</p></details></div>
   <div id="pilot-results">${pilotResults(rows)}</div></section>`;
  document.getElementById('pilot-sort').onchange=event=>{
   pilotSort=event.target.value;

@@ -129,10 +129,17 @@ html[data-workspace] #suite-access{background:var(--bg)!important;color:var(--in
 .line-review{font-size:12px;color:var(--amber)}.holding-layout{display:inline-flex;margin:8px 0}
 .rating-line-table{table-layout:fixed;min-width:900px}.rating-col-code{width:64px}.rating-col-name{width:auto}.rating-col-score{width:64px}.rating-col-price{width:110px}.rating-col-date{width:104px}.rating-col-state{width:110px}
 .line-table.rating-line-table .open{width:100%;min-width:0;max-width:100%}
-.rating-col-rank{width:70px}.rb-all-table{min-width:970px}
-.rb-rank,.line-table td.rb-rank{color:var(--rb-accent);font-weight:750;font-size:1.2rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rating-col-rank{width:58px}.rb-all-table{min-width:940px}
+.rb-rank,.line-table td.rb-rank{color:var(--rb-accent);font-weight:750;font-size:1rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rb-rank small{margin-left:2px;font-size:.72em}
-#all-ranks-search{margin-top:3px}
+.rb-all-table th:first-child,.rb-all-table th.rb-period-heading,.line-table.rb-all-table td.rb-rank{text-align:right}
+.line-table.rb-all-table td.rb-rank{width:auto}
+.line-table.rb-all-table td.rb-unranked,.rb-old-score{color:var(--sub)}
+.rb-all-table th[aria-sort=descending]{color:var(--green)}
+.rb-all-company{display:flex;align-items:center;gap:4px}
+.rb-unranked-label{flex:none;color:var(--sub);font-size:.7rem}
+.rb-unranked-label.line-review{color:var(--amber)}
+.rb-all-search{margin-top:12px;max-width:380px}
 .personal-line-table{table-layout:fixed}.holdings-line-table{min-width:900px}
 .personal-col-code{width:64px}.personal-col-name{width:auto}.personal-col-score{width:64px}
 .personal-col-shares{width:100px}.personal-col-price{width:110px}.personal-col-date{width:100px}.personal-col-account{width:140px}.personal-col-status{width:110px}.personal-col-source{width:180px}
@@ -156,11 +163,10 @@ html[data-workspace] #suite-access{background:var(--bg)!important;color:var(--in
  .rating-line-table .rating-col-name{width:calc(100cqw - 108px)}
  .rating-line-table .rating-col-price{width:110px}.rating-line-table .rating-col-date{width:100px}.rating-line-table .rating-col-state{width:110px}
  .rating-line-table th,.rating-line-table td{padding-inline:8px}
- .rating-line-table:not(.rb-all-table) th:nth-child(3),.rb-all-table th:nth-child(4),.rb-all-table th:nth-child(5){text-align:right}
- .rb-all-table{width:calc(100cqw + 420px);min-width:0}
- .rb-all-table .rating-col-rank{width:56px}.rb-all-table .rating-col-code{width:52px}.rb-all-table .rating-col-score{width:49px}
- .rb-all-table .rating-col-name{width:calc(100cqw - 206px)}
- .rb-all-table th,.rb-all-table td{padding-inline:5px}
+ .rating-line-table:not(.rb-all-table) th:nth-child(3){text-align:right}
+ .rb-all-table .rating-col-rank,.rb-all-table .rating-col-score{width:48px}
+ .rb-all-table .rating-col-name{width:calc(100cqw - 144px)}
+ .line-table.rb-all-table th,.line-table.rb-all-table td{padding-inline:5px}
 }
 nav[aria-label="メインナビゲーション"] a{width:min(20%,180px);min-width:0}
 @media(max-width:400px){nav[aria-label="メインナビゲーション"] a{font-size:11px;padding-inline:2px}.line-table th,.line-table td{padding-inline:10px}.line-table .open,.line-company-link{min-width:150px;max-width:210px}}
@@ -516,13 +522,12 @@ html[data-theme="dark"] .price-accent.price-accent-bear{color:#ffb5bc;background
 .pilot-banner {
   display:grid;
   grid-template-columns:minmax(0,1fr) auto;
-  align-items:end;
+  align-items:center;
   gap:16px 28px;
-  padding:clamp(18px,4vw,34px);
+  padding:clamp(16px,3vw,26px);
   border:1px solid var(--line);
-  border-top:3px solid var(--green);
-  border-radius:16px;
-  background:linear-gradient(110deg,var(--paper) 35%,var(--soft));
+  border-radius:14px;
+  background:linear-gradient(105deg,var(--paper) 42%,var(--soft));
 }
 .pilot-intro h1 {
   margin:2px 0 6px;
@@ -536,16 +541,16 @@ html[data-theme="dark"] .price-accent.price-accent-bear{color:#ffb5bc;background
   color:var(--sub);
   line-height:1.6;
 }
-.pilot-intro .pilot-kicker {
-  margin-bottom:8px;
+.pilot-intro .pilot-scope {
+  margin-bottom:5px;
   font-size:.8rem;
   font-weight:700;
   color:var(--green);
 }
 .pilot-overview {
   display:grid;
-  grid-template-columns:repeat(2,minmax(0,auto));
-  gap:12px 22px;
+  grid-template-columns:repeat(3,max-content);
+  gap:10px 16px;
   margin:0;
   font-variant-numeric:tabular-nums;
 }
@@ -571,7 +576,8 @@ html[data-theme="dark"] .price-accent.price-accent-bear{color:#ffb5bc;background
   font-size:.95rem;
 }
 .pilot-overview dd b {
-  font-size:1.35rem;
+  margin-right:2px;
+  font-size:1.25rem;
   color:var(--green);
 }
 .pilot-context {
@@ -580,6 +586,11 @@ html[data-theme="dark"] .price-accent.price-accent-bear{color:#ffb5bc;background
   gap:3px 16px;
   margin:8px 2px 17px;
   overflow-wrap:anywhere;
+}
+.pilot-context a {
+  margin-left:auto;
+  color:var(--green);
+  font-weight:650;
 }
 .pilot-unavailable {
   padding:9px 12px;
@@ -734,31 +745,13 @@ html[data-theme="dark"] .price-accent.price-accent-bear{color:#ffb5bc;background
   line-height:1.45;
   margin-top:3px;
 }
-.pilot-saved-scores{display:flex;flex-wrap:wrap;gap:0 8px;color:var(--sub);font-size:.72rem;line-height:1.35}
-.pilot-saved-scores b{color:var(--ink);font-variant-numeric:tabular-nums}
 .pilot-state {
   margin-left:6px;
   color:var(--amber);
 }
-.pilot-level {
-  display:inline-flex;
-  align-items:baseline;
-  gap:2px;
-  padding:2px 7px;
-  border:1px solid var(--line);
-  border-radius:5px;
-  color:var(--sub);
-  text-align:center;
-  white-space:nowrap;
-  font-size:.78rem;
-  font-weight:650;
-}
-.pilot-level b {font-size:.91rem;line-height:1.2}
-.pilot-score-max {font-size:.71rem;color:var(--sub)}
-.pilot-level[data-level=high] {
-  color:var(--pilot-gain);
-  background:var(--soft);
-}
+.pilot-score b {font-size:1rem;line-height:1.2}
+.pilot-score small {margin-left:2px;font-size:.7rem;color:var(--sub)}
+.pilot-score-long b {color:var(--green)}
 .pilot-quote,
 .pilot-metric {
   color:var(--ink);
@@ -810,6 +803,7 @@ html[data-theme="dark"] .price-accent.price-accent-bear{color:#ffb5bc;background
   font-weight:650;
 }
 .pilot-detail-grid dd {margin:4px 0 0}
+.pilot-detail-level {color:var(--pilot-gain);font-weight:650}
 .pilot-detail-grid p {margin:2px 0 4px}
 .pilot-case-values {
   display:flex;
@@ -844,13 +838,14 @@ html[data-theme="dark"] .price-accent.price-accent-bear{color:#ffb5bc;background
 }
 @media(max-width:730px) {
   .pilot-banner {grid-template-columns:1fr}
-  .pilot-overview {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pilot-overview {grid-template-columns:minmax(0,.7fr) minmax(0,.9fr) minmax(0,1.4fr);gap:8px}
   .pilot-overview div {padding-left:10px}
+  .pilot-overview dt span {margin-left:3px}
   .pilot-columns {display:none}
   .pilot-columns + .pilot-row {border-top:0}
   .pilot-row-summary {
     grid-template-columns:minmax(0,.86fr) repeat(3,minmax(0,1fr)) .75rem;
-    grid-template-areas:"rank name name quote toggle" "quality growth normal weak weak";
+    grid-template-areas:"rank name name quote toggle" "short long normal weak weak";
     position:relative;
     gap:8px 6px;
     padding:10px 12px;
@@ -859,8 +854,8 @@ html[data-theme="dark"] .price-accent.price-accent-bear{color:#ffb5bc;background
   .pilot-company {grid-area:name}
   .pilot-quote {grid-area:quote}
   .pilot-quote b {font-size:.87rem}
-  .pilot-quality {grid-area:quality}
-  .pilot-growth {grid-area:growth}
+  .pilot-score-short {grid-area:short}
+  .pilot-score-long {grid-area:long}
   .pilot-normal {grid-area:normal}
   .pilot-weak {grid-area:weak}
   .pilot-chevron {grid-area:toggle;justify-self:center;align-self:center;width:.42rem;height:.42rem}
@@ -869,7 +864,6 @@ html[data-theme="dark"] .price-accent.price-accent-bear{color:#ffb5bc;background
     padding-top:7px;
     border-top:1px solid var(--line);
   }
-  .pilot-level {font-size:.73rem;padding-inline:4px}
   .pilot-metric-label {
     position:static;
     display:block;
@@ -884,6 +878,6 @@ html[data-theme="dark"] .price-accent.price-accent-bear{color:#ffb5bc;background
   .pilot-row-detail {padding-inline:12px}
 }
 @media(max-width:440px) {
-  .pilot-row-summary {grid-template-columns:minmax(0,.85fr) minmax(0,1fr) minmax(0,1.05fr) minmax(0,1.1fr)}
+  .pilot-row-summary {grid-template-columns:minmax(0,.76fr) minmax(0,1.04fr) minmax(0,1fr) minmax(0,1.2fr) .65rem}
   .pilot-detail-grid {grid-template-columns:1fr;gap:6px}
 }

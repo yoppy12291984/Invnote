@@ -192,17 +192,21 @@ function syncWorkspace(){
 }
 const initialData=JSON.parse(JSON.stringify(D));
 function validBundle(d){
- if(d?.purchasePilot!==undefined||d?.purchasePilotQuotes!==undefined){
-  const p=d.purchasePilot,q=d.purchasePilotQuotes;
+ for(const [key,quoteKey] of [['purchasePilot','purchasePilotQuotes'],['purchaseTop','purchaseTopQuotes']]){
+  const p=d?.[key],q=d?.[quoteKey],original=key==='purchasePilot';
+  if(p===undefined&&q===undefined)continue;
   const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
   const text=x=>typeof x==='string'&&!!x.trim();
   const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
   const label=x=>object(x)&&['high','medium','low'].includes(x.level)&&text(x.reason);
   const band=x=>Array.isArray(x)&&x.length===2&&x.every(v=>Number.isFinite(v)&&v>0)&&x[0]<=x[1];
-  if(!object(p)||p.schema!==1||p.horizonMonths!==12||!day(p.reviewedOn)||!Array.isArray(p.companies)||!p.companies.length||p.companies.length>500)return false;
+  if(!object(p)||p.schema!==1||p.horizonMonths!==12||(original&&!day(p.reviewedOn))||!Array.isArray(p.companies)||(original&&!p.companies.length)||p.companies.length>500)return false;
   const codes=new Set();
   for(const r of p.companies){
-   if(!object(r)||!/^\d[0-9A-Z]{3}$/.test(r.code||'')||codes.has(r.code)||!Object.hasOwn(d.notes||{},r.code)||!text(r.name)||!label(r.quality)||!label(r.growth)||!text(r.watch)||!object(r.source)||!text(r.source.path)||!day(r.source.date))return false;
+   if(!object(r)||!/^\d[0-9A-Z]{3}$/.test(r.code||'')||codes.has(r.code)||!Object.hasOwn(d.notes||{},r.code)||!text(r.name))return false;
+   if([r.quality,r.growth].some(x=>original||x!==null ? !label(x) : false))return false;
+   if((original||r.watch!==undefined)&&!text(r.watch))return false;
+   if((original||r.source!==undefined)&&(!object(r.source)||!text(r.source.path)||!day(r.source.date)))return false;
    codes.add(r.code);
    const v=r.valuation;
    if(v!==null&&(!object(v)||!day(v.asOf)||(v.priceBasisDate!==undefined&&(!day(v.priceBasisDate)||v.priceBasisDate>v.asOf))||!text(v.period)||!text(v.reason)||!band(v.normal)||!band(v.weak)||v.weak[0]>v.normal[0]||v.weak[1]>v.normal[1]))return false;
@@ -466,7 +470,7 @@ if(tabSettings['discover/inv:vHot']&&!tabSettings['notebook/inv:vHot'])tabSettin
 function tabOption(key,label){
  const value=tabSettings[key],name=typeof value?.label==='string'?value.label.trim().slice(0,30):'';
  const legacyPortfolio=key==='today/inv:vPf'&&['ポートフォリオ','PF','P/F'].includes(name.normalize('NFKC'));
- const legacyPilot=key==='ranking/pilot'&&['買い優先(試用)','買い優先(使用)','最優先(試用)','最優先(使用)'].includes(name.normalize('NFKC'));
+ const legacyPilot=key==='ranking/candidates'&&['買い優先(試用)','買い優先(使用)','最優先(試用)','最優先(使用)'].includes(name.normalize('NFKC'));
  return {label:!name||legacyPortfolio||legacyPilot?label:name,hidden:typeof value?.hidden==='boolean'?value.hidden:key==='today/inv:vTodos'};
 }
 function applyTabSettings(){
