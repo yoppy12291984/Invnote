@@ -734,7 +734,9 @@ html[data-theme="dark"] .price-accent.price-accent-bear{color:#ffb5bc;background
   color:var(--amber);
 }
 .pilot-level {
-  display:inline-block;
+  display:inline-flex;
+  align-items:baseline;
+  gap:2px;
   padding:2px 7px;
   border:1px solid var(--line);
   border-radius:5px;
@@ -744,6 +746,8 @@ html[data-theme="dark"] .price-accent.price-accent-bear{color:#ffb5bc;background
   font-size:.78rem;
   font-weight:650;
 }
+.pilot-level b {font-size:.91rem;line-height:1.2}
+.pilot-score-max {font-size:.71rem;color:var(--sub)}
 .pilot-level[data-level=high] {
   color:var(--pilot-gain);
   background:var(--soft);
@@ -838,8 +842,8 @@ html[data-theme="dark"] .price-accent.price-accent-bear{color:#ffb5bc;background
   .pilot-columns {display:none}
   .pilot-columns + .pilot-row {border-top:0}
   .pilot-row-summary {
-    grid-template-columns:repeat(4,minmax(0,1fr));
-    grid-template-areas:"rank name name quote" "quality growth normal weak";
+    grid-template-columns:minmax(0,.86fr) repeat(3,minmax(0,1fr)) .75rem;
+    grid-template-areas:"rank name name quote toggle" "quality growth normal weak weak";
     position:relative;
     gap:8px 6px;
     padding:10px 12px;
@@ -852,7 +856,7 @@ html[data-theme="dark"] .price-accent.price-accent-bear{color:#ffb5bc;background
   .pilot-growth {grid-area:growth}
   .pilot-normal {grid-area:normal}
   .pilot-weak {grid-area:weak}
-  .pilot-chevron {position:absolute;top:43px;left:16px;width:.35rem;height:.35rem}
+  .pilot-chevron {grid-area:toggle;justify-self:center;align-self:center;width:.42rem;height:.42rem}
   .pilot-metric {
     text-align:left;
     padding-top:7px;

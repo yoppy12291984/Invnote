@@ -46,8 +46,8 @@ function pilotComparison(pilot, quotes, now=new Date()) {
    item.row.rank=rank;
    for(const b of item.following){if(--b.better===0)next.push(b);}
   }
+  rank+=layer.length;
   layer=next;
-  rank++;
  }
  rows.sort((a,b)=>(a.rank??Infinity)-(b.rank??Infinity)||a.code.localeCompare(b.code,'en'));
  return {date,expectedDate,rows,available,source:quotes?.provider||'J-Quants'};
@@ -291,7 +291,16 @@ function purchaseRanking(){
  document.getElementById('rb-sync')?.addEventListener('click',()=>document.getElementById('workspace-sync')?.click());
 }
 
-const pilotLevels={high:'高い',medium:'中程度',low:'低い'};
+const pilotLevels={high:{score:3,label:'高い'},medium:{score:2,label:'中程度'},low:{score:1,label:'低い'}};
+function pilotLevel(assessment){
+ return Object.hasOwn(pilotLevels,assessment?.level)?pilotLevels[assessment.level]:null;
+}
+
+function pilotLevelBadge(assessment){
+ const level=pilotLevel(assessment);
+ if(!level)return '<span class="pilot-level">未評価</span>';
+ return `<span class="pilot-level" data-level="${assessment.level}" title="${level.label}"><b>${level.score}</b><span class="pilot-score-max">/3</span><span class="pilot-sr-only"> ${level.label}</span></span>`;
+}
 const pilotStates={
  price_wait:'株価待ち',missing_quote:'終値未取得',stale_quote:'終値の更新待ち',
  missing_valuation:'価格帯未算定',valuation_review:'前提の見直し待ち'
@@ -317,8 +326,7 @@ function pilotTime(date){
 function pilotRow(row){
  const ranked=Number.isInteger(row.rank)&&row.rank>0;
  const state=ranked?'':pilotStates[row.state]||'比較待ち';
- const level=axis=>Object.hasOwn(pilotLevels,axis?.level)?axis.level:'unknown';
- const axis=(label,axis,css)=>`<span class="pilot-axis pilot-metric ${css}"><span class="pilot-metric-label">${label}</span><span class="pilot-level" data-level="${level(axis)}">${pilotLevels[level(axis)]||'未評価'}</span></span>`;
+ const axis=(label,assessment,css)=>`<span class="pilot-axis pilot-metric ${css}"><span class="pilot-metric-label">${label}</span>${pilotLevelBadge(assessment)}</span>`;
  const quote=row.quote;
  const valuation=row.valuation;
  const quoteLabel=quote&&Number.isFinite(quote.close)?boardMoney(quote.close,'JPY'):'未取得';
@@ -350,8 +358,8 @@ function pilotResults(rows){
  const columnHead='<div class="pilot-columns" aria-hidden="true"><span>順位</span><span>会社</span><span>事業の質</span><span>利益の伸び</span><span>終値</span><span>通常・中点</span><span>弱気・下限</span><span></span></div>';
  const section=(label,list)=>list.length?`<section class="pilot-group" aria-label="${label}"><div class="pilot-group-head"><h2>${label}</h2><span>${list.length}社</span></div><div class="pilot-list">${columnHead}${list.map(pilotRow).join('')}</div></section>`:'';
  if(pilotSort==='quality'){
-  const weight=level=>({high:3,medium:2,low:1})[level]||0;
-  return section('事業の質・利益の伸び',rows.slice().sort((a,b)=>weight(b.quality?.level)-weight(a.quality?.level)||weight(b.growth?.level)-weight(a.growth?.level)||String(a.code).localeCompare(String(b.code))));
+  const score=assessment=>pilotLevel(assessment)?.score||0;
+  return section('事業の質・利益の伸び',rows.slice().sort((a,b)=>score(b.quality)-score(a.quality)||score(b.growth)-score(a.growth)||String(a.code).localeCompare(String(b.code))));
  }
  if(pilotSort==='valuation'){
   const priced=rows.filter(r=>Number.isFinite(r.normalUpside)).sort((a,b)=>b.normalUpside-a.normalUpside);
@@ -384,7 +392,7 @@ function purchasePilotPage(){
   <div class="pilot-context">${comparison.source?`<span>株価出典 ${esc(comparison.source)}</span>`:''}${expectedDate&&expectedDate!==commonDate?`<span>確認する終値 ${pilotTime(expectedDate)}</span>`:''}${pilot.reviewedOn?`<span>事業評価の整理日 ${pilotTime(pilot.reviewedOn)}</span>`:''}</div>
   <p class="pilot-unavailable" role="status"${comparison.available&&commonDate===expectedDate?' hidden':''}>${unavailableText}</p>
   <div class="pilot-tools"><label>表示順 <select id="pilot-sort">${sorts.map(([key,label])=>`<option value="${key}" ${pilotSort===key?'selected':''}>${label}</option>`).join('')}</select></label>
-   <details class="pilot-guide"><summary>順位の決め方</summary><p>通常価格帯の中点と弱気価格帯の下限を終値と比べ、差を5ポイント刻みで見ます。両方で同等以上かつ片方で上回る候補を優先します。上値と下振れで優劣が分かれる候補は同じ優先度に入ることがあります。</p><p>通常の中点が終値以下なら株価待ちです。株価が変わると価格の差と購入優先順位を見直します。事業の質と利益の伸びは、決算や競争環境など事業の根拠に応じて見直します。金額は保存済み条件に基づく価格帯で、配当を含みません。</p></details></div>
+   <details class="pilot-guide"><summary>点数と順位の見方</summary><p>事業の質と利益の伸びは、それぞれ3点満点です。3点は高い、2点は中程度、1点は低い。決算や競争環境など事業の根拠に応じて見直します。</p><p>通常価格帯の中点と弱気価格帯の下限を終値と比べ、差を5ポイント刻みで見ます。両方で同等以上かつ片方で上回る候補を優先します。上値と下振れで優劣が分かれる候補は同順位になることがあります。同率1位が3社なら次は4位です。</p><p>通常の中点が終値以下なら株価待ちです。終値の変化に応じて価格差と購入優先順位を見直します。価格帯は保存済みの条件に基づき、配当を含みません。</p></details></div>
   <div id="pilot-results">${pilotResults(rows)}</div></section>`;
  document.getElementById('pilot-sort').onchange=event=>{
   pilotSort=event.target.value;
