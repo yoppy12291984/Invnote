@@ -11,7 +11,7 @@
   "version": 1
  },
  "recorded_at": "2026-09-19T09:39:39+09:00",
- "snapshot_count": 49,
+ "snapshot_count": 50,
  "started": "2026-09-24",
  "last_date": "2026-10-28",
  "status": "blocked",
@@ -5828,7 +5828,7 @@
   {
    "source": "rebound",
    "name": "反転",
-   "date": "2026-12-01",
+   "date": "2026-12-02",
    "count": 16,
    "members": [
     {
@@ -6082,6 +6082,6 @@
    ]
   }
  ],
- "generated_at": "2026-12-01T19:05:47+09:00",
- "latest_snapshot_at": "2026-12-01T19:05:47+09:00"
+ "generated_at": "2026-12-02T19:06:40+09:00",
+ "latest_snapshot_at": "2026-12-02T19:06:40+09:00"
 }
