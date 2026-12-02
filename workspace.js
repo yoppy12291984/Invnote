@@ -192,7 +192,21 @@ function syncWorkspace(){
 }
 const initialData=JSON.parse(JSON.stringify(D));
 function validBundle(d){
- for(const [key,quoteKey] of [['purchasePilot','purchasePilotQuotes'],['purchaseTop','purchaseTopQuotes']]){
+ if(d?.companyEvaluations!==undefined){
+  const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
+  const text=x=>typeof x==='string'&&!!x.trim();
+  const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
+  const fields=['cash','finance','earnings','business','growth','allocation'];
+  const evidence=d.companyEvaluations;
+  if(!object(evidence)||evidence.schema!==1||!object(evidence.companies))return false;
+  for(const [code,value] of Object.entries(evidence.companies)){
+   if(!/^\d[0-9A-Z]{3}$/.test(code)||!Object.hasOwn(d.notes||{},code)||!object(value)||!day(value.asOf)||!object(value.axes))return false;
+   if(!Array.isArray(value.sources)||!value.sources.length||!value.sources.every(text))return false;
+   if(!Object.entries(value.axes).every(([key,axis])=>fields.includes(key)&&object(axis)&&Number.isInteger(axis.score)&&axis.score>=1&&axis.score<=5&&text(axis.reason)))return false;
+   if(value.missing!==undefined&&(!object(value.missing)||!Object.entries(value.missing).every(([key,reason])=>fields.includes(key)&&!Object.hasOwn(value.axes,key)&&text(reason))))return false;
+  }
+ }
+ for(const [key,quoteKey] of [['purchasePilot','purchasePilotQuotes'],['purchaseTop','purchaseTopQuotes'],['purchaseCompany','purchaseCompanyQuotes']]){
   const p=d?.[key],q=d?.[quoteKey],original=key==='purchasePilot';
   if(p===undefined&&q===undefined)continue;
   const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
@@ -204,7 +218,7 @@ function validBundle(d){
   const codes=new Set();
   for(const r of p.companies){
    if(!object(r)||!/^\d[0-9A-Z]{3}$/.test(r.code||'')||codes.has(r.code)||!Object.hasOwn(d.notes||{},r.code)||!text(r.name))return false;
-   if([r.quality,r.growth].some(x=>original||x!==null ? !label(x) : false))return false;
+   if(key!=='purchaseCompany'&&[r.quality,r.growth].some(x=>original||x!==null ? !label(x) : false))return false;
    if((original||r.watch!==undefined)&&!text(r.watch))return false;
    if((original||r.source!==undefined)&&(!object(r.source)||!text(r.source.path)||!day(r.source.date)))return false;
    codes.add(r.code);

@@ -171,7 +171,11 @@ html[data-workspace] #suite-access{background:var(--bg)!important;color:var(--in
  .rb-all-table .rating-col-name{width:auto}
  .line-table.rb-all-table th,.line-table.rb-all-table td{padding-inline:8px}
 }
-@media(max-width:430px){.rb-all-table .rating-col-code,.rb-all-table th:last-child,.rb-all-table td:last-child{display:none}}
+@media(max-width:430px){
+ .rb-all-table .rating-col-code,.rb-all-table th:last-child,.rb-all-table td:last-child{display:none}
+ .rb-segment:has(>[data-all-metric]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+ .rb-segment button[data-all-metric]{padding-inline:4px;white-space:normal}
+}
 nav[aria-label="メインナビゲーション"] a{width:min(20%,180px);min-width:0}
 @media(max-width:400px){nav[aria-label="メインナビゲーション"] a{font-size:11px;padding-inline:2px}.line-table th,.line-table td{padding-inline:10px}.line-table .open,.line-company-link{min-width:150px;max-width:210px}}
 @media(max-width:650px){.rb-grid{grid-template-columns:1fr}.rb-heading{flex-direction:column;gap:4px}.rb-heading .rb-legacy{align-self:flex-end;margin-top:-4px}.rb-toolbar{padding:14px}.rb-controls{gap:10px}.rb-segment button{padding:7px 12px}.rb-search-row{grid-template-columns:minmax(0,1fr) minmax(115px,.6fr);gap:10px}.rb-card,.rb-compact .rb-card{padding:18px}.rb-results-heading{font-size:.8125rem}.rb-company-line{gap:10px}}
@@ -227,6 +231,8 @@ main>h2.heading-next,main>h2.heading-caution{color:var(--read-gold);border-left-
 .company-business-assessment dl>div{padding:12px;border-radius:8px;background:var(--soft)}
 .company-business-assessment dt{font-weight:650}
 .company-business-assessment dd{margin:6px 0 0;color:var(--sub);overflow-wrap:anywhere}
+.company-axis-score{margin-inline-start:4px;color:var(--read-teal);font-size:.875rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.company-evaluation-sources{margin-top:12px;color:var(--sub);font-size:.875rem;overflow-wrap:anywhere}
 .company-score-history{padding:10px 0;margin-top:10px;border-block:1px solid var(--line)}
 .company-score-history p{display:flex;flex-wrap:wrap;gap:6px 20px;margin:0 0 4px}
 .pill{background:var(--read-blue-bg);color:var(--read-blue)}
@@ -381,9 +387,9 @@ nav[aria-label="メインナビゲーション"][hidden]{display:none!important}
 
 /* Compact personal company directory. */
 .company-list-scroll{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;border-radius:8px}
-.company-table{min-width:480px}
+.company-table{min-width:550px}
 .company-list{display:block;border-top:1px solid var(--line)}
-.company-list-heading,.company-list-row{display:grid;grid-template-columns:40px minmax(116px,1fr) 44px 44px 112px;gap:8px;align-items:center;padding:12px 6px}
+.company-list-heading,.company-list-row{display:grid;grid-template-columns:40px minmax(116px,1fr) 68px 44px 44px 112px;gap:8px;align-items:center;padding:12px 6px}
 .company-list-heading{font-size:12px;color:var(--sub)}
 .company-list-row{min-height:48px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px}
 .company-list-row:hover,.company-list-row:focus-visible{background:var(--paper);outline:2px solid var(--green);outline-offset:-2px}
@@ -391,12 +397,15 @@ nav[aria-label="メインナビゲーション"][hidden]{display:none!important}
 .list-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .list-depth{white-space:nowrap;display:flex;align-items:center;gap:4px;color:var(--sub)}
 .list-score{text-align:center;font-variant-numeric:tabular-nums;font-weight:600}
+.list-business-score{color:var(--sub);font-size:12px}
+.list-business-score b{color:var(--read-teal);font-size:14px}
+.list-business-score small{font-size:10px;margin-inline-start:1px}
 .depth-stars{display:inline-flex;gap:3px;vertical-align:middle;color:#a98443;line-height:1}
 .depth-stars svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;flex:none}
 .depth-stars .depth-star-filled{fill:currentColor}
 .depth-stars .depth-star-empty{fill:none;opacity:.4}
 .list-scroll-hint{display:none;color:var(--sub);font-size:11px;text-align:right;margin:6px 0}
-@media(max-width:600px){.company-table{width:396px;min-width:396px}.company-list-heading,.company-list-row{grid-template-columns:34px 148px 42px 42px 100px;gap:6px;padding:12px 3px}.company-list-row{font-size:13px}.list-scroll-hint{display:block}}
+@media(max-width:600px){.company-table{width:464px;min-width:464px}.company-list-heading,.company-list-row{grid-template-columns:34px 148px 64px 42px 42px 100px;gap:6px;padding:12px 3px}.company-list-row{font-size:13px}.list-scroll-hint{display:block}}
 
 main:has(.company-list) .section-top{margin-bottom:12px}
 main:has(.company-list) .section-top .eyebrow,main:has(.company-list) .section-top p,main:has(.company-list)>small,main:has(.company-list)>p.muted[style]{display:none}
@@ -409,7 +418,7 @@ main:has(.company-list) .toolbar{margin:10px 0}
 
 
 .company-list-heading .company-sort{border:0;background:transparent;color:inherit;font:inherit;padding:0;min-width:0;min-height:44px;text-align:left;border-radius:4px;cursor:pointer;overflow-wrap:normal}
-.company-sort:nth-child(3),.company-sort:nth-child(4){text-align:center}
+.company-list-heading .company-sort[data-sort="business"],.company-list-heading .company-sort[data-sort="short"],.company-list-heading .company-sort[data-sort="long"]{text-align:center}
 .company-list-heading .company-sort[aria-pressed="true"]{color:var(--text);font-weight:700}
 .company-sort:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
@@ -560,6 +569,12 @@ html[data-theme="dark"] .price-accent.price-accent-bear{color:#ffb5bc;background
   font-weight:700;
   color:var(--green);
 }
+.pilot-intro .pilot-coverage {
+  margin-top:8px;
+  font-size:.8rem;
+  font-variant-numeric:tabular-nums;
+}
+.pilot-coverage b {color:var(--ink)}
 .pilot-overview {
   display:grid;
   grid-template-columns:repeat(3,max-content);
