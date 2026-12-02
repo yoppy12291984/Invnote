@@ -979,24 +979,57 @@ function kiyoharaEvidenceText(b){
  const yes=v=>v===true?'あり':v===false?'なし':'不明';
  return `追加評価：${b.label} ／ 実行 ${yes(b.executed)}・株数純減 ${yes(b.shrunk)}${b.shareChangePct==null?'':'（前年比 '+b.shareChangePct.toFixed(3)+'%）'} ／ ${b.fyEnd||'—'}期・開示 ${b.disclosed||'—'}・判定基準 ${b.asof}。年次CFで判定、買付枠の発表ではありません。`;
 }
+const methodRankingFeeds={cand:'candidates',reb:'rebound',cs:'canslim'};
+
+function fullMethodRanking(group,feed){
+ const summary={...group,summaryOnly:true};
+ if(!Array.isArray(feed?.items)||!/^\d{4}-\d{2}-\d{2}$/.test(feed.priceDate||''))return summary;
+ if(group.route==='reb'&&feed.method!=='halfprice-double-bottom-15-30-v1')return summary;
+ if(group.route==='cand'&&feed.valuationMethod!=='same-disclosure-net-shares-split-v1')return summary;
+
+ const codeOrder=(a,b)=>a.code<b.code?-1:a.code>b.code?1:0;
+ const sameDate=feed.priceDate===group.priceDate;
+ const previous=new Map(sameDate?group.rows.map(row=>[row.code,row.previousRank]):[]);
+ let rows=feed.items;
+ if(group.route==='cand'){
+  rows=rows.filter(row=>row.buyback?.priority===1&&Number.isFinite(row.nc))
+   .sort((a,b)=>b.nc-a.nc||codeOrder(a,b));
+ }else if(group.route==='cs'){
+  rows=rows.filter(row=>Number.isFinite(row.score)).sort((a,b)=>b.score-a.score||codeOrder(a,b));
+ }
+ const detail=row=>group.route==='reb'?`${row.stage}／${row.reason}`:group.route==='cand'
+  ?`実行＋株数純減確認 ／ 年次株数 ${row.buyback.shareChangePct}% ／ NC ${row.nc}`
+  :`score: ${row.score}${row.bucket?' · '+row.bucket:''}`;
+ return {...group,priceDate:feed.priceDate,previousDate:sameDate?group.previousDate:null,
+  rows:rows.map(row=>({code:row.code,name:row.name,detail:detail(row),previousRank:previous.get(row.code)}))};
+}
+
 function methodScreenGroupHTML(g){
  const route=['cand','reb','cs'].includes(g.route)?g.route:null;if(!route)return '';
  const label=route==='cand'?'清原式 · 機械抽出':g.name;
  const kind=route==='reb'?'固定条件の進行順。個社調査による購入推奨順位ではありません。':'機械抽出の順位。個社調査による購入推奨順位ではありません。';
- return `<section class="method-ranking-group"><h2>${esc(label)}</h2><p class="muted">${esc(g.priceDate)} 終値基準 · ${esc(kind)}</p><p>${esc(g.rule)}</p>${g.rows.map((x,i)=>`<details class="card"><summary>${i+1}位 ${esc(x.name)} · ${esc(x.code)}</summary><p>${x.previousRank==null?'比較開始':x.previousRank===i+1?'→ 据置':x.previousRank>i+1?'↑ '+(x.previousRank-i-1):'↓ '+(i+1-x.previousRank)} · 前回 ${esc(g.previousDate||'比較開始')}</p><p>${esc(x.detail)}</p>${notes[x.code]?`<button class="open" data-company="${esc(x.code)}">会社の調査を読む</button>`:''}<p><a href="#discover/scr:${route}">一覧と抽出条件を見る</a></p></details>`).join('')||'<p>現在の候補はありません。</p>'}</section>`;
+ return `<section class="method-ranking-group"><h2>${esc(label)} · ${g.summaryOnly?'保存分':'全'}${g.rows.length}件</h2><p class="muted">${esc(g.priceDate)} 終値基準 · ${esc(kind)}</p>${g.summaryOnly?'<p class="muted">全件のデータを取得できなかったため、保存分を表示しています。</p>':''}<p>${esc(g.rule)}</p>${g.rows.map((x,i)=>`<details class="card"><summary>${i+1}位 ${esc(x.name)} · ${esc(x.code)}</summary><p>${x.previousRank==null?'比較開始':x.previousRank===i+1?'→ 据置':x.previousRank>i+1?'↑ '+(x.previousRank-i-1):'↓ '+(i+1-x.previousRank)} · 前回 ${esc(g.previousDate||'比較開始')}</p><p>${esc(x.detail)}</p>${notes[x.code]?`<button class="open" data-company="${esc(x.code)}">会社の調査を読む</button>`:''}<p><a href="#discover/scr:${route}">一覧と抽出条件を見る</a></p></details>`).join('')||'<p>現在の候補はありません。</p>'}</section>`;
 }
 async function renderMethodRankings(){
  const el=document.getElementById('method-rankings');if(!el)return;
  const privateRank=D.kiyoharaRanking;
- let feed=null;
- try{const response=await fetch('screener/data/candidates.json',{cache:'no-store'});if(response.ok)feed=await response.json();}catch{}
+ const load=async name=>{
+  try{
+   const response=await fetch('screener/data/'+name+'.json',{cache:'no-store'});
+   return response.ok?await response.json():null;
+  }catch{return null;}
+ };
+ const [feed,ranking,rebound,canslim]=await Promise.all([
+  load(methodRankingFeeds.cand),load('method-rankings'),load(methodRankingFeeds.reb),load(methodRankingFeeds.cs)
+ ]);
  if(!el.isConnected)return;
  const bt=feed?.buybackBacktest,stats=bt?.rows?.buyback_and_shrink;
  const evidenceHTML=stats?`<div class="card"><b>清原式＋実行・純減：過去のプラス割合 ${stats.positive_pct.toFixed(2)}% ／ 半年平均利益率 +${stats.mean_pct.toFixed(2)}%</b><p>追加群 ${stats.evaluated}件。追加なし：プラス ${bt.rows.baseline.positive_pct.toFixed(2)}% ／ 平均 +${bt.rows.baseline.mean_pct.toFixed(2)}%。往復費用0.5%後。</p><p>${esc(bt.note)}</p></div>`:'';
  const privateHTML=evidenceHTML+(privateRank?.rows?.length?'<h2>清原式 · 今買うならの個社調査順位</h2>'+`<p class="muted">調査 ${esc(privateRank.date)} · ${esc(privateRank.priceDate)}終値基準<br>${esc(privateRank.scope)}</p><p class="muted">${esc(privateRank.caution)}</p><p>個社調査の比較順位を固定表示。機械判定で並び替えません。</p><p>${esc(privateRank.definitions||"")}</p>`+kiyoharaEvaluatedRows(privateRank.rows,feed,privateRank.orderPolicy).map((x,i)=>`<details class="card"><summary>${i+1}位 ${esc(x.name)} · ${esc(x.code)} · ${esc(x.status||"")}</summary><p>${esc(x.detail)}</p><p>${esc(x.facts||"")}</p><p>${esc(kiyoharaEvidenceText(x.buyback))}</p><p>3か月 ${x.short_3m==null?"採点保留":x.short_3m+"/10"} · 12か月 ${x.long_12m==null?"採点保留":x.long_12m+"/10"} · 根拠 ${esc(x.evidence_confidence)}</p><p>${esc(x.reason)}</p><p><b>反証</b> ${esc(x.counter)}</p><p><b>次の確認</b> ${esc(x.next)}</p><p>個社調査による裁量比較。NC順・点数順ではありません。</p><button class="open" data-company="${esc(x.code)}">会社の調査を読む</button></details>`).join(''):'');
  el.innerHTML=privateHTML;
- try{const r=await fetch('screener/data/method-rankings.json',{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();if(!el.isConnected)return;
- el.innerHTML=privateHTML+d.groups.map(methodScreenGroupHTML).join('');
- }catch{if(el.isConnected)el.innerHTML=privateHTML+'<p>スクリーニング順位は取得できませんでした。</p>';}
+ const inputs={cand:feed,reb:rebound,cs:canslim};
+ el.innerHTML=privateHTML+(Array.isArray(ranking?.groups)?ranking.groups.filter(group=>Object.hasOwn(inputs,group.route))
+  .map(group=>methodScreenGroupHTML(fullMethodRanking(group,inputs[group.route]))).join('')
+  :'<p>スクリーニング順位は取得できませんでした。</p>');
  if(el.isConnected&&feed?.valuationMethod)el.insertAdjacentHTML('afterbegin',`<p class="muted">清原式の分割・開示基準を修正済み。${esc(feed.financialNote)} 旧20年検証は成績採用を停止しています。</p>`);
 }
