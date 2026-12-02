@@ -81,6 +81,12 @@ html[data-workspace] #suite-access{background:var(--bg)!important;color:var(--in
 .rb-heading h1{font-size:clamp(1.5rem,3.5vw,2.15rem);line-height:1.4;letter-spacing:-.025em;margin:12px 0 8px;color:var(--ink)}
 .rb-heading p{color:var(--sub);margin:0;font-size:.9375rem}
 .rb-legacy{background:none;border:0;border-bottom:1px solid var(--line);color:var(--sub);font-size:.875rem;white-space:nowrap;min-height:44px;padding:6px 0}
+.rb-pilot-entry{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px 16px;margin:12px 0 18px;padding:14px 16px;min-height:56px;border:1px solid var(--line);border-left:3px solid var(--read-blue);border-radius:12px;background:var(--sur,var(--paper));color:var(--ink);text-decoration:none}
+.rb-pilot-entry strong,.rb-pilot-entry small{display:block}
+.rb-pilot-entry small,.rb-pilot-entry-meta{font-size:.76rem;color:var(--sub);line-height:1.5}
+.rb-pilot-entry-arrow{color:var(--read-blue);font-size:1.2rem}
+.rb-pilot-entry:hover strong,.rb-pilot-entry:focus-visible strong{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:480px){.rb-pilot-entry{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px}.rb-pilot-entry-meta{grid-column:1;grid-row:2}.rb-pilot-entry-arrow{grid-column:2;grid-row:1 / 3}}
 .rb-intro{border-left:2px solid var(--rb-accent);padding:0 0 0 16px;margin:0 0 24px;font-size:.875rem;color:var(--sub)}
 .rb-intro p{margin:0 0 6px}.rb-intro details{border:0;margin:0;padding:0}.rb-intro summary{color:var(--rb-accent);min-height:32px;font-size:.875rem;cursor:pointer}
 .rb-toolbar{padding:18px;background:var(--paper);border:1px solid var(--line);border-radius:16px}
