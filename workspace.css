@@ -80,13 +80,6 @@ html[data-workspace] #suite-access{background:var(--bg)!important;color:var(--in
 .rb-kicker span{letter-spacing:0;font-size:.75rem;font-weight:500;padding:2px 8px;border:1px solid var(--line);border-radius:5px}
 .rb-heading h1{font-size:clamp(1.5rem,3.5vw,2.15rem);line-height:1.4;letter-spacing:-.025em;margin:12px 0 8px;color:var(--ink)}
 .rb-heading p{color:var(--sub);margin:0;font-size:.9375rem}
-.rb-legacy{background:none;border:0;border-bottom:1px solid var(--line);color:var(--sub);font-size:.875rem;white-space:nowrap;min-height:44px;padding:6px 0}
-.rb-pilot-entry{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px 16px;margin:12px 0 18px;padding:14px 16px;min-height:56px;border:1px solid var(--line);border-left:3px solid var(--read-blue);border-radius:12px;background:var(--sur,var(--paper));color:var(--ink);text-decoration:none}
-.rb-pilot-entry strong,.rb-pilot-entry small{display:block}
-.rb-pilot-entry small,.rb-pilot-entry-meta{font-size:.76rem;color:var(--sub);line-height:1.5}
-.rb-pilot-entry-arrow{color:var(--read-blue);font-size:1.2rem}
-.rb-pilot-entry:hover strong,.rb-pilot-entry:focus-visible strong{text-decoration:underline;text-underline-offset:3px}
-@media(max-width:480px){.rb-pilot-entry{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px}.rb-pilot-entry-meta{grid-column:1;grid-row:2}.rb-pilot-entry-arrow{grid-column:2;grid-row:1 / 3}}
 .rb-intro{border-left:2px solid var(--rb-accent);padding:0 0 0 16px;margin:0 0 24px;font-size:.875rem;color:var(--sub)}
 .rb-intro p{margin:0 0 6px}.rb-intro details{border:0;margin:0;padding:0}.rb-intro summary{color:var(--rb-accent);min-height:32px;font-size:.875rem;cursor:pointer}
 .rb-toolbar{padding:18px;background:var(--paper);border:1px solid var(--line);border-radius:16px}
@@ -136,6 +129,10 @@ html[data-workspace] #suite-access{background:var(--bg)!important;color:var(--in
 .line-review{font-size:12px;color:var(--amber)}.holding-layout{display:inline-flex;margin:8px 0}
 .rating-line-table{table-layout:fixed;min-width:900px}.rating-col-code{width:64px}.rating-col-name{width:auto}.rating-col-score{width:64px}.rating-col-price{width:110px}.rating-col-date{width:104px}.rating-col-state{width:110px}
 .line-table.rating-line-table .open{width:100%;min-width:0;max-width:100%}
+.rating-col-rank{width:70px}.rb-all-table{min-width:970px}
+.rb-rank,.line-table td.rb-rank{color:var(--rb-accent);font-weight:750;font-size:1.2rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rb-rank small{margin-left:2px;font-size:.72em}
+#all-ranks-search{margin-top:3px}
 .personal-line-table{table-layout:fixed}.holdings-line-table{min-width:900px}
 .personal-col-code{width:64px}.personal-col-name{width:auto}.personal-col-score{width:64px}
 .personal-col-shares{width:100px}.personal-col-price{width:110px}.personal-col-date{width:100px}.personal-col-account{width:140px}.personal-col-status{width:110px}.personal-col-source{width:180px}
@@ -159,7 +156,11 @@ html[data-workspace] #suite-access{background:var(--bg)!important;color:var(--in
  .rating-line-table .rating-col-name{width:calc(100cqw - 108px)}
  .rating-line-table .rating-col-price{width:110px}.rating-line-table .rating-col-date{width:100px}.rating-line-table .rating-col-state{width:110px}
  .rating-line-table th,.rating-line-table td{padding-inline:8px}
- .rating-line-table th:nth-child(3){text-align:right}
+ .rating-line-table:not(.rb-all-table) th:nth-child(3),.rb-all-table th:nth-child(4),.rb-all-table th:nth-child(5){text-align:right}
+ .rb-all-table{width:calc(100cqw + 420px);min-width:0}
+ .rb-all-table .rating-col-rank{width:56px}.rb-all-table .rating-col-code{width:52px}.rb-all-table .rating-col-score{width:49px}
+ .rb-all-table .rating-col-name{width:calc(100cqw - 206px)}
+ .rb-all-table th,.rb-all-table td{padding-inline:5px}
 }
 nav[aria-label="メインナビゲーション"] a{width:min(20%,180px);min-width:0}
 @media(max-width:400px){nav[aria-label="メインナビゲーション"] a{font-size:11px;padding-inline:2px}.line-table th,.line-table td{padding-inline:10px}.line-table .open,.line-company-link{min-width:150px;max-width:210px}}
@@ -173,6 +174,10 @@ nav[aria-label="メインナビゲーション"] a{display:flex;align-items:cent
 .workspace-tabs{gap:18px;padding:0 0 4px;margin:0 0 18px;border-bottom:1px solid var(--line);overscroll-behavior-x:contain;touch-action:pan-x pan-y}
 .workspace-tabs a.action{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--sub);padding:7px 1px;min-height:42px;font-size:13px;font-weight:500}
 .workspace-tabs a.action[aria-current=page]{background:transparent;color:var(--ink);border-bottom-color:var(--green);font-weight:650}
+.workspace-tabs[data-area=ranking]{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:13px;background:var(--paper)}
+.workspace-tabs[data-area=ranking] a.action{display:block;flex:1 1 0;min-width:0;padding:10px 4px;border:1px solid transparent;border-radius:9px;text-align:center;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.workspace-tabs[data-area=ranking] a.action[aria-current=page]{background:var(--soft);border-color:var(--line);color:var(--ink);font-weight:700}
+.workspace-tabs[data-area=ranking] a.action:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
 .chips[aria-label="テーマ"]{gap:6px;flex-wrap:wrap;overflow:visible;padding:0;margin:0 0 18px}
 .chips[aria-label="テーマ"] button{border:1px solid var(--line);border-radius:5px;background:var(--paper);color:var(--sub);padding:5px 9px;min-height:32px;font-size:12px;line-height:1.5}
 .chips[aria-label="テーマ"] button[aria-pressed=true]{background:var(--read-blue-bg);color:var(--read-blue);border-color:var(--read-blue);font-weight:650}
@@ -729,6 +734,8 @@ html[data-theme="dark"] .price-accent.price-accent-bear{color:#ffb5bc;background
   line-height:1.45;
   margin-top:3px;
 }
+.pilot-saved-scores{display:flex;flex-wrap:wrap;gap:0 8px;color:var(--sub);font-size:.72rem;line-height:1.35}
+.pilot-saved-scores b{color:var(--ink);font-variant-numeric:tabular-nums}
 .pilot-state {
   margin-left:6px;
   color:var(--amber);
