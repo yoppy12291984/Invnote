@@ -238,7 +238,7 @@ function allRankingsPage(){
  const source=business?businessCompanyRows():boardRows(allRanksMarket==='cross');
  const {rows,ranks}=business?businessRankedRows(source):savedRankedRows(source,metric);
  const controls=[
-  boardControls('ランキングの種類','data-all-metric',metric,[['businessLong','企業評価'],['long','投資評価12か月'],['short','投資評価3か月']]),
+  boardControls('ランキングの種類','data-all-metric',metric,[['businessLong','総合'],['long','12ヶ月'],['short','3ヶ月']]),
   business?'':boardControls('対象市場','data-all-market',allRanksMarket,[['domestic','日本株'],['cross','日米欧']]),
   boardControls('表示形式','data-all-layout',allRanksLayout,[['compact','1行一覧'],['cards','カード']])
  ].join('');
@@ -654,15 +654,16 @@ function currentCandidateRow(row){
  const a=ratings[row.code]||{},n=notes[row.code]||{},v=row.valuation,q=row.quote;
  const valid=row.rank!=null,percentage=x=>Number.isFinite(x)?`${x>0?'+':''}${(x*100).toFixed(1)}%`:'—';
  const band=xs=>Array.isArray(xs)?xs.map(x=>boardMoney(x,'JPY')).join('〜'):'未算定';
- const review=row.comparisonReview,checked=candidateReviewMatches(review,a,companyEvaluation(row.code)),m=checked?review.metrics:null;
+ const review=row.comparisonReview,checked=candidateReviewMatches(review,a,companyEvaluation(row.code)),m=checked?review.metrics:v?.metrics;
  const ratio=(x,u)=>Number.isFinite(x)?candidateNumber(x,u):'未確認';
- const metrics=m&&valid?`<dl class="purchase-facts"><div><dt>会社予想PER</dt><dd>${ratio(m.company_eps>0?q.close/m.company_eps:null,'倍')}</dd></div><div><dt>参考PBR</dt><dd>${ratio(m.bps>0?q.close/m.bps:null,'倍')}</dd></div><div><dt>予想配当利回り</dt><dd>${ratio(Number.isFinite(m.annual_dividend)?m.annual_dividend/q.close*100:null,'%')}</dd></div></dl><p class="purchase-footnote">EPS・配当等の確認 ${esc(review.reviewedOn)}／BPS ${esc(m.bps_date||'未記録')}。配当は価格差と順位に加算していません。</p>`:'';
+ const metrics=m&&valid?`<dl class="purchase-facts"><div><dt>会社予想PER</dt><dd>${ratio(m.company_eps>0?q.close/m.company_eps:null,'倍')}</dd></div><div><dt>参考PBR</dt><dd>${ratio(m.bps>0?q.close/m.bps:null,'倍')}</dd></div><div><dt>予想配当利回り</dt><dd>${ratio(Number.isFinite(m.annual_dividend)?m.annual_dividend/q.close*100:null,'%')}</dd></div></dl><p class="purchase-footnote">EPS・配当等の確認 ${esc(review?.reviewedOn||m.reviewedOn)}／BPS ${esc(m.bps_date||'未記録')}。配当は価格差と順位に加算していません。</p>`:'';
  return `<details class="purchase-row" data-current-candidate="${esc(row.code)}" data-current-rank="${row.rank??''}">
- <summary><span class="purchase-rank">${valid?row.rank+'<small>位</small>':'—'}</span><span class="purchase-company"><strong>${esc(row.name)}</strong><small>${esc(row.code)} · 企業 ${row.businessLong}/30 · ${row.businessRank}位</small></span><span class="purchase-upside"><b>${valid?percentage(row.normalUpside):'未算定'}</b><small>${valid?'通常帯の中心まで':'根拠を確認中'}</small></span><span class="purchase-row-meta">終値 ${q?esc(boardMoney(q.close,'JPY')):'未取得'} <span class="purchase-risk">${valid?'弱気下限 '+percentage(row.weakDownside):esc(row.reason)}</span></span></summary>
+ <summary><span class="purchase-rank">${valid?row.rank+'<small>位</small>':'—'}</span><span class="purchase-company"><strong>${esc(row.name)}</strong><small>${esc(row.code)} · 企業 ${row.businessLong}/30 · ${row.businessRank}位</small></span><span class="purchase-upside"><b>${valid?percentage(row.normalUpside):'未算定'}</b><small>${valid?(v?.normalLabel||'通常帯')+'の中心まで':'根拠を確認中'}</small></span><span class="purchase-row-meta">終値 ${q?esc(boardMoney(q.close,'JPY')):'未取得'} <span class="purchase-risk">${valid?'弱気下限 '+percentage(row.weakDownside):esc(row.reason)}</span></span>${valid&&v?.sustainedQuality?`<span class="purchase-alternative">持続評価帯の中心まで ${percentage((v.sustainedQuality[0]+v.sustainedQuality[1])/2/q.close-1)}</span>`:''}</summary>
  <div class="purchase-detail">
- ${valid&&row.normalUpside<=0?'<p class="purchase-warning">終値が通常帯の中心以上です。順位が付いていても、上値余地があるという意味ではありません。</p>':''}
+ ${v?.comparisonNote?`<p class="purchase-warning">${esc(v.comparisonNote)}</p>`:''}
+ ${valid&&row.normalUpside<=0?'<p class="purchase-warning">終値が順位計算に使う帯の中心以上です。順位が付いていても、上値余地があるという意味ではありません。</p>':''}
  ${!valid?`<p class="purchase-warning">${esc(row.reason)}</p>`:''}
- <dl class="purchase-facts"><div><dt>通常の条件帯</dt><dd>${band(v?.normal)}</dd></div><div><dt>弱気の条件帯</dt><dd>${band(v?.weak)}</dd></div>${v?.sustainedQuality?`<div><dt>持続評価の条件帯</dt><dd>${band(v.sustainedQuality)}</dd></div>`:''}</dl>
+ <dl class="purchase-facts"><div><dt>${esc(v?.normalLabel||'通常の条件帯')}</dt><dd>${band(v?.normal)}</dd></div><div><dt>弱気の条件帯</dt><dd>${band(v?.weak)}</dd></div>${v?.sustainedQuality?`<div><dt>持続評価の条件帯</dt><dd>${band(v.sustainedQuality)}</dd><dd>終値比 ${percentage(v.sustainedQuality[0]/q.close-1)}〜${percentage(v.sustainedQuality[1]/q.close-1)}</dd></div>`:''}</dl>
  <p class="purchase-footnote">株価日 ${esc(q?.date||'未取得')} · 価格帯の作成 ${esc(v?.asOf||'未算定')}</p>
  <h4>利益・倍率の前提</h4><p>${esc(v?.reason||n.valuation||'価格モデルの根拠が不足しています。')}</p>${metrics}
  <h4>反証と次の確認</h4><p>${esc(row.watch||n.counter||'未整理')}</p><p>${esc(n.next||'未整理')}</p>
@@ -677,7 +678,7 @@ function rankedCandidatesPage(){
  ${!data.available?'<p class="purchase-warning">終値または取引日カレンダーの更新待ちです。最新価格による順位は表示していません。</p>':''}
  <label class="purchase-search">銘柄を探す<input id="current-candidate-query" type="search" placeholder="会社名・コード" value="${esc(candidateQuery)}"></label>
  <div class="purchase-list-heading"><span>購入順位・銘柄</span><span>通常帯の中心まで</span></div><div id="current-candidate-results"></div>
- <details class="purchase-method"><summary>順位の決め方と更新</summary><p>保存済み12か月モデルの通常帯の中心と弱気帯の下限を、同じ日の終値と比較しています。両方の価格差を5ポイント刻みで比較し、両方が同等以上で一方が上の銘柄を優先します。上値と下振れの優劣が交差する場合は同順位です。同順位内のコード順に優劣はありません。</p><p>価格は既存の日次取得・私用同期で更新され、順位は受信した終値で再計算します。値動きだけで企業30点や保存済み10点を変更しません。通常帯の中心以上の銘柄も比較対象に含め、上値余地がマイナスであることを表示します。</p><p>価格帯は到達予想や下値保証ではありません。配当・市場サイクルはこの機械比較への加点に含めていません。利益前提の新規再評価とは別で、45日超のモデル、価格未着、分割等の単位照合待ちは順位未算定です。3か月の総合評価は各銘柄の保存評価から確認できます。</p><a href="#ranking/candidates/legacy">以前の比較を参照</a></details></section>`;
+ <details class="purchase-method"><summary>順位の決め方と更新</summary><p>保存した利益モデルの比較帯の中心と弱気帯の下限を、同じ日の終値と比較しています。両方の価格差を5ポイント刻みで比較し、両方が同等以上で一方が上の銘柄を優先します。上値と下振れの優劣が交差する場合は同順位です。同順位内のコード順に優劣はありません。</p><p>価格は既存の日次取得・私用同期で更新され、順位は受信した終値で再計算します。値動きだけで企業30点や保存済み10点を変更しません。通常帯の中心以上の銘柄も比較対象に含め、上値余地がマイナスであることを表示します。</p><p>価格帯は到達予想や下値保証ではありません。配当・市場サイクルはこの機械比較への加点に含めていません。銘柄により想定決算期と弱気の強度が異なり、厳密に同じ確率の比較ではありません。保守比較帯を使う場合は各行で明示します。全社の利益前提の新規再評価とは別で、45日超のモデル、価格未着、分割等の単位照合待ちは順位未算定です。3か月の総合評価は各銘柄の保存評価から確認できます。</p><a href="#ranking/candidates/legacy">以前の比較を参照</a></details></section>`;
  const render=()=>{const q=candidateQuery.normalize('NFKC').toLowerCase().trim(),match=r=>!q||(r.code+' '+r.name).normalize('NFKC').toLowerCase().includes(q),active=data.ranked.filter(match),pending=data.pending.filter(match);
  document.getElementById('current-candidate-results').innerHTML=active.map(currentCandidateRow).join('')+(active.length?'':'<p class="empty">該当する順位算定済み銘柄はありません。</p>')+`<details class="purchase-pending" ${q?'open':''}><summary>順位未算定 ${pending.length}社 <small>不足している根拠を確認</small></summary>${pending.map(currentCandidateRow).join('')}</details>`;};
  document.getElementById('current-candidate-query').oninput=e=>{candidateQuery=e.target.value;render();};render();

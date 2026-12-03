@@ -974,3 +974,15 @@ html[data-theme="dark"] .price-accent.price-accent-bear{color:#ffb5bc;background
 .purchase-pending .purchase-upside b{color:var(--sub);font-size:12px}
 .purchase-method{margin-top:24px;font-size:12px;color:var(--sub);line-height:1.8}.purchase-method>summary{font-size:13px;color:var(--ink)}
 @media(max-width:360px){.purchase-row>summary{grid-template-columns:30px minmax(0,1fr) 76px;gap:3px 6px;padding-inline:7px}.purchase-upside b{font-size:17px}.purchase-company strong{font-size:13px}.purchase-rank{font-size:19px}}
+
+/* Square ranking surfaces and lavender company scores. */
+:root{--rank-lavender:#6951a1;--rank-lavender-bg:#f1edf9}
+:root[data-theme=dark]{--rank-lavender:#b8a5ed;--rank-lavender-bg:#302a41}
+.rb-board[data-rank-metric=businessLong]{--rank-color:var(--rank-lavender);--rank-tint:var(--rank-lavender-bg)}
+.rb-segment button[data-all-metric=businessLong]{--metric-color:var(--rank-lavender);--metric-tint:var(--rank-lavender-bg)}
+.rb-board .rb-toolbar,.rb-board .rb-segment,.rb-board .rb-segment button,.rb-board .rb-search input,.rb-board .rb-filter select,.rb-board .action,.rb-board .line-table-scroll,.rb-board .rb-card,.rb-board[data-rank-metric] .rb-business-grade b,.purchase-board .purchase-search input,.purchase-board .purchase-row,.candidate-board .candidate-card,.candidate-board .candidate-overview>div{border-radius:0}
+.rb-segment button[data-all-metric]{box-shadow:none;border-bottom:2px solid color-mix(in srgb,var(--metric-color) 35%,transparent)}
+.rb-segment button[data-all-metric][aria-pressed=true]{box-shadow:none;border-bottom-color:var(--metric-color)}
+.candidate-scores>span:nth-child(1) b{color:var(--rank-lavender)}
+
+.purchase-alternative{grid-column:2/-1;font-size:12px;line-height:1.5;color:var(--rank-lavender);margin-top:2px}
