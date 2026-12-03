@@ -261,7 +261,12 @@ function validBundle(d){
   const l=d.researchLibrary,hash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x),object=x=>x&&typeof x==='object'&&!Array.isArray(x);
   if(!object(l)||l.schema!==1||!object(l.documents)||!object(l.companies)||!object(l.archive))return false;
   const a=l.archive;
-  if(a.encoding!=='gzip-base64-json'||!Number.isInteger(a.bytes)||a.bytes<2||a.bytes>50000000||!hash(a.sha256)||typeof a.body!=='string'||a.body.length>20000000||!/^[A-Za-z0-9+/]+={0,2}$/.test(a.body))return false;
+  if(a.encoding==='objects-v1'){
+   if(!hash(a.revision)||!object(a.entries))return false;
+   const ids=[...Object.keys(l.documents),...Object.keys(l.excerpts||{})];
+   if(Object.keys(a.entries).length!==ids.length||ids.some(id=>!Object.hasOwn(a.entries,id)))return false;
+   for(const ref of Object.values(a.entries))if(!object(ref)||!hash(ref.id)||!hash(ref.rawSha256)||!Number.isInteger(ref.bytes)||ref.bytes<0||ref.bytes>32000000||!Number.isInteger(ref.packedBytes)||ref.packedBytes<1||ref.packedBytes>3200000)return false;
+  }else if(a.encoding!=='gzip-base64-json'||!Number.isInteger(a.bytes)||a.bytes<2||a.bytes>50000000||!hash(a.sha256)||typeof a.body!=='string'||a.body.length>20000000||!/^[A-Za-z0-9+/]+={0,2}$/.test(a.body))return false;
   for(const [id,x] of Object.entries(l.documents)){
    if(!/^[a-f0-9]{24}$/.test(id)||!object(x)||!['path','title','scope','format'].every(k=>typeof x[k]==='string')||!x.path.startsWith('research/method-lab/')||!hash(x.sourceSha256)||!hash(x.textSha256)||!Number.isInteger(x.bytes)||x.bytes<1||x.bytes>2000000||!Number.isInteger(x.characters)||x.characters<1)return false;
   }
@@ -1074,3 +1079,15 @@ async function renderMethodRankings(){
   :'<p>スクリーニング順位は取得できませんでした。</p>');
  if(el.isConnected&&feed?.valuationMethod)el.insertAdjacentHTML('afterbegin',`<p class="muted">清原式の分割・開示基準を修正済み。${esc(feed.financialNote)} 旧20年検証は成績採用を停止しています。</p>`);
 }
+
+// Only the authenticated Invnote child can retrieve private archive objects.
+const researchTextRequests=new Map();
+window.requestResearchText=function(id,revision){return new Promise((resolve,reject)=>{
+ const frame=frames.inv;if(!frame?.contentWindow)return reject(Error('同期画面の準備を待ってください。'));
+ const request=crypto.randomUUID(),timer=setTimeout(()=>{researchTextRequests.delete(request);reject(Error('本文を取得できませんでした。通信を確認して再度開いてください。'));},45000);
+ researchTextRequests.set(request,{resolve,reject,timer,revision});frame.contentWindow.postMessage({type:'workspace:research-text',request,id,revision},location.origin);
+});};
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==frames.inv?.contentWindow||e.data?.type!=='workspace:research-text-result')return;
+ const pending=researchTextRequests.get(e.data.request);if(!pending)return;clearTimeout(pending.timer);researchTextRequests.delete(e.data.request);
+ if(e.data.ok&&e.data.revision===pending.revision&&typeof e.data.text==='string')pending.resolve(e.data.text);else pending.reject(Error(e.data.message||'資料本文を取得できませんでした。'));
+});

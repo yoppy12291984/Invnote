@@ -370,7 +370,38 @@ textarea.aiin{width:100%;min-height:90px;border:1px solid var(--line);background
 .investment-date{flex:none;color:var(--mut);font-size:12px}
 .investment-title{flex:1;overflow-wrap:anywhere;min-width:0}
 .investment-when{color:#5fb3a3;font-size:12px;white-space:nowrap}
-</style><link rel="stylesheet" href="workspace.css?v=4f47dc2fc723"><script src="workspace-frame.js?v=4f47dc2fc723"></script><script>(function(root){
+</style><link rel="stylesheet" href="workspace.css?v=42ccba859628"><script src="workspace-frame.js?v=42ccba859628"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
+(function(root){
+'use strict';
+const FORMAT='invnote-research-objects-v1',MAX=32000000,HASH=/^[a-f0-9]{64}$/;
+const sha=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+function cache(indexedDB){let opening;async function db(){if(!opening)opening=new Promise((resolve,reject)=>{const q=indexedDB.open('invnote-research-objects-v1',1);q.onupgradeneeded=()=>q.result.createObjectStore('objects');q.onsuccess=()=>resolve(q.result);q.onerror=()=>{opening=null;reject(Error('資料の保存領域を開けません。'));};});return opening;}
+ async function run(mode,fn){const d=await db();return new Promise((resolve,reject)=>{const tx=d.transaction('objects',mode);let value;tx.oncomplete=()=>resolve(value);tx.onabort=tx.onerror=()=>reject(Error('資料の端末保存に失敗しました。以前の版を保持します。'));fn(tx.objectStore('objects'),x=>value=x);});}
+ return {get:id=>run('readonly',(s,done)=>{const q=s.get(id);q.onsuccess=()=>done(q.result);}),put:(id,value)=>run('readwrite',s=>s.put(value,id))};}
+function create({call,indexedDB,store=cache(indexedDB)}){
+ const manifests=new Map(),decoded=new Map();
+ async function remote(payload){const r=await call(payload);if(r?.ok!==true||r.protocol!==FORMAT)throw Error('資料の保存先を確認できません。以前の版を保持します。');return r;}
+ async function check(item){if(!item||!HASH.test(item.id)||typeof item.body!=='string'||item.body.length>44000000)throw Error('資料データの形式が不正です。');const bytes=Uint8Array.from(atob(item.body),x=>x.charCodeAt(0));if(await sha(bytes)!==item.id)throw Error('資料データが一致しません。');return bytes;}
+ async function fetchItems(refs){const unique=[...new Map(refs.map(r=>[r.id,r])).values()],missing=[];for(const ref of unique){if(!HASH.test(ref.id))throw Error('資料参照が不正です。');if(!await store.get(ref.id))missing.push(ref);}
+  for(let i=0;i<missing.length;i+=40){const ids=missing.slice(i,i+40).map(r=>r.id),r=await remote({action:'researchV2Read',ids});if(!Array.isArray(r.objects)||r.objects.length!==ids.length||new Set(r.objects.map(o=>o.id)).size!==ids.length)throw Error('資料の取得件数が一致しません。');for(const item of r.objects){if(!ids.includes(item.id))throw Error('未指定の資料を受信しました。');await check(item);await store.put(item.id,item);}}
+ }
+ async function value(ref){if(decoded.has(ref.id))return structuredClone(decoded.get(ref.id));const item=await store.get(ref.id);const bytes=await check(item);if(item.kind!=='gzip-json'||!Number.isInteger(ref.bytes)||ref.bytes<0||ref.bytes>MAX||bytes.length!==ref.packedBytes||item.ref.rawSha256!==ref.rawSha256)throw Error('資料の参照が一致しません。');
+  const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();const chunks=[];let size=0;try{while(true){const {value,done}=await reader.read();if(done)break;size+=value.length;if(size>ref.bytes||size>MAX){await reader.cancel();throw Error('資料の展開量が上限を超えました。');}chunks.push(value);}}finally{reader.releaseLock();}
+  const raw=new Uint8Array(size);let at=0;for(const part of chunks){raw.set(part,at);at+=part.length;}if(size!==ref.bytes||await sha(raw)!==ref.rawSha256)throw Error('資料本文の照合に失敗しました。');const result=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));decoded.set(ref.id,result);return structuredClone(result);
+ }
+ async function manifest(revision){if(manifests.has(revision))return manifests.get(revision);if(!HASH.test(revision))throw Error('資料版が不正です。');await fetchItems([{id:revision}]);const item=await store.get(revision),raw=await check(item);if(item.kind!=='manifest'||raw.length>3000000)throw Error('資料索引が不正です。');const m=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));if(m.format!==FORMAT||!Array.isArray(m.parts)||m.parts.length>12000||m.record?.id!=='investment-research-bundle-v1'||!HASH.test(m.logicalHash)||!HASH.test(m.record.researchHash))throw Error('資料索引の形式が不正です。');const paths=new Set(),refs=new Map();for(const p of m.parts){if(!Array.isArray(p.path)||!p.path.length||p.path.some(x=>!(typeof x==='string'||Number.isInteger(x)&&x>=0)||['__proto__','prototype','constructor'].includes(x))||!HASH.test(p.ref?.id)||!HASH.test(p.ref.rawSha256)||!Number.isInteger(p.ref.bytes)||p.ref.bytes<0||p.ref.bytes>MAX)throw Error('資料の経路が不正です。');const key=JSON.stringify(p.path);if(paths.has(key))throw Error('資料の経路が重複しています。');paths.add(key);refs.set(p.ref.id,p.ref.bytes);}if([...refs.values()].reduce((a,b)=>a+b,0)>150000000)throw Error('資料総量が上限を超えました。');manifests.set(revision,m);return m;}
+ const isText=p=>p.path.length===4&&p.path[0]==='researchLibrary'&&p.path[1]==='archive'&&p.path[2]==='texts';
+ async function assemble(m,revision){const parts=m.parts.filter(p=>!isText(p)),data={};await fetchItems(parts.map(p=>p.ref));for(const p of [...parts].sort((a,b)=>a.path.length-b.path.length)){let v=await value(p.ref);if(p.selector!==undefined){if(!Object.hasOwn(v,p.selector))throw Error('銘柄の項目が不足しています。');v=v[p.selector];}let target=data;for(const key of p.path.slice(0,-1)){target=target[key];if(!target||typeof target!=='object')throw Error('資料の構造が不正です。');}target[p.path.at(-1)]=v;}
+  if(data.researchLibrary){const entries=Object.fromEntries(m.parts.filter(isText).map(p=>[p.path[3],p.ref]));data.researchLibrary.archive={encoding:'objects-v1',revision,entries};}
+  return {...m.record,researchBundle:data,researchHash:m.logicalHash,researchSourceHash:m.record.researchHash,researchRevision:revision,researchTransport:'objects-v1'};
+ }
+ async function latest(){const r=await call({action:'researchV2Head'});if(r?.protocol!==FORMAT||!r.head)return null;if(!r.ok)throw Error('資料版を取得できません。');const m=await manifest(r.head.revision);if(m.record.researchHash!==r.head.sourceResearchHash||m.record.edited!==r.head.edited)throw Error('最新資料版の照合に失敗しました。');return assemble(m,r.head.revision);}
+ async function text(revision,id){const m=await manifest(revision),part=m.parts.find(p=>isText(p)&&p.path[3]===id);if(!part)throw Error('資料本文が見つかりません。');await fetchItems([part.ref]);const result=await value(part.ref);if(typeof result!=='string')throw Error('資料本文の形式が不正です。');return result;}
+ return {latest,text,manifest,assemble};
+}
+root.InvnoteObjects={create};if(typeof module!=='undefined')module.exports={create};
+})(globalThis);
+</script><script>(function(root){
 'use strict';
 const sources={cpi:'https://www.bls.gov/schedule/news_release/cpi.htm',jobs:'https://www.bls.gov/schedule/news_release/empsit.htm',fed:'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm',boj:'https://www.boj.or.jp/mopo/mpmsche_minu/m_ref/mref250731a.pdf',sq:'https://www.jpx.co.jp/derivatives/products/domestic/225futures/'};
 const raw=[
@@ -1816,13 +1847,14 @@ async function syncNow(quiet){
   if(first)restoreNotice('登録済みの保存先から、メモ・保有・四季報・Newsを引き継いでいます…');
   if(!quiet)st.textContent="同期中…";$("#syncBtn").classList.add("busy");
   try{
+    const research=typeof workspaceResearchLatest==='function'?await workspaceResearchLatest():null;
     const r=await fetch(S.gas+"?action=load&sess="+Date.now());if(!r.ok)throw Error('保存先のデータを取得できませんでした');const d=await r.json();
     if(!validSyncData(d))throw Error('保存先のデータ形式を確認できません。送信せずに停止しました');
-    mergeIn(d);downloaded=true;S.restorePending=false;
+    mergeIn(d);if(research)S.notes=[...S.notes.filter(n=>n.id!==research.id),research];downloaded=true;S.restorePending=false;
     // Persist the fetched records before any upload. A failed upload must not discard restoration.
     editingSync=true;try{await saveResearch();}finally{editingSync=false;}
     document.dispatchEvent(new Event('invnote:sync-persisted'));
-    const p=await fetch(S.gas,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:payload()});if(!p.ok)throw Error('同期先への保存に失敗しました');
+    const p=await fetch(S.gas,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:typeof workspacePersonalPayload==='function'?workspacePersonalPayload(payload()):payload()});if(!p.ok)throw Error('同期先への保存に失敗しました');
     const res=await p.json();if(!res.ok)throw new Error(res.error||"save failed");
     S.lastSync=Date.now();editingSync=true;try{await saveResearch();}finally{editingSync=false;}
     const ae=document.activeElement;if(!(ae&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT")))render();
@@ -1932,6 +1964,21 @@ function initTodos(){
  if(!S.todoTabAdded){if(Array.isArray(S.tabOrder)&&S.tabOrder.length&&!S.tabOrder.includes('vTodos'))S.tabOrder.push('vTodos');S.todoTabAdded=true;if(!S.restorePending)S.listsUpd=Date.now();save();}
 }
 
+const researchObjects=InvnoteObjects.create({indexedDB:window.indexedDB,call:async operation=>{
+ const response=operation.action==='researchV2Head'?await fetch(S.gas+'?action=researchV2Head'):await fetch(S.gas,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(operation)});
+ if(!response.ok)throw Error('資料の保存先に接続できません。');return response.json();
+}});
+async function workspaceResearchLatest(){
+ const latest=await researchObjects.latest();
+ if(!latest&&S.notes.some(n=>n.researchTransport==='objects-v1'))throw Error('保存先の資料形式を確認できません。以前の版を保持します。');
+ if(latest){
+  if((S.deleted||[]).includes(latest.id))throw Error('研究データは削除済みです。復元方針を確認してください。');
+  if(workspaceMode&&!parent.validBundle(latest.researchBundle))throw Error('取得した研究データの形式を確認できません。');
+  const old=S.notes.find(n=>n.id===latest.id);if(old&&(old.edited||old.ts)>latest.edited)throw Error('端末に新しい研究版があります。上書きを停止しました。');
+ }
+ return latest;
+}
+function workspacePersonalPayload(text){const data=JSON.parse(text);if(S.notes.some(n=>n.researchTransport==='objects-v1'))data.notes=(data.notes||[]).filter(n=>n.id!=='investment-research-bundle-v1');return JSON.stringify(data);}
 /* Runs inside the original, authenticated Invnote application scope. */
 const workspaceMode=parent!==window&&new URLSearchParams(location.search).get('workspace')==='1';
 let workspaceOpening=false;
@@ -2049,6 +2096,16 @@ if(workspaceMode){
  window.addEventListener('message',async e=>{
   if(e.origin!==location.origin||e.source!==parent||!storageReady)return;
   if(e.data?.type==='workspace:refresh')workspacePublish();
+  if(e.data?.type==='workspace:research-text'){
+   const m=e.data;
+   try{
+    if(S.restorePending||document.documentElement.classList.contains('suite-locked'))throw Error('登録・復元の完了を待ってください。');
+    if(!/^[a-f0-9]{24}$/.test(m.id||'')||!/^[a-f0-9]{64}$/.test(m.revision||''))throw Error('資料の指定が不正です。');
+    const text=await researchObjects.text(m.revision,m.id);
+    parent.postMessage({type:'workspace:research-text-result',request:m.request,revision:m.revision,ok:true,text},location.origin);
+   }catch(error){parent.postMessage({type:'workspace:research-text-result',request:m.request,revision:m.revision,ok:false,message:error.message},location.origin);}
+  }
+
   if(e.data?.type==='workspace:memo'){
    const before=S.notes;
    try{
