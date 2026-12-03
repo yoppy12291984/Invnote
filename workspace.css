@@ -141,6 +141,8 @@ html[data-workspace] #suite-access{background:var(--bg)!important;color:var(--in
 .rb-unranked-label{font-size:.75rem}
 .rb-all-search{margin-top:12px;max-width:380px}
 .rb-all-summary{flex-wrap:wrap;row-gap:4px}
+.rb-all-summary .rb-rank-jump{min-height:44px}
+.rb-all-summary .rb-rank-jump[hidden]{display:none}
 .personal-line-table{table-layout:fixed}.holdings-line-table{min-width:900px}
 .personal-col-code{width:64px}.personal-col-name{width:auto}.personal-col-score{width:64px}
 .personal-col-shares{width:100px}.personal-col-price{width:110px}.personal-col-date{width:100px}.personal-col-account{width:140px}.personal-col-status{width:110px}.personal-col-source{width:180px}

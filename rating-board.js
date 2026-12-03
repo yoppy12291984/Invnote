@@ -245,7 +245,7 @@ function allRankingsPage(){
  app.innerHTML=`<section class="rb-board" aria-label="全順位"><div class="rb-heading"><h1>全順位</h1></div>
  <div class="rb-toolbar"><div class="rb-controls">${controls}</div>
  <label class="rb-search rb-all-search"><span>銘柄を探す</span><input id="all-ranks-search" type="search" placeholder="会社名・コード" value="${esc(allRanksQuery)}" autocomplete="off"></label></div>
- <div class="rb-results-heading rb-all-summary"><span>${business?'四季報の銘柄 · 6項目・30点満点':'採点時の株価を含む保存投資評価'} · 同点は同順位</span><span id="all-ranks-count" role="status" aria-live="polite"></span></div>
+ <div class="rb-results-heading rb-all-summary"><span>${business?'四季報の銘柄 · 6項目・30点満点':'採点時の株価を含む保存投資評価'} · 同点は同順位</span><span id="all-ranks-count" role="status" aria-live="polite"></span><button type="button" class="action rb-rank-jump" id="all-ranks-last" hidden></button></div>
  <div id="all-ranks-results"></div></section>`;
  for(const button of app.querySelectorAll('[data-all-metric],[data-all-market],[data-all-layout]'))button.onclick=()=>{
   if(button.getAttribute('aria-pressed')==='true')return;
@@ -256,12 +256,22 @@ function allRankingsPage(){
   route();app.querySelector(`[${attr}][aria-pressed="true"]`)?.focus({preventScroll:true});
  };
  const results=app.querySelector('#all-ranks-results'),count=app.querySelector('#all-ranks-count');
+ const last=app.querySelector('#all-ranks-last');
+ last.onclick=()=>{
+  const companies=results.querySelectorAll('[data-all-rank]:not([data-all-rank=""]) [data-company]');
+  const target=companies[companies.length-1];
+  target?.focus({preventScroll:true});
+  target?.scrollIntoView({block:'center',inline:'nearest'});
+ };
  const render=()=>{
   const query=allRanksQuery.normalize('NFKC').toLowerCase().trim();
   const visible=query?rows.filter(row=>`${row.code} ${row.name}`.normalize('NFKC').toLowerCase().includes(query)):rows;
   const assessed=query?visible.filter(row=>ranks.has(row.code)).length:ranks.size;
   const underReview=business?0:visible.filter(row=>row.savedReview).length;
-  count.textContent=`採点済み ${assessed}社${underReview?` · 点検中 ${underReview}社`:''} · 未採点 ${visible.length-assessed-underReview}社`;
+  const scope=query?`検索結果 ${visible.length} / ${rows.length}社`:`全${rows.length}社`;
+  count.textContent=`${scope} · 採点済み ${assessed}社${underReview?` · 点検中 ${underReview}社`:''} · 未採点 ${visible.length-assessed-underReview}社`;
+  last.hidden=assessed<2;
+  if(!last.hidden)last.textContent=`最下位（${ranks.get(visible[assessed-1].code)}位）へ`;
   if(!rows.length){
    results.innerHTML='<p class="empty">ランキングを表示するには、研究データを同期してください。</p><button type="button" class="action" id="all-ranks-sync">研究データを同期</button>';
    results.querySelector('#all-ranks-sync').onclick=()=>document.getElementById('workspace-sync')?.click();
@@ -399,7 +409,7 @@ function purchaseRanking(){
  const rows=boardRows(rankingMarket==='cross'),groups=boardGroups(rows,ratingHorizon);
  const scored=groups.groups.filter(g=>g.score!=null),profiles=rows.filter(row=>boardProfile(row)).length;
  app.innerHTML=`<section class="rb-board" aria-label="投資妙味の評価グループ">
-  <div class="rb-heading"><div><h1>保存評価</h1><p>採点時の株価を含む投資評価の履歴。</p></div></div>
+  <div class="rb-heading"><div><h1>保存評価</h1><p>採点時の株価を含む投資評価の履歴。</p></div><a class="action" href="#ranking/all">全順位を見る</a></div>
  <div class="rb-intro"><p>点数は各銘柄の基準株価での評価です。同じ価格日で比較した購入優先順位がある場合は、評価一覧の前に表示します。</p><details><summary>評価の読み方</summary><p>保存評価の一覧はコード順です。購入優先の比較には別に判断日・共通価格日を表示します。保存済みの点数を使う表示の試用であり、今日の株価で全社を再採点したものではありません。各カードの価格日を確認してください。</p><p>需要の安定と株価の安全性は別です。相場局面は利益と評価倍率を点検するために使い、一律に点数を加減しません。現在の局面判定は未実施です。特性の試分類は${profiles}社、残りは未分類です。</p></details></div>
  <div class="rb-toolbar"><div class="rb-controls">${boardControls('対象市場','data-rb-market',rankingMarket,[['domestic','日本株'],['cross','日米欧']])}${boardControls('評価の期間','data-rb-horizon',ratingHorizon,[['long','12か月'],['short','3か月']])}${boardControls('表示形式','data-rb-layout',ratingBoardLayout,[['cards','カード'],['compact','1行一覧']])}</div>
  <div class="rb-search-row"><label class="rb-search"><span>銘柄を探す</span><input id="rb-search" type="search" placeholder="会社名・コード" value="${esc(ratingQuery)}" autocomplete="off"></label><label class="rb-filter"><span>評価で絞る</span><select id="rb-filter"><option value="all">すべての評価</option>${scored.map(g=>`<option value="${g.score}" ${ratingFilter===String(g.score)?'selected':''}>${g.score}点 · ${g.rows.length}社</option>`).join('')}<option value="review" ${ratingFilter==='review'?'selected':''}>評価点検中</option></select></label></div></div>
