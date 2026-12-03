@@ -370,7 +370,7 @@ textarea.aiin{width:100%;min-height:90px;border:1px solid var(--line);background
 .investment-date{flex:none;color:var(--mut);font-size:12px}
 .investment-title{flex:1;overflow-wrap:anywhere;min-width:0}
 .investment-when{color:#5fb3a3;font-size:12px;white-space:nowrap}
-</style><link rel="stylesheet" href="workspace.css?v=42ccba859628"><script src="workspace-frame.js?v=42ccba859628"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
+</style><link rel="stylesheet" href="workspace.css?v=972d6bd6bcff"><script src="workspace-frame.js?v=972d6bd6bcff"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
 (function(root){
 'use strict';
 const FORMAT='invnote-research-objects-v1',MAX=32000000,HASH=/^[a-f0-9]{64}$/;
@@ -2004,6 +2004,7 @@ function researchImportRecord(text,state,validate){
  if(n?.id!==id||n.kind!==id||typeof n.text!=='string'||typeof n.researchHash!=='string'||!/^[a-f0-9]{64}$/.test(n.researchHash)||!Number.isFinite(n.ts)||!Number.isFinite(n.edited)||!validate(n.researchBundle))throw Error('研究データの形式を確認してください。');
  if((state.deleted||[]).includes(id))throw Error('この研究データは削除済みです。復元方針を確認してください。');
  const old=state.notes.find(x=>x.id===id);
+ if(old?.researchTransport==='objects-v1'){if(n.researchHash===old.researchSourceHash)return {notes:state.notes,changed:false};throw Error('この保存先は分割同期に移行しています。新しい研究はPC側の研究更新から同期してください。');}
  if(old?.researchHash===n.researchHash)return {notes:state.notes,changed:false};
  if(old&&(old.edited||old.ts)>=n.edited)throw Error('端末の研究データの方が新しいため、取り込みませんでした。');
  return {notes:[...state.notes.filter(x=>x.id!==id),n].sort((a,b)=>b.ts-a.ts),changed:true};
@@ -2036,7 +2037,7 @@ async function verifyResearchUpload(expected,load){
 }
 function installResearchFile(host){
  const box=document.createElement('div');box.className='set';
- box.innerHTML='<h3>研究データの更新</h3><p class="hint">研究専用ファイルを選ぶと、自動同期して保存先との一致まで確認します。</p><input type="file" accept=".json,application/json" id="researchFile" aria-label="研究ファイルを選択"><button class="btn" id="researchSyncRetry">研究の同期を再試行</button><p role="status" id="researchFileStatus">研究ファイルの取り込み待ち</p>';
+ box.innerHTML='<h3>研究データの更新</h3><p class="hint" id="researchFileHelp">研究専用ファイルを選ぶと、自動同期して保存先との一致まで確認します。</p><input type="file" accept=".json,application/json" id="researchFile" aria-label="研究ファイルを選択"><button class="btn" id="researchSyncRetry">研究の同期を再試行</button><p role="status" id="researchFileStatus">研究ファイルの取り込み待ち</p>';
  host.prepend(box);
  const input=box.querySelector('input'),retry=box.querySelector('button'),status=box.querySelector('[role=status]');let busy=false;
  async function run(file){
@@ -2063,7 +2064,7 @@ function installResearchFile(host){
    await syncNow(false);
    status.textContent='保存先の研究データを照合中…';
    const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),30000);
-   let note;try{note=await verifyResearchUpload(expected,async()=>{const r=await fetch(S.gas+'?action=load&sess='+Date.now(),{signal:controller.signal});if(!r.ok)throw Error('保存先の確認に失敗しました。');return r.json();});}finally{clearTimeout(timeout);}
+   let note;try{note=await verifyResearchUpload(expected,async()=>{if(S.notes.some(n=>n.researchTransport==='objects-v1'))return {notes:[await workspaceResearchLatest()]};const r=await fetch(S.gas+'?action=load&sess='+Date.now(),{signal:controller.signal});if(!r.ok)throw Error('保存先の確認に失敗しました。');return r.json();});}finally{clearTimeout(timeout);}
    status.textContent='研究の同期確認済み：'+Object.keys(note.researchBundle.notes).length+'社・版 '+expected.slice(0,12)+'・'+new Date().toLocaleString('ja-JP')+'（携帯で同期すると反映）';
    workspacePublish();
   }catch(e){if(before&&!committed)S.notes=before;status.textContent='同期未完：'+(e.message||e);}
@@ -2074,6 +2075,7 @@ function installResearchFile(host){
 function workspacePublish(){
  if(!workspaceMode||!storageReady)return;
  const bundle=S.notes.filter(n=>n.kind==='investment-research-bundle-v1'&&n.researchBundle).sort((a,b)=>(b.edited||b.ts)-(a.edited||a.ts))[0];
+ const fileHelp=document.getElementById('researchFileHelp');if(fileHelp&&bundle?.researchTransport==='objects-v1')fileHelp.textContent='研究データは企業・資料ごとに同期しています。更新はPC側で行い、この端末では同期して受け取ります。';
  const calendarAllowed=!S.restorePending&&!document.documentElement.classList.contains('suite-locked');
  window.InvnoteMarketCalendar?.setHoldings(calendarAllowed?Object.entries(S.holdings||{}).map(([key,h])=>({code:InvnoteHistory.ticker(key),shares:h.shares})):[],calendarAllowed?bundle?.researchBundle?.notes:{},calendarAllowed);
  if(view==='vCal')renderCal();
