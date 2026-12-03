@@ -242,7 +242,7 @@ function allRankingsPage(){
   business?'':boardControls('対象市場','data-all-market',allRanksMarket,[['domestic','日本株'],['cross','日米欧']]),
   boardControls('表示形式','data-all-layout',allRanksLayout,[['compact','1行一覧'],['cards','カード']])
  ].join('');
- app.innerHTML=`<section class="rb-board" aria-label="全順位"><div class="rb-heading"><h1>企業・投資妙味ランキング</h1></div>
+ app.innerHTML=`<section class="rb-board" data-rank-metric="${metric}" aria-label="全順位"><div class="rb-heading"><h1>企業・投資妙味ランキング</h1></div>
  <div class="rb-toolbar"><div class="rb-controls">${controls}</div>
  <label class="rb-search rb-all-search"><span>銘柄を探す</span><input id="all-ranks-search" type="search" placeholder="会社名・コード" value="${esc(allRanksQuery)}" autocomplete="off"></label></div>
  <div class="rb-results-heading rb-all-summary"><span>${business?'四季報の銘柄 · 6項目・30点満点':'採点時の株価を含む保存投資評価'} · 同点は同順位</span><span id="all-ranks-count" role="status" aria-live="polite"></span><button type="button" class="action rb-rank-jump" id="all-ranks-last" hidden></button></div>
