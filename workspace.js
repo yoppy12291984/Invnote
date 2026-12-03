@@ -221,6 +221,14 @@ function validBundle(d){
    if(key!=='purchaseCompany'&&[r.quality,r.growth].some(x=>original||x!==null ? !label(x) : false))return false;
    if((original||r.watch!==undefined)&&!text(r.watch))return false;
    if((original||r.source!==undefined)&&(!object(r.source)||!text(r.source.path)||!day(r.source.date)))return false;
+   if(r.comparisonReview!==undefined){
+    const x=r.comparisonReview,b=x?.basis,m=x?.metrics,c=x?.companyBasis;
+    if(key!=='purchaseCompany'||!object(x)||!day(x.reviewedOn)||!text(x.source)||!object(b)||!day(b.assessment_date)||!day(b.baseline_price_date)||!Number.isFinite(b.baseline_close)||b.baseline_close<=0||![b.short_3m,b.long_12m].every(v=>Number.isInteger(v)&&v>=1&&v<=10)||![b.short_reason,b.long_reason].every(text))return false;
+    if(!object(c)||!day(c.asOf)||!object(c.axes)||!['cash','finance','earnings','business','growth','allocation'].every(k=>object(c.axes[k])&&Number.isInteger(c.axes[k].score)&&c.axes[k].score>=1&&c.axes[k].score<=5&&text(c.axes[k].reason)))return false;
+    if(!object(m)||!day(m.price_date)||m.price_date!==b.baseline_price_date||m.price!==b.baseline_close||!band(m.normal)||!band(m.weak)||(m.sustainedQuality!==undefined&&!band(m.sustainedQuality)))return false;
+    for(const k of ['company_eps','bps','annual_dividend','remaining_fy_dividend'])if(m[k]!==undefined&&!Number.isFinite(m[k]))return false;
+    if(m.bps_date!==undefined&&!day(m.bps_date))return false;
+   }
    codes.add(r.code);
    const v=r.valuation;
    if(v!==null&&(!object(v)||!day(v.asOf)||(v.priceBasisDate!==undefined&&(!day(v.priceBasisDate)||v.priceBasisDate>v.asOf))||!text(v.period)||!text(v.reason)||!band(v.normal)||!band(v.weak)||v.weak[0]>v.normal[0]||v.weak[1]>v.normal[1]))return false;
