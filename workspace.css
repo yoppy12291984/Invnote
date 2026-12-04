@@ -1054,3 +1054,5 @@ main:has(.company-list) .list-help[open]>summary::before{content:"−"}
 .purchase-company strong{font-size:17px;line-height:1.5}
 
 .theme-company{border-top:1px solid var(--line);padding:14px 0}.theme-company>a{display:flex;justify-content:space-between;gap:12px;color:var(--ink);text-decoration:none;align-items:center;min-height:44px}.theme-company strong{font-size:17px}.theme-company p{margin:4px 0}.theme-tile[data-visual=content] .theme-art{color:var(--read-gold)}
+
+.theme-map-link[hidden]{display:none}
