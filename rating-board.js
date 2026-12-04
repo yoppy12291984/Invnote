@@ -242,7 +242,8 @@ function allRankingsPage(){
   business?'':boardControls('対象市場','data-all-market',allRanksMarket,[['domestic','日本株'],['cross','日米欧']]),
   boardControls('表示形式','data-all-layout',allRanksLayout,[['compact','1行一覧'],['cards','カード']])
  ].join('');
- app.innerHTML=`<section class="rb-board" data-rank-metric="${metric}" aria-label="全順位"><div class="rb-heading"><h1>企業・投資妙味ランキング</h1></div>
+ app.innerHTML=`<section class="rb-board" data-rank-metric="${metric}" aria-label="全順位"><div class="rb-heading"><h1>${business?'企業ランキング':metric==='long'?'12ヶ月の保存評価':'3ヶ月の保存評価'}</h1></div>
+ <p class="ranking-purpose">${business?'企業の強さを6項目・30点満点で比較します。':'各社の採点時点の投資評価です。価格日・採点日は銘柄ごとに異なります。'} <a href="#ranking/candidates">株価を含めた購入候補へ →</a></p>
  <div class="rb-toolbar"><div class="rb-controls">${controls}</div>
  <label class="rb-search rb-all-search"><span>銘柄を探す</span><input id="all-ranks-search" type="search" placeholder="会社名・コード" value="${esc(allRanksQuery)}" autocomplete="off"></label></div>
  <div class="rb-results-heading rb-all-summary"><span>${business?'四季報の銘柄 · 6項目・30点満点':'採点時の株価を含む保存投資評価'} · 同点は同順位</span><span id="all-ranks-count" role="status" aria-live="polite"></span><button type="button" class="action rb-rank-jump" id="all-ranks-last" hidden></button></div>
@@ -312,14 +313,14 @@ function boardPriorityCard(c,codes=[]){
  const rows=c.rows.filter(x=>!codes.length||codes.includes(x.code));if(!rows.length)return '';
  const stale=boardPriorityStale(c),items=values=>`<ul>${values.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
  const decimal=v=>v.toLocaleString('ja-JP',{minimumFractionDigits:2,maximumFractionDigits:2});
- return `<section class="rb-priority-comparison" data-priority-comparison="${esc(c.id)}" aria-label="共通価格日での新規購入優先順位">
+ return `<section class="rb-priority-comparison" data-priority-comparison="${esc(c.id)}" aria-label="判断日時点の購入順位の記録">
  <div class="rb-saved-kicker">12か月 ${esc(c.score)}点 · ${c.rows.length}社の新規購入比較${stale?' · 過去の判断':''}</div><h3>${esc(c.title)}</h3>
  <p class="rb-date">判断日 ${esc(c.date)} · 共通価格日 ${esc(c.priceDate)} 確定終値</p><p>${esc(c.scope)}</p>
  ${stale?'<p class="rb-compare-notice" role="status">対象銘柄または採点が保存後に変わっています。再比較待ちのため、以下は判断日時点の順位です。</p>':''}
  <p class="rb-priority-summary">${esc(c.summary)}</p>
  <details class="rb-detail"><summary>順位の付け方と全体の見直し条件</summary>${items(c.method)}<h4>全体の見直し条件</h4>${items(c.reviewConditions)}${items(c.caveats)}</details>
  ${codes.length?`<p class="rb-date">比較対象${c.rows.length}社のうち${rows.length}社を表示。<a href="#ranking/ranking">ランキングへ</a></p>`:''}
- <p class="rb-date">各行を開くと、優先理由・利益の前提・見直し条件を読めます。</p><div class="rb-priority-columns"><span>順位</span><span>銘柄</span><span>終値</span><span>会社PER</span></div><div class="rb-priority-rows">${rows.map(x=>`<details class="rb-priority-row" data-priority-code="${esc(x.code)}" data-priority-rank="${x.rank}">
+ <p class="rb-date">各行を開くと、優先理由・利益の前提・見直し条件を読めます。</p><div class="rb-priority-columns"><span>当時</span><span>銘柄</span><span>当時の終値</span><span>会社PER</span></div><div class="rb-priority-rows">${rows.map(x=>`<details class="rb-priority-row" data-priority-code="${esc(x.code)}" data-priority-rank="${x.rank}">
  <summary class="rb-priority-row-head" title="${esc(x.name)}の理由・見直し条件"><span class="rb-priority-rank">${x.rank}</span><span class="rb-priority-name">${esc(x.name)}<small>${esc(x.code)}</small></span><b class="rb-priority-close">${esc(boardMoney(x.close,x.currency))}</b><span class="rb-priority-per">${x.companyEps>0?decimal(x.close/x.companyEps)+'倍':'算出不可'}</span></summary><div class="rb-priority-expanded"><p class="rb-date">${esc(x.companyPeriod)} · <a href="#company/${encodeURIComponent(x.code)}">個社の研究を読む</a></p>
  <p class="rb-priority-reason">${esc(x.rationale)}</p>
  <div class="rb-priority-detail"><div class="rb-priority-metrics"><p><span>会社予想PER</span><b>${x.companyEps>0?decimal(x.close/x.companyEps)+'倍':'算出不可'}</b></p><p><span>会社予想EPS</span><b>${x.companyEps===null?'未取得・未定':esc(boardMoney(x.companyEps,x.currency))}</b></p><p><span>年間予想配当</span><b>${x.annualDividend===null?'未取得・未定':esc(boardMoney(x.annualDividend,x.currency))}</b></p><p><span>年間配当利回り</span><b>${x.annualDividend===null?'算出不可':decimal(x.annualDividend/x.close*100)+'％'}</b></p></div>
@@ -357,7 +358,7 @@ function boardComparisonCard(c){
  <details class="rb-comparison-caveats"><summary>比較の前提・注意点と出典</summary>${items(c.caveats)}<ul>${c.sources.map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a></li>`).join('')}</ul></details>
  </section>`;
 }
-function boardCompanyComparisons(code){return boardPriorityComparisons([code]).map(c=>boardPriorityCard(c,[code])).join('')+boardSavedComparisons([code]).map(boardComparisonCard).join('');}
+function boardCompanyComparisons(code){const body=boardPriorityComparisons([code]).map(c=>boardPriorityCard(c,[code])).join('')+boardSavedComparisons([code]).map(boardComparisonCard).join('');return body?`<details class="ranking-history-inline"><summary>過去の比較判断を読む</summary><p class="ranking-history-notice">保存した判断日・株価での記録です。現在の購入順位は購入候補画面で確認してください。</p>${body}</details>`:'';}
 function boardCompareBody(rows){
  if(rows.length!==2||rows[0].code===rows[1].code)return '<p role="status">異なる2社を選んでください。</p>';
  const period=ratingHorizon==='long'?'12か月':'3か月';
@@ -393,8 +394,7 @@ function renderBoardResults(){
  const {groups,review}=boardGroups(rows,ratingHorizon),period=ratingHorizon==='long'?'12か月':'3か月';
  document.getElementById('rb-result-count').textContent=`${rows.length} / ${allRows.length}社`;
  const section=(label,list,score)=>{
-  const priority=!cross&&score!=null&&ratingHorizon==='long'?boardPriorityComparisons([],score).map(c=>boardPriorityCard(c,q?list.map(r=>r.code):[])).join(''):'';
-  return `<section class="rb-group" aria-label="${esc(label)}"><div class="rb-group-heading"><h2>${esc(label)}</h2><span>${list.length}社${score!=null?' · '+esc(ratingAnchors[score]||''):''}</span></div>${priority}${boardComparePanel(list,score)}${priority?'<h3 class="rb-saved-assessment-title">採点時の保存評価一覧（コード順）</h3>':''}${ratingBoardLayout==='compact'?boardLineTable(list,label):`<div class="rb-grid">${list.map(boardCard).join('')}</div>`}</section>`;
+  return `<section class="rb-group" aria-label="${esc(label)}"><div class="rb-group-heading"><h2>${esc(label)}</h2><span>${list.length}社${score!=null?' · '+esc(ratingAnchors[score]||''):''}</span></div>${boardComparePanel(list,score)}${ratingBoardLayout==='compact'?boardLineTable(list,label):`<div class="rb-grid">${list.map(boardCard).join('')}</div>`}</section>`;
  };
  root.innerHTML=(review.length?section('評価を点検している銘柄',review,null):'')+groups.map(g=>section(g.score==null?'未採点':`${period} ${g.score}点`,g.rows,g.score)).join('')||'<p class="empty">条件に合う銘柄がありません。検索や絞り込みを変更してください。</p>';
  for(const panel of root.querySelectorAll('[data-compare-score]')){
@@ -409,8 +409,9 @@ function purchaseRanking(){
  const rows=boardRows(rankingMarket==='cross'),groups=boardGroups(rows,ratingHorizon);
  const scored=groups.groups.filter(g=>g.score!=null),profiles=rows.filter(row=>boardProfile(row)).length;
  app.innerHTML=`<section class="rb-board" aria-label="投資妙味の評価グループ">
-  <div class="rb-heading"><div><h1>保存評価</h1><p>採点時の株価を含む投資評価の履歴。</p></div><a class="action" href="#ranking/all">全順位を見る</a></div>
- <div class="rb-intro"><p>点数は各銘柄の基準株価での評価です。同じ価格日で比較した購入優先順位がある場合は、評価一覧の前に表示します。</p><details><summary>評価の読み方</summary><p>保存評価の一覧はコード順です。購入優先の比較には別に判断日・共通価格日を表示します。保存済みの点数を使う表示の試用であり、今日の株価で全社を再採点したものではありません。各カードの価格日を確認してください。</p><p>需要の安定と株価の安全性は別です。相場局面は利益と評価倍率を点検するために使い、一律に点数を加減しません。現在の局面判定は未実施です。特性の試分類は${profiles}社、残りは未分類です。</p></details></div>
+  <div class="rb-heading"><div><h1>採点時の保存評価</h1><p>3ヶ月・12ヶ月の10点評価を、同点ごとに表示します。</p></div></div>
+ <p class="ranking-purpose"><a href="#ranking/candidates">株価を含めた購入候補へ →</a><a href="#review/comparisons">過去の購入順位・比較履歴 →</a></p>
+ <div class="rb-intro"><p>点数は各銘柄を採点した時点の株価での評価です。この一覧は現在の購入順位ではありません。</p><details><summary>評価の読み方</summary><p>保存評価の一覧はコード順です。過去の購入優先の判断は、Reviewの比較履歴へ分けています。今日の株価で全社を再採点したものではありません。各カードの価格日を確認してください。</p><p>需要の安定と株価の安全性は別です。相場局面は利益と評価倍率を点検するために使い、一律に点数を加減しません。現在の局面判定は未実施です。特性の試分類は${profiles}社、残りは未分類です。</p></details></div>
  <div class="rb-toolbar"><div class="rb-controls">${boardControls('対象市場','data-rb-market',rankingMarket,[['domestic','日本株'],['cross','日米欧']])}${boardControls('評価の期間','data-rb-horizon',ratingHorizon,[['long','12か月'],['short','3か月']])}${boardControls('表示形式','data-rb-layout',ratingBoardLayout,[['cards','カード'],['compact','1行一覧']])}</div>
  <div class="rb-search-row"><label class="rb-search"><span>銘柄を探す</span><input id="rb-search" type="search" placeholder="会社名・コード" value="${esc(ratingQuery)}" autocomplete="off"></label><label class="rb-filter"><span>評価で絞る</span><select id="rb-filter"><option value="all">すべての評価</option>${scored.map(g=>`<option value="${g.score}" ${ratingFilter===String(g.score)?'selected':''}>${g.score}点 · ${g.rows.length}社</option>`).join('')}<option value="review" ${ratingFilter==='review'?'selected':''}>評価点検中</option></select></label></div></div>
  <div class="rb-results-heading"><span>同点は同じ評価グループ</span><span id="rb-result-count" role="status" aria-live="polite"></span></div><div id="rb-results"></div></section>`;
@@ -576,6 +577,14 @@ function purchasePilotPage(mode='top'){
  };
 }
 
+function rankingHistoryPage(){
+ priorView='review/comparisons';
+ const priorities=(Array.isArray(D.ratingContext?.priorityComparisons)?D.ratingContext.priorityComparisons:[]).filter(boardValidPriorityComparison).map(c=>({c,type:'priority'}));
+ const pairs=(Array.isArray(D.ratingContext?.comparisons)?D.ratingContext.comparisons:[]).filter(boardValidComparison).map(c=>({c,type:'pair'}));
+ const records=[...priorities,...pairs].sort((a,b)=>b.c.date.localeCompare(a.c.date)||a.c.id.localeCompare(b.c.id));
+ app.innerHTML=`<section class="ranking-history"><h1>比較履歴</h1><p class="ranking-history-notice">過去の判断と、そのとき使った株価を保存しています。現在の購入順位とは別の記録です。</p><p class="ranking-purpose"><a href="#ranking/candidates">購入候補ランキングへ →</a><a href="#ranking/all">企業ランキングへ →</a></p><p class="muted">保存した比較 ${records.length}件</p>${records.map(({c,type})=>`<details class="ranking-history-entry"><summary><span class="ranking-history-date">${esc(c.date)}の判断</span><strong>${type==='priority'?`${c.rows.length}社の購入順位 · 12ヶ月${c.score}点の対象`:'2社の比較判断'}</strong><small>当時の株価日 ${esc(c.priceDate)} · 開いて内容を確認</small></summary><div class="ranking-history-body">${type==='priority'?boardPriorityCard(c):boardComparisonCard(c)}</div></details>`).join('')||'<p class="empty">比較履歴は未同期、または未登録です。</p>'}</section>`;
+}
+
 /* Current company cohort, saved period scores, and separately dated prices. */
 let candidateHorizon='long',candidateQuery='';
 function candidateReviewMatches(review,assessment,quality){
@@ -673,12 +682,12 @@ function currentCandidateRow(row){
 }
 function rankedCandidatesPage(){
  const data=currentCandidateData();
- app.innerHTML=`<section class="candidate-board purchase-board"><div class="candidate-heading"><p class="purchase-eyebrow">企業上位50位・同点を含む${data.total}社</p><h1>購入候補ランキング</h1><p>最新終値に対する上値と下振れで比較</p></div>
+ app.innerHTML=`<section class="candidate-board purchase-board"><div class="candidate-heading"><p class="purchase-eyebrow">企業上位50位・同点を含む${data.total}社</p><h1>購入候補ランキング</h1><p>共通日の終値と、保存した通常・弱気の価格帯で比較</p></div>
  <div class="purchase-status"><span><i></i>株価基準 <b>${esc(data.date||'未取得')}</b> 終値</span><span>順位算定 <b>${data.ranked.length}</b>社 · 未算定 <b>${data.pending.length}</b>社</span></div>
  ${!data.available?'<p class="purchase-warning">終値または取引日カレンダーの更新待ちです。最新価格による順位は表示していません。</p>':''}
  <label class="purchase-search">銘柄を探す<input id="current-candidate-query" type="search" placeholder="会社名・コード" value="${esc(candidateQuery)}"></label>
  <div class="purchase-list-heading"><span>購入順位・銘柄</span><span>通常帯の中心まで</span></div><div id="current-candidate-results"></div>
- <details class="purchase-method"><summary>順位の決め方と更新</summary><p>保存した利益モデルの比較帯の中心と弱気帯の下限を、同じ日の終値と比較しています。両方の価格差を5ポイント刻みで比較し、両方が同等以上で一方が上の銘柄を優先します。上値と下振れの優劣が交差する場合は同順位です。同順位内のコード順に優劣はありません。</p><p>価格は既存の日次取得・私用同期で更新され、順位は受信した終値で再計算します。値動きだけで企業30点や保存済み10点を変更しません。通常帯の中心以上の銘柄も比較対象に含め、上値余地がマイナスであることを表示します。</p><p>価格帯は到達予想や下値保証ではありません。配当・市場サイクルはこの機械比較への加点に含めていません。銘柄により想定決算期と弱気の強度が異なり、厳密に同じ確率の比較ではありません。保守比較帯を使う場合は各行で明示します。全社の利益前提の新規再評価とは別で、45日超のモデル、価格未着、分割等の単位照合待ちは順位未算定です。3か月の総合評価は各銘柄の保存評価から確認できます。</p><a href="#ranking/candidates/legacy">以前の比較を参照</a></details></section>`;
+ <details class="purchase-method"><summary>順位の決め方と更新</summary><p>保存した利益モデルの比較帯の中心と弱気帯の下限を、同じ日の終値と比較しています。両方の価格差を5ポイント刻みで比較し、両方が同等以上で一方が上の銘柄を優先します。上値と下振れの優劣が交差する場合は同順位です。同順位内のコード順に優劣はありません。</p><p>価格は既存の日次取得・私用同期で更新され、順位は受信した終値で再計算します。値動きだけで企業30点や保存済み10点を変更しません。通常帯の中心以上の銘柄も比較対象に含め、上値余地がマイナスであることを表示します。</p><p>価格帯は到達予想や下値保証ではありません。配当・市場サイクルはこの機械比較への加点に含めていません。銘柄により想定決算期と弱気の強度が異なり、厳密に同じ確率の比較ではありません。保守比較帯を使う場合は各行で明示します。全社の利益前提の新規再評価とは別で、45日超のモデル、価格未着、分割等の単位照合待ちは順位未算定です。3か月の総合評価は各銘柄の保存評価から確認できます。</p><a href="#review/comparisons">過去の購入順位・比較履歴を見る</a></details></section>`;
  const render=()=>{const q=candidateQuery.normalize('NFKC').toLowerCase().trim(),match=r=>!q||(r.code+' '+r.name).normalize('NFKC').toLowerCase().includes(q),active=data.ranked.filter(match),pending=data.pending.filter(match);
  document.getElementById('current-candidate-results').innerHTML=active.map(currentCandidateRow).join('')+(active.length?'':'<p class="empty">該当する順位算定済み銘柄はありません。</p>')+`<details class="purchase-pending" ${q?'open':''}><summary>順位未算定 ${pending.length}社 <small>不足している根拠を確認</small></summary>${pending.map(currentCandidateRow).join('')}</details>`;};
  document.getElementById('current-candidate-query').oninput=e=>{candidateQuery=e.target.value;render();};render();
