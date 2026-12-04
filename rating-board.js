@@ -644,6 +644,26 @@ function rankingHistoryPage(){
 
 /* Current company cohort, saved period scores, and separately dated prices. */
 let candidateHorizon='long',candidateQuery='';
+function evidenceCanonical(value){
+ if(Array.isArray(value))return value.map(evidenceCanonical);
+ if(value&&typeof value==='object')return Object.fromEntries(Object.keys(value).sort().map(k=>[k,evidenceCanonical(value[k])]));
+ return value;
+}
+function candidateEvidence(row){
+ const r=row.evidenceReview;
+ const unrated=reason=>({label:'未評価',review:null,reason});
+ if(!r)return unrated('この利益モデルについて、利益予想とPERの根拠を同じ基準で評価していません。');
+ if(r.schema!==1||r.method!=='buy50-evidence-v1'||r.code!==row.code||!r.modelBasis||!['earnings','per'].every(k=>Number.isInteger(r[k]?.score)&&r[k].score>=1&&r[k].score<=5))return unrated('根拠評価の項目を確認できません。');
+ if(!row.valuation?.common?.eligible||JSON.stringify(evidenceCanonical(r.modelBasis))!==JSON.stringify(evidenceCanonical(row.valuation)))return unrated('評価後に利益・PER・期間・根拠のモデルが変わっています。新しい前提での再評価待ちです。');
+ const weaker=Math.min(r.earnings.score,r.per.score);
+ return {label:weaker>=4?'高':weaker===3?'中':'低',review:r};
+}
+function candidateEvidencePanel(row){
+ const result=candidateEvidence(row),r=result.review;
+ const range=row.rankRange?`${row.rankRange[0]}〜${row.rankRange[1]}位`:'未算定';
+ const policy=`<details class="evidence-policy"><summary>評価基準</summary><p>利益予想とPERを各1〜5で確認し、弱い方が4以上なら高、3なら中、2以下なら低。どちらか未確認・未評価なら未評価です。</p><ol><li>精査の結果、主要前提が仮説中心、または反証が未解決。</li><li>実績や比較資料はあるが、横ばい延長・限定的比較など主要前提の裏付けが弱い。</li><li>一次資料と対象期間の数値接続、または比較可能な評価根拠がある。重要な仮定は残る。</li><li>主要前提を複数の独立した証拠で確認し、予想誤差も検証している。</li><li>4に加え、別期間・反例を含む検証でも根拠の有効性を確認している。</li></ol><p>暫定基準です。的中確率、企業の良し悪し、調査星数ではありません。順位幅は根拠点に加減算しません。モデルが変わった場合は再評価まで未評価とします。</p></details>`;
+ return `<section class="purchase-evidence" data-evidence-code="${esc(row.code)}"><h4>根拠の内訳 <small>根拠：${result.label}</small></h4>${r?`<dl class="evidence-scores"><div><dt>利益予想の根拠</dt><dd>${r.earnings.score}<small>/5</small></dd></div><div><dt>PERの根拠</dt><dd>${r.per.score}<small>/5</small></dd></div></dl><p class="purchase-footnote">評価 ${esc(r.reviewedOn)} · 利益とPERの弱い方で表示。上昇確率や順位への加点ではありません。</p><details class="evidence-reasons"><summary>判定理由・未確認・次の確認</summary>${[['earnings','利益予想'],['per','PER']].map(([key,label])=>`<h5>${label}</h5><p>${esc(r[key].reason)}</p><p><b>未確認：</b>${esc(r[key].missing)}</p><p><b>次の確認：</b>${esc(r[key].next)}</p>`).join('')}<p>評価に使った記録</p><ul>${(r.sources||[]).map(s=>`<li>${/^https:\/\//.test(s)?`<a href="${esc(s)}" target="_blank" rel="noopener noreferrer">${esc(s)}</a>`:esc(s)}</li>`).join('')}</ul></details>`:`<p>${esc(result.reason)}</p><p class="purchase-footnote">未評価は根拠が低いという判定ではありません。旧評価の点数・調査量で補っていません。</p>`}<p>前提による順位幅：${range}${row.rank!=null?`（中心${row.rank}位）`:''}。全社のEPS・PERの端点を使う範囲で、確率や信頼区間ではありません。</p>${policy}</section>`;
+}
 function companyDiagnosisPanel(code){
  const d=D.purchaseCompany?.companies?.find(x=>x.code===code)?.diagnosis;
  if(!d||d.method!=='diagnosis-pilot-v1'||!d.items)return '';
@@ -746,12 +766,14 @@ function currentCandidateRow(row){
  const valid=row.rank!=null,percentage=x=>Number.isFinite(x)?`${x>0?'+':''}${(x*100).toFixed(1)}%`:'—';
  const band=xs=>Array.isArray(xs)?xs.map(x=>boardMoney(x,'JPY')).join('〜'):'未算定';
  const common=commonValuationValid(v,v?.common?.period)?v.common:null;
+ const evidence=candidateEvidence(row);
  const review=row.comparisonReview,checked=candidateReviewMatches(review,a,companyEvaluation(row.code)),m=checked?review.metrics:v?.metrics;
  const ratio=(x,u)=>Number.isFinite(x)?candidateNumber(x,u):'未確認';
  const metrics=m&&valid?`<dl class="purchase-facts"><div><dt>会社予想PER</dt><dd>${ratio(m.company_eps>0?q.close/m.company_eps:null,'倍')}</dd></div><div><dt>参考PBR</dt><dd>${ratio(m.bps>0?q.close/m.bps:null,'倍')}</dd></div><div><dt>予想配当利回り</dt><dd>${ratio(Number.isFinite(m.annual_dividend)?m.annual_dividend/q.close*100:null,'%')}</dd></div></dl><p class="purchase-footnote">EPS・配当等の確認 ${esc(review?.reviewedOn||m.reviewedOn)}／BPS ${esc(m.bps_date||'未記録')}。配当は価格差と順位に加算していません。</p>`:'';
  return `<details class="purchase-row" data-current-candidate="${esc(row.code)}" data-current-rank="${row.rank??''}">
- <summary><span class="purchase-rank">${valid?row.rank+'<small>位</small>':'—'}</span><span class="purchase-company"><strong>${esc(row.name)}</strong><small>${esc(row.code)} · 企業 ${row.businessLong}/30 · ${row.businessRank}位</small></span><span class="purchase-upside"><b>${valid?percentage(row.normalUpside):'未算定'}</b><small>${valid?'中心価値まで':'根拠を確認中'}</small></span><span class="purchase-row-meta">終値 ${q?esc(boardMoney(q.close,'JPY')):'未取得'} <span class="purchase-risk">${valid?'共通ストレス '+percentage(row.weakDownside):esc(row.reason)}</span></span>${valid?`<span class="purchase-alternative">前提の順位幅 ${row.rankRange[0]}〜${row.rankRange[1]}位</span>`:''}</summary>
+ <summary><span class="purchase-rank">${valid?row.rank+'<small>位</small>':'—'}</span><span class="purchase-company"><strong>${esc(row.name)}</strong><small>${esc(row.code)} · 企業 ${row.businessLong}/30 · ${row.businessRank}位</small></span><span class="purchase-upside"><b>${valid?percentage(row.normalUpside):'未算定'}</b><small>${valid?'中心価値まで':'根拠を確認中'}</small></span><span class="purchase-row-meta">終値 ${q?esc(boardMoney(q.close,'JPY')):'未取得'} <span class="purchase-risk">${valid?'共通ストレス '+percentage(row.weakDownside):esc(row.reason)}</span></span><span class="purchase-alternative purchase-evidence-line"><span>${valid?`前提の順位幅 ${row.rankRange[0]}〜${row.rankRange[1]}位`:''}</span><span class="purchase-evidence-label">根拠：${evidence.label}</span></span></summary>
  <div class="purchase-detail">
+ ${candidateEvidencePanel(row)}
  ${v?.comparisonNote?`<p class="purchase-warning">${esc(v.comparisonNote)}</p>`:''}
  ${valid&&row.normalUpside<=0?'<p class="purchase-warning">終値が順位計算に使う帯の中心以上です。順位が付いていても、上値余地があるという意味ではありません。</p>':''}
  ${!valid?`<p class="purchase-warning">${esc(row.reason)}</p>`:''}

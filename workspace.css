@@ -1133,3 +1133,15 @@ main:has(.company-list) .list-help[open]>summary::before{content:"−"}
 .diagnosis-item ul{padding-left:18px;line-height:1.7}
 .diagnosis-item li{margin-bottom:6px}
 .diagnosis-trap{border-left:2px solid var(--read-gold,#ba9a58);padding-left:10px}
+
+/* One quiet label within the existing last line; details open with the row. */
+.purchase-board .purchase-evidence-line{display:flex;justify-content:space-between;gap:4px 8px;flex-wrap:wrap;align-items:baseline}
+.purchase-board .purchase-evidence-label{font-size:11px;font-weight:400;color:var(--sub);white-space:nowrap}
+.purchase-evidence{margin:0 0 16px;padding:0 0 12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.purchase-evidence h4{margin-top:0}.purchase-evidence h4 small{font-size:12px;font-weight:400;color:var(--sub);margin-left:8px}
+.evidence-scores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0}
+.evidence-scores dt{font-size:12px;color:var(--sub)}.evidence-scores dd{margin:4px 0;font-size:20px;font-weight:550}
+.evidence-scores dd small{font-size:12px;font-weight:400;margin-left:2px}
+.purchase-evidence summary{cursor:pointer;min-height:44px;align-content:center;font-size:12px}
+.purchase-evidence p,.purchase-evidence li{font-size:12px;line-height:1.75}
+.purchase-evidence h5{font-size:13px;margin:12px 0 6px}.purchase-evidence ul,.purchase-evidence ol{padding-left:20px}
