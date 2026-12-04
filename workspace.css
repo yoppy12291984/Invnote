@@ -1052,3 +1052,5 @@ main:has(.company-list) .list-help[open]>summary::before{content:"−"}
 .rb-board .rb-all-table .open{font-size:17px!important;line-height:1.5;font-weight:650}
 .rb-board .rb-company-line .open{font-size:19px;line-height:1.5}
 .purchase-company strong{font-size:17px;line-height:1.5}
+
+.theme-company{border-top:1px solid var(--line);padding:14px 0}.theme-company>a{display:flex;justify-content:space-between;gap:12px;color:var(--ink);text-decoration:none;align-items:center;min-height:44px}.theme-company strong{font-size:17px}.theme-company p{margin:4px 0}.theme-tile[data-visual=content] .theme-art{color:var(--read-gold)}
