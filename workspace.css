@@ -1070,3 +1070,29 @@ main:has(.company-list) .list-help[open]>summary::before{content:"−"}
 .rank-card-axes small{color:var(--sub);font-size:11px;font-weight:400}
 .rank-card-note{font-size:13px;color:var(--sub);line-height:1.7}
 @media(max-width:430px){.rb-board[data-rank-metric] .rb-all-table .rating-col-rank{width:40px}.rb-board[data-rank-metric] .rb-all-table .rating-col-business-score{width:76px}.rank-card-axes{gap:0 12px}}
+
+/* Rank typography: quieter weights, clean numeric columns, restrained surfaces. */
+.rb-board[data-rank-metric] .rb-all-table .open{font-size:16px!important;font-weight:500;line-height:1.5;letter-spacing:0}
+.rb-board[data-rank-metric] .rb-all-table td{height:58px;padding-top:6px;padding-bottom:6px}
+.rb-board[data-rank-metric] .rb-all-table td.rb-rank{font-size:14px;font-weight:500;background:none}
+.rb-board[data-rank-metric] .rb-all-table td.rb-rank small{font-weight:400}
+.rb-board[data-rank-metric] .rb-business-grade b{font-size:16px;font-weight:500;background:none;padding:0;min-width:0}
+.rb-board[data-rank-metric] .rb-business-grade small{font-size:11px;font-weight:400;padding-left:4px}
+.rb-board[data-rank-metric] .rb-all-table th{font-weight:500;letter-spacing:.025em;background:color-mix(in srgb,var(--ink) 3%,var(--paper))}
+.rb-board[data-rank-metric] .rb-all-table tbody tr{background:var(--paper)}
+.rb-board[data-rank-metric] .rb-all-table tbody td.rb-rank:not(.rb-unranked){background:none}
+.rb-board[data-rank-metric] .rating-line-scroll{border-top-width:1px}
+.rb-board[data-rank-metric] .rb-toolbar{background:transparent;border:0;padding:0}
+.rb-board[data-rank-metric] .rb-segment{background:transparent;border:0;padding:0;gap:2px}
+.rb-board[data-rank-metric] .rb-segment button{font-size:14px;font-weight:400;letter-spacing:.015em;box-shadow:none}
+.rb-board[data-rank-metric] .rb-segment button[aria-pressed=true]{font-weight:500;box-shadow:inset 0 -1px 0 var(--line);background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.rb-board[data-rank-metric] .rb-segment button[data-all-metric]{box-shadow:inset 0 -1px 0 var(--line)}
+.rb-board[data-rank-metric] .rb-segment button[data-all-metric][aria-pressed=true]{box-shadow:inset 0 -2px 0 var(--metric-color);background:color-mix(in srgb,var(--metric-color) 6%,transparent)}
+.rb-board[data-rank-metric] .rb-search>span{font-size:12px;font-weight:400;letter-spacing:.025em}
+.rb-board[data-rank-metric] .rb-search input{font-size:15px;font-weight:400}
+.rb-board[data-rank-metric] .rb-results-heading{font-size:12px;font-weight:400;line-height:1.8}
+.rb-board[data-rank-metric] .rb-rank-jump{font-size:12px;font-weight:400;background:transparent}
+.rb-board[data-rank-metric] .rb-company-line .open{font-size:18px;font-weight:500;letter-spacing:0}
+.rb-board[data-rank-metric] .rb-score strong{font-size:32px;font-weight:500;letter-spacing:-.02em}
+.rb-board[data-rank-metric] .rb-card .rb-rank{font-weight:500}
+.rb-board[data-rank-metric] .rank-card-axes dd,.rb-board[data-rank-metric] .rb-detail summary{font-weight:500}
