@@ -1049,6 +1049,6 @@ main:has(.company-list) .list-help[open]>summary::before{content:"−"}
 .ranking-history-body .rb-priority-comparison,.ranking-history-body .rb-saved-comparison,.ranking-history-inline .rb-priority-comparison,.ranking-history-inline .rb-saved-comparison{margin:0;padding:12px 0 20px;border:0;background:transparent;box-shadow:none}.ranking-history-body .rb-priority-comparison>h3{font-size:16px}.ranking-history-body .rb-priority-comparison>p{font-size:13px}.ranking-history-body .rb-priority-summary{border:0;background:transparent;padding:0;color:var(--sub)}.ranking-history-body .rb-compare-notice{font-size:12px;background:transparent;border-left:2px solid var(--read-gold)}.ranking-history-inline{margin:18px 0;border-block:1px solid var(--line);padding:0;background:transparent}.ranking-history-inline>summary{min-height:48px;align-content:center;font-size:13px;color:var(--sub);cursor:pointer}
 
 /* Larger company names; rank blue and company quality green. */
-.rb-board .rb-all-table .open{font-size:17px;line-height:1.5;font-weight:650}
+.rb-board .rb-all-table .open{font-size:17px!important;line-height:1.5;font-weight:650}
 .rb-board .rb-company-line .open{font-size:19px;line-height:1.5}
 .purchase-company strong{font-size:17px;line-height:1.5}
