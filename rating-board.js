@@ -56,7 +56,7 @@ function pilotComparison(pilot, quotes, now=new Date(), includePriceWait=false) 
 /* Company and saved investment assessments. */
 let ratingHorizon='long', ratingBoardLayout='compact', ratingQuery='', ratingFilter='all';
 let allRanksQuery='', allRanksLayout='compact', allRanksMarket='domestic', allRanksMetric='businessLong';
-const allRanksMetrics={businessLong:'企業スコア',long:'12か月投資評価',short:'3か月投資評価'};
+const allRanksMetrics={businessLong:'Score',long:'12M Score',short:'3M Score'};
 const ratingAnchors={10:'例外的に条件が揃う',9:'最有力',8:'明確に魅力',7:'魅力・懸念あり',6:'やや魅力',5:'中立',4:'やや見送り',3:'見送り',2:'強く見送り',1:'避けたい'};
 const companyAxes=[
  ['cash','現金を生む力'],['finance','財務の健全性'],['earnings','利益の質と安定性'],
@@ -197,17 +197,17 @@ function rankedGrade(rank,score,metric){
 }
 function boardLineTable(rows,label,{ranks=null,metric='businessLong'}={}){
  const periods=ratingHorizon==='short'?[['short','3か月'],['long','12か月']]:[['long','12か月'],['short','3か月']];
- const columns=ranks?['rank','name','business-score','code']:['code','name','score','score','price','date','date','state'];
+ const columns=ranks?['rank','name','business-score']:['code','name','score','score','price','date','date','state'];
  const codeHeading='<th scope="col">コード</th>';
- const headings=ranks?`<th scope="col">順位</th><th scope="col">銘柄名</th><th scope="col" class="rb-period-heading" aria-sort="descending">${allRanksMetrics[metric]}</th>${codeHeading}`
+ const headings=ranks?`<th scope="col">Rank</th><th scope="col">Company</th><th scope="col" class="rb-period-heading" aria-sort="descending">Score</th>`
   :`${codeHeading}<th scope="col">銘柄名</th>${periods.map(([,name])=>`<th scope="col">${name}</th>`).join('')}<th scope="col">基準株価</th><th scope="col">価格日</th><th scope="col">採点日</th><th scope="col">評価状態</th>`;
  const lines=rows.map(row=>{
   const code=esc(row.code);
-  const company=`<button type="button" class="open" data-company="${code}" title="${esc(row.name)}">${esc(row.name)}</button><small class="rank-date">${metric==='businessLong'?'企業評価 '+esc(companyEvaluation(row.code)?.asOf||'未記録'):'採点 '+esc(row.assessed||'未記録')+' · 価格 '+esc(row.priceDate||'未記録')}</small>`;
+  const company=`<button type="button" class="open" data-company="${code}" title="${esc(row.name)}">${esc(row.name)}</button>`;
   if(ranks){
    const rank=ranks.get(row.code),score=rank==null?(row.savedReview?'点検中':'未採点'):row[metric];
    const place=rank==null?'<td class="rb-rank rb-unranked" aria-label="順位なし">—</td>':`<td class="rb-rank">${rank}<small>位</small></td>`;
-   return `<tr data-rating-code="${code}" data-all-rank="${rank??''}" ${metric==='businessLong'?'data-business-long':'data-saved-score'}="${rank==null?'':score}">${place}<td>${company}</td><td class="line-number rb-business-grade">${rankedGrade(rank,score,metric)}</td><td>${code}</td></tr>`;
+   return `<tr data-rating-code="${code}" data-all-rank="${rank??''}" ${metric==='businessLong'?'data-business-long':'data-saved-score'}="${rank==null?'':score}">${place}<td>${company}</td><td class="line-number rb-business-grade">${rankedGrade(rank,score,metric)}</td></tr>`;
   }
   const review=boardReview(row),state=review?'旧評価・点検中':row[ratingHorizon]==null?'未採点':'保存評価';
   const scores=periods.map(([key],i)=>`<td class="line-number${i===0?' line-selected':''}">${esc(row[key]??'—')}</td>`).join('');
@@ -221,12 +221,16 @@ function boardLineTable(rows,label,{ranks=null,metric='businessLong'}={}){
 }
 
 function rankedCard(row,rank,metric){
- const code=esc(row.code),score=rank==null?(row.savedReview?'点検中':'未採点'):row[metric];
- const label=allRanksMetrics[metric];
- return `<article class="rb-card" data-rating-code="${code}" data-all-rank="${rank??''}" ${metric==='businessLong'?'data-business-long':'data-saved-score'}="${rank==null?'':score}">
+ const code=esc(row.code),business=metric==='businessLong',evaluation=business?companyEvaluation(row.code):null;
+ const score=rank==null?(row.savedReview?'点検中':'未採点'):row[metric],label=allRanksMetrics[metric];
+ const reason=metric==='short'?row.shortReason:row.reason;
+ const details=business?`${evaluation?.total!=null?`<dl class="rank-card-axes">${companyAxes.map(([key,name])=>`<div><dt>${name}</dt><dd>${evaluation.axes[key].score}<small>/5</small></dd></div>`).join('')}</dl><details class="rb-detail"><summary>Details · 評価の根拠</summary>${companyAxes.map(([key,name])=>`<p><b>${name}</b> ${esc(evaluation.axes[key].reason)}</p>`).join('')}</details>`:'<p class="muted">企業評価は未登録です。</p>'}`:
+ `<p class="rb-reason">${esc(reason||'評価理由は未記録です。')}</p><div class="rb-baseline"><span>採点基準株価</span><b>${esc(boardMoney(row.rating?.baseline_close??row.close,row.currency))}</b><time>${esc(row.rating?.baseline_price_date??row.priceDate??'未記録')}</time></div><p class="rank-card-note">採点時点の投資評価です。現在価格で再採点された点数とは限りません。</p><details class="rb-detail"><summary>Details · 見直す条件</summary><p>${esc(row.counter||'未記録')}</p><p>根拠の確かさ：${esc(row.confidence||'未記録')}</p></details>`;
+ return `<article class="rb-card" data-rating-code="${code}" data-all-rank="${rank??''}" ${business?'data-business-long':'data-saved-score'}="${rank==null?'':score}">
   <div class="rb-card-top"><span class="rb-code">${code}</span>${rank==null?'':`<strong class="rb-rank">${rank}<small>位</small></strong>`}</div>
   <div class="rb-company-line"><h3><button type="button" class="open" data-company="${code}">${esc(row.name)}</button></h3>
-  <div class="rb-score" aria-label="${label} ${rank==null?score:`${score}点`}"><span>${label}</span>${rank==null?`<b class="rb-unranked-label">${score}</b>`:`<strong>${score}<small>/${metric==='businessLong'?30:10}</small></strong>`}</div></div></article>`;
+  <div class="rb-score" aria-label="${label} ${rank==null?score:`${score}点`}"><span>${label}</span>${rank==null?`<b class="rb-unranked-label">${score}</b>`:`<strong>${score}<small>/${business?30:10}</small></strong>`}</div></div>
+  <p class="rb-date">Reviewed <time>${esc((business?evaluation?.asOf:row.assessed)||'未記録')}</time> · ${business?'6項目・企業評価':metric==='long'?'12か月・投資評価':'3か月・投資評価'}</p>${details}</article>`;
 }
 
 function boardControls(label,attr,current,choices){
@@ -247,14 +251,13 @@ function allRankingsPage(){
  const source=business?businessCompanyRows():boardRows(allRanksMarket==='cross');
  const {rows,ranks}=business?businessRankedRows(source):savedRankedRows(source,metric);
  const controls=[
-  boardControls('ランキングの種類','data-all-metric',metric,[['businessLong','総合'],['long','12ヶ月'],['short','3ヶ月']]),
+  boardControls('ランキングの種類','data-all-metric',metric,[['businessLong','Overall'],['long','12M'],['short','3M']]),
   business?'':boardControls('対象市場','data-all-market',allRanksMarket,[['domestic','日本株'],['cross','日米欧']]),
-  boardControls('表示形式','data-all-layout',allRanksLayout,[['compact','1行一覧'],['cards','カード']])
+  boardControls('表示形式','data-all-layout',allRanksLayout,[['compact','List'],['cards','Cards']])
  ].join('');
- app.innerHTML=`<section class="rb-board" data-rank-metric="${metric}" aria-label="全順位"><div class="rb-heading"><h1>${business?'企業ランキング':metric==='long'?'12ヶ月の保存評価':'3ヶ月の保存評価'}</h1></div>
- <p class="ranking-purpose">${business?'企業の強さを6項目・30点満点で比較します。':'各社の採点時点の投資評価です。価格日・採点日は銘柄ごとに異なります。'} <a href="#ranking/candidates">株価を含めた購入候補へ →</a></p>
+ app.innerHTML=`<section class="rb-board" data-rank-metric="${metric}" aria-label="Rank">
  <div class="rb-toolbar"><div class="rb-controls">${controls}</div>
- <label class="rb-search rb-all-search"><span>銘柄を探す</span><input id="all-ranks-search" type="search" placeholder="会社名・コード" value="${esc(allRanksQuery)}" autocomplete="off"></label></div>
+ <label class="rb-search rb-all-search"><span>Search</span><input id="all-ranks-search" type="search" placeholder="会社名・コード" value="${esc(allRanksQuery)}" autocomplete="off"></label></div>
  <div class="rb-results-heading rb-all-summary"><span>${business?'四季報の銘柄 · 6項目・30点満点':'採点時の株価を含む保存投資評価'} · 同点は同順位</span><span id="all-ranks-count" role="status" aria-live="polite"></span><button type="button" class="action rb-rank-jump" id="all-ranks-last" hidden></button></div>
  <div id="all-ranks-results"></div></section>`;
  for(const button of app.querySelectorAll('[data-all-metric],[data-all-market],[data-all-layout]'))button.onclick=()=>{

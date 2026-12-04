@@ -174,7 +174,6 @@ html[data-workspace] #suite-access{background:var(--bg)!important;color:var(--in
  .line-table.rb-all-table th,.line-table.rb-all-table td{padding-inline:8px}
 }
 @media(max-width:430px){
- .rb-all-table .rating-col-code,.rb-all-table th:last-child,.rb-all-table td:last-child{display:none}
  .rb-segment:has(>[data-all-metric]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
  .rb-segment button[data-all-metric]{padding-inline:4px;white-space:normal}
 }
@@ -1056,3 +1055,18 @@ main:has(.company-list) .list-help[open]>summary::before{content:"−"}
 .theme-company{border-top:1px solid var(--line);padding:14px 0}.theme-company>a{display:flex;justify-content:space-between;gap:12px;color:var(--ink);text-decoration:none;align-items:center;min-height:44px}.theme-company strong{font-size:17px}.theme-company p{margin:4px 0}.theme-tile[data-visual=content] .theme-art{color:var(--read-gold)}
 
 .theme-map-link[hidden]{display:none}
+
+/* Rank: compact list, evidence-rich cards. */
+.rb-board[data-rank-metric] .rb-all-table{width:100%;min-width:0}
+.rb-board[data-rank-metric] .rb-all-table .rating-col-rank{width:52px}
+.rb-board[data-rank-metric] .rb-all-table .rating-col-business-score{width:92px}
+.rb-board[data-rank-metric] .rb-all-table td{height:58px;padding-top:10px;padding-bottom:10px;vertical-align:middle}
+.rb-board[data-rank-metric] .rb-all-table th{font-size:12px;letter-spacing:.04em}
+.rb-board[data-rank-metric] .rb-all-table .open{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-card-axes{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;margin:16px 0 8px}
+.rank-card-axes>div{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rank-card-axes dt{font-size:13px;color:var(--sub)}
+.rank-card-axes dd{margin:0;color:var(--read-teal);font-weight:700;white-space:nowrap}
+.rank-card-axes small{color:var(--sub);font-size:11px;font-weight:400}
+.rank-card-note{font-size:13px;color:var(--sub);line-height:1.7}
+@media(max-width:430px){.rb-board[data-rank-metric] .rb-all-table .rating-col-rank{width:40px}.rb-board[data-rank-metric] .rb-all-table .rating-col-business-score{width:76px}.rank-card-axes{gap:0 12px}}
