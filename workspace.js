@@ -231,6 +231,14 @@ function validBundle(d){
     if(m.bps_date!==undefined&&!day(m.bps_date))return false;
    }
    codes.add(r.code);
+   if(r.diagnosis!==undefined){
+    const z=r.diagnosis,fields=['alpha_now','alpha_history','growth','dividend','earnings','structural','correlation','safety','profitability','size','risk','summary'];
+    if(key!=='purchaseCompany'||!object(z)||z.schema!==1||z.method!=='diagnosis-pilot-v1'||z.code!==r.code||!day(z.asOf)||(z.priceDate!==null&&!day(z.priceDate))||!day(z.periodStart)||!day(z.periodEnd)||!day(z.financialDate)||!object(z.items)||Object.keys(z.items).length!==12||!fields.every(k=>object(z.items[k])&&['〇','△','✕','－'].includes(z.items[k].grade)&&text(z.items[k].label)&&text(z.items[k].detail)))return false;
+    if(!Array.isArray(z.sources)||!z.sources.every(text)||z.forecast10y!==null||z.items.summary.value!==null||!object(z.valueTrap)||![true,false,null].includes(z.valueTrap.flag))return false;
+    const risk=z.items.risk.value;
+    if(!object(risk)||!['count','checked','unknown','notApplicable'].every(k=>Number.isInteger(risk[k])&&risk[k]>=0)||risk.checked+risk.unknown+risk.notApplicable!==12||!Array.isArray(risk.checks)||risk.checks.length!==12||!risk.checks.every(x=>object(x)&&text(x.label)&&text(x.detail)&&['checked','unknown','not_applicable'].includes(x.status)&&[true,false,null].includes(x.hit)))return false;
+    if(new Set(risk.checks.map(x=>x.key)).size!==12||risk.checked!==risk.checks.filter(x=>x.status==='checked').length||risk.unknown!==risk.checks.filter(x=>x.status==='unknown').length||risk.count!==risk.checks.filter(x=>x.hit===true).length||!risk.checks.every(x=>x.status==='checked'?typeof x.hit==='boolean':x.hit===null))return false;
+   }
    if(p.method==='calendar-upside-v1'){
     const v=r.commonValuation,c=v?.common;
     if(r.valuation!==null||!day(p.earningsPeriod.start)||!day(p.earningsPeriod.end))return false;

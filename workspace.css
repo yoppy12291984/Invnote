@@ -1119,3 +1119,17 @@ main:has(.company-list) .list-help[open]>summary::before{content:"−"}
 .purchase-assumptions li{margin:6px 0}
 .purchase-sources ul{padding-left:18px}.purchase-sources li,.purchase-sources p{overflow-wrap:anywhere;font-size:12px}
 .purchase-detail .purchase-facts dd{overflow-wrap:anywhere}
+/* Evidence-first company diagnosis. Private content is supplied after sync. */
+.company-diagnosis{margin:20px 0;border-top:1px solid var(--line,#36434e);padding-top:12px;overflow-wrap:anywhere}
+.company-diagnosis h3{font-size:18px;font-weight:550;margin:0 0 8px}
+.company-diagnosis p,.company-diagnosis dd{line-height:1.75;font-size:14px}
+.company-diagnosis small{font-size:12px;font-weight:400}
+.diagnosis-item{border-bottom:1px solid var(--line,#36434e);padding:8px 0}
+.diagnosis-item>summary{display:grid;grid-template-columns:24px minmax(0,1fr);gap:4px 8px;cursor:pointer;min-height:44px;align-content:center}
+.diagnosis-item>summary>b{font-weight:550}
+.diagnosis-item>summary>small{grid-column:2;line-height:1.6}
+.diagnosis-item dt{font-weight:550;margin-top:10px}
+.diagnosis-item dd{margin:4px 0 10px}
+.diagnosis-item ul{padding-left:18px;line-height:1.7}
+.diagnosis-item li{margin-bottom:6px}
+.diagnosis-trap{border-left:2px solid var(--read-gold,#ba9a58);padding-left:10px}

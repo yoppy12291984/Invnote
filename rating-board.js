@@ -644,6 +644,31 @@ function rankingHistoryPage(){
 
 /* Current company cohort, saved period scores, and separately dated prices. */
 let candidateHorizon='long',candidateQuery='';
+function companyDiagnosisPanel(code){
+ const d=D.purchaseCompany?.companies?.find(x=>x.code===code)?.diagnosis;
+ if(!d||d.method!=='diagnosis-pilot-v1'||!d.items)return '';
+ const fmt=(v,s='')=>Number.isFinite(v)?candidateNumber(v,s):'未確認',pct=v=>Number.isFinite(v)?fmt(v*100,'%'):'未確認';
+ const values={
+  alpha_now:x=>pct(x),
+  growth:x=>`売上年率 ${pct(x?.salesCAGR)} ／ 営業利益年率 ${pct(x?.operatingCAGR)}`,
+  dividend:x=>`減配 ${fmt(x?.cuts)}回／比較 ${fmt(x?.comparisons)}回 · 実績配当性向 ${pct(x?.latestPayout)} · 今期配当 ${fmt(x?.forecast,'円')}（利回り ${pct(x?.forecastYield)}）${x?.ordinaryForecast!=null?' ／普通配当 '+fmt(x.ordinaryForecast,'円'):''}`,
+  earnings:x=>x?.score!=null?`${fmt(x.score)}/100点`:`総点未算定 · 確認済み ${fmt(x?.possible)}/100点分（獲得 ${fmt(x?.points)}点）`,
+  structural:()=> '確認済み・仮定・反証を分けて読む',
+  safety:x=>x?.bankCapital?`管理CET1 ${pct(x.bankCapital.value)} ／会社目標 ${(x.bankCapital.target||[]).map(pct).join('〜')}（${esc(x.bankCapital.date)}）`:`自己資本比率 ${pct(x?.equityRatio)}`,
+  profitability:x=>`報告ROE ${pct(x?.roe)}（${esc(x?.period||'未確認')}期）`,
+  size:x=>`概算時価総額 ${fmt(Number.isFinite(x?.marketCap)?x.marketCap/1e8:null,'億円')} · 株数基準 ${esc(x?.sharesDate||'未確認')}`,
+  risk:x=>`該当 ${fmt(x?.count)}件／確認 ${fmt(x?.checked)}項目 · 未確認 ${fmt(x?.unknown)} · 対象外 ${fmt(x?.notApplicable)}`,
+  summary:()=> '総合点は未採用'
+ };
+ const rows=Object.entries(d.items).map(([key,item])=>{
+  const value=values[key]?values[key](item.value):'未判定';
+  const structural=key==='structural'&&item.value?`<dl>${[['confirmed','確認した変化'],['assumption','利益への仮定'],['timing','実現時期'],['counter','反証'],['next','次に確認']].map(([k,l])=>`<dt>${l}</dt><dd>${esc(item.value[k]||'未確認')}</dd>`).join('')}</dl>`:'';
+  const risks=key==='risk'?`<ul>${(item.value?.checks||[]).map(x=>`<li><b>${x.status==='unknown'?'未確認':x.status==='not_applicable'?'対象外':x.hit?'該当':'非該当'}</b> · ${esc(x.label)}<br><small>${esc(x.detail)}</small></li>`).join('')}</ul>`:'';
+  const earnings=key==='earnings'?`<ul>${Object.entries(item.value?.components||{}).map(([k,v])=>`<li>${({sales:'増収',operating:'営業増益',cash:'営業CF',bps:'BPS増加',margin:'営業利益率'})[k]}：${fmt(v.points)}点／確認 ${fmt(v.possible)}点分</li>`).join('')}</ul>`:'';
+  return `<details class="diagnosis-item" data-diagnosis-item="${esc(key)}"><summary><span>${esc(item.grade)}</span><b>${esc(item.label)}</b><small>${value}</small></summary><p>${esc(item.detail)}</p>${structural}${risks}${earnings}</details>`;
+ }).join('');
+ return `<section class="company-diagnosis" data-diagnosis-code="${esc(code)}"><h3>銘柄診断 <small>5社試行</small></h3><p>資料確認 ${esc(d.asOf)} · 株価 ${esc(d.priceDate||'未取得')} · 年次比較 ${esc(d.periodStart)}〜${esc(d.periodEnd)} · 最新財務 ${esc(d.financialDate)}</p><p>${esc(d.scope)}</p><p class="diagnosis-trap">バリュートラップ：${esc(d.valueTrap?.status||'未判定')}<br><small>${esc(d.valueTrap?.detail||'')}</small></p><div class="diagnosis-items">${rows}</div><details><summary>データと判定の限界・出典</summary><p>${esc(d.historyLimit)}</p><p>〇△✕は暫定基準による項目別表示です。－は未判定・採点対象外。総合点・10年後株価・過去理論株価チャートは未採用です。</p><ul>${(d.sources||[]).map(s=>`<li>${/^https:\/\//.test(s)?`<a href="${esc(s)}" target="_blank" rel="noopener noreferrer">${esc(s)}</a>`:esc(s)}</li>`).join('')}</ul></details></section>`;
+}
 function candidateReviewMatches(review,assessment,quality){
  const fields=['assessment_date','baseline_price_date','baseline_close','short_3m','long_12m','short_reason','long_reason'];
  const q=review?.companyBasis;
@@ -734,6 +759,7 @@ function currentCandidateRow(row){
  <dl class="purchase-facts"><div><dt>通常の比較価値</dt><dd>${band(v?.normal)}</dd></div><div><dt>中心価値</dt><dd>${Number.isFinite(v?.normalMid)?boardMoney(v.normalMid,'JPY'):'未算定'}</dd></div><div><dt>共通ストレスの価格帯</dt><dd>${band(v?.weak)}</dd></div></dl>
  <p class="purchase-footnote">株価日 ${esc(q?.date||'未取得')} · 価格帯の作成 ${esc(v?.asOf||'未算定')}</p>
  ${common?commonCandidateEvidence(row):'<p>共通期間モデルの同期・確認を待っています。</p>'}
+ ${companyDiagnosisPanel(row.code)}
  <h4>反証と次の確認</h4><p>${esc(common?.risks||row.watch||n.counter||'未整理')}</p><p>${esc(n.next||'未整理')}</p>
  <div class="purchase-saved"><span>保存評価 3か月 <b>${esc(a.short_3m??'—')}</b>/10</span><span>12か月 <b>${esc(a.long_12m??'—')}</b>/10</span></div>
  <p class="purchase-footnote">保存評価日 ${esc(a.assessment_date||'未記録')} · 採点時株価 ${esc(boardMoney(a.baseline_close,a.currency||'JPY'))}（${esc(a.baseline_price_date||'未記録')}）。上の購入順位とは別の過去の総合評価です。</p>
