@@ -319,7 +319,7 @@ function boardPriorityCard(c,codes=[]){
  ${stale?'<p class="rb-compare-notice" role="status">対象銘柄または採点が保存後に変わっています。再比較待ちのため、以下は判断日時点の順位です。</p>':''}
  <p class="rb-priority-summary">${esc(c.summary)}</p>
  <details class="rb-detail"><summary>順位の付け方と全体の見直し条件</summary>${items(c.method)}<h4>全体の見直し条件</h4>${items(c.reviewConditions)}${items(c.caveats)}</details>
- ${codes.length?`<p class="rb-date">比較対象${c.rows.length}社のうち${rows.length}社を表示。<a href="#ranking/ranking">ランキングへ</a></p>`:''}
+ ${codes.length?`<p class="rb-date">比較対象${c.rows.length}社のうち${rows.length}社を表示。<a href="#review/comparisons">比較履歴へ</a></p>`:''}
  <p class="rb-date">各行を開くと、優先理由・利益の前提・見直し条件を読めます。</p><div class="rb-priority-columns"><span>当時</span><span>銘柄</span><span>当時の終値</span><span>会社PER</span></div><div class="rb-priority-rows">${rows.map(x=>`<details class="rb-priority-row" data-priority-code="${esc(x.code)}" data-priority-rank="${x.rank}">
  <summary class="rb-priority-row-head" title="${esc(x.name)}の理由・見直し条件"><span class="rb-priority-rank">${x.rank}</span><span class="rb-priority-name">${esc(x.name)}<small>${esc(x.code)}</small></span><b class="rb-priority-close">${esc(boardMoney(x.close,x.currency))}</b><span class="rb-priority-per">${x.companyEps>0?decimal(x.close/x.companyEps)+'倍':'算出不可'}</span></summary><div class="rb-priority-expanded"><p class="rb-date">${esc(x.companyPeriod)} · <a href="#company/${encodeURIComponent(x.code)}">個社の研究を読む</a></p>
  <p class="rb-priority-reason">${esc(x.rationale)}</p>
