@@ -1024,3 +1024,7 @@ main:has(.company-list) #company-count{margin:10px 0 4px;padding:0;min-height:0}
 
 main:has(.company-list) .list-help>summary::before{content:"＋";font-size:15px}
 main:has(.company-list) .list-help[open]>summary::before{content:"−"}
+
+/* Match native Safari select and watch button outer heights. */
+.notebook-filters select,.notebook-filters #watch-filter{box-sizing:border-box;height:48px;min-height:48px;max-height:48px}
+.notebook-filters #watch-filter{display:flex;align-items:center;justify-content:center;line-height:1.4}
