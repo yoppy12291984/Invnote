@@ -986,3 +986,10 @@ html[data-theme="dark"] .price-accent.price-accent-bear{color:#ffb5bc;background
 .candidate-scores>span:nth-child(1) b{color:var(--rank-lavender)}
 
 .purchase-alternative{grid-column:2/-1;font-size:12px;line-height:1.5;color:var(--rank-lavender);margin-top:2px}
+
+/* Compact notebook score headings, consistent with Ranking. */
+.company-list-heading .company-sort{white-space:nowrap;line-height:1.4}
+.company-list-heading .company-sort[data-sort=business],.list-business-score b{color:var(--rank-lavender)}
+.company-list-heading .company-sort[data-sort=short]{color:var(--read-red)}
+.company-list-heading .company-sort[data-sort=long]{color:var(--read-gold)}
+@media(max-width:600px){.company-table{width:480px;min-width:480px}.company-list-heading,.company-list-row{grid-template-columns:34px 148px 60px 48px 54px 100px}}
