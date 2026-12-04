@@ -215,6 +215,7 @@ function validBundle(d){
   const label=x=>object(x)&&['high','medium','low'].includes(x.level)&&text(x.reason);
   const band=x=>Array.isArray(x)&&x.length===2&&x.every(v=>Number.isFinite(v)&&v>0)&&x[0]<=x[1];
   if(!object(p)||p.schema!==1||p.horizonMonths!==12||(original&&!day(p.reviewedOn))||!Array.isArray(p.companies)||(original&&!p.companies.length)||p.companies.length>500)return false;
+  if(p.method!==undefined&&(key!=='purchaseCompany'||p.method!=='calendar-upside-v1'||!object(p.earningsPeriod)))return false;
   const codes=new Set();
   for(const r of p.companies){
    if(!object(r)||!/^\d[0-9A-Z]{3}$/.test(r.code||'')||codes.has(r.code)||!Object.hasOwn(d.notes||{},r.code)||!text(r.name))return false;
@@ -230,6 +231,16 @@ function validBundle(d){
     if(m.bps_date!==undefined&&!day(m.bps_date))return false;
    }
    codes.add(r.code);
+   if(p.method==='calendar-upside-v1'){
+    const v=r.commonValuation,c=v?.common;
+    if(r.valuation!==null||!day(p.earningsPeriod.start)||!day(p.earningsPeriod.end))return false;
+    if(v!==null){
+     if(!object(v)||!object(c)||!day(v.asOf)||!day(v.priceBasisDate)||!band(v.normal)||!band(v.weak)||!Number.isFinite(v.normalMid)||!band(c.eps)||!band(c.per)||c.period?.start!==p.earningsPeriod.start||c.period?.end!==p.earningsPeriod.end)return false;
+     if(typeof c.eligible!=='boolean'||(!c.eligible&&!text(c.excludeReason))||!text(c.perReason)||!text(c.earningsSource)||!text(c.risks)||c.stress?.epsDecline!==.2||c.stress?.perDecline!==.2)return false;
+     if(!Array.isArray(c.flags)||!c.flags.every(text)||!Array.isArray(c.perSources)||!c.perSources.every(text)||!Array.isArray(c.normalization)||!c.normalization.every(x=>text(x)||object(x)))return false;
+     if(!Array.isArray(c.peers)||!c.peers.every(x=>object(x)&&text(x.code)&&(x.current_per===null||(Number.isFinite(x.current_per)&&x.current_per>0)))||!Array.isArray(c.bridge)||!c.bridge.length||!c.bridge.every(x=>day(x.fiscal_end)&&band(x.eps)&&Number.isFinite(x.calendar_weight)&&x.calendar_weight>0&&text(x.kind)&&text(x.source)))return false;
+    }
+   }
    const v=r.valuation;
    if(v!==null&&(!object(v)||!day(v.asOf)||(v.priceBasisDate!==undefined&&(!day(v.priceBasisDate)||v.priceBasisDate>v.asOf))||!text(v.period)||!text(v.reason)||!band(v.normal)||!band(v.weak)||v.weak[0]>v.normal[0]||v.weak[1]>v.normal[1]))return false;
   }

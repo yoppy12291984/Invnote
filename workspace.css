@@ -1112,3 +1112,10 @@ main:has(.company-list) .list-help[open]>summary::before{content:"−"}
 .purchase-board .purchase-status b,.purchase-board .purchase-facts dd,.purchase-board .purchase-detail h4{font-weight:550}
 .purchase-board .purchase-pending .purchase-upside b{font-size:12px}
 @media(max-width:360px){.purchase-board .purchase-row>summary{grid-template-columns:24px minmax(0,1fr) 76px;column-gap:6px;padding-inline:7px}}
+
+/* Common-period Buy 50: keep assumptions readable on narrow screens. */
+.purchase-period{font-size:12px;line-height:1.65;color:var(--muted);margin:8px 0 12px;overflow-wrap:anywhere}
+.purchase-assumptions{padding-left:20px;margin:8px 0 16px;line-height:1.8}
+.purchase-assumptions li{margin:6px 0}
+.purchase-sources ul{padding-left:18px}.purchase-sources li,.purchase-sources p{overflow-wrap:anywhere;font-size:12px}
+.purchase-detail .purchase-facts dd{overflow-wrap:anywhere}

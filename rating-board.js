@@ -53,6 +53,51 @@ function pilotComparison(pilot, quotes, now=new Date(), includePriceWait=false) 
  return {date,expectedDate,rows,available,source:quotes?.provider||'J-Quants'};
 }
 
+// The current Buy 50 protocol is deliberately separate from historical trials.
+function commonValuationValid(v,period){
+ const band=x=>Array.isArray(x)&&x.length===2&&x.every(n=>Number.isFinite(n)&&n>0)&&x[0]<=x[1];
+ const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
+ const close=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+ const c=v?.common;
+ if(!c||!period||!day(period.start)||!day(period.end)||period.start.slice(5)!=='01-01'||period.end!==period.start.slice(0,4)+'-12-31'||c.period?.start!==period.start||c.period?.end!==period.end)return false;
+ if(!day(v.asOf)||!day(v.priceBasisDate)||v.priceBasisDate>v.asOf||!band(c.eps)||!band(c.per)||!band(v.normal)||!band(v.weak))return false;
+ if(typeof c.eligible!=='boolean'||(!c.eligible&&!c.excludeReason)||c.stress?.epsDecline!==.2||c.stress?.perDecline!==.2)return false;
+ if(!close(v.normalMid,(c.eps[0]+c.eps[1])*(c.per[0]+c.per[1])/4)||![0,1].every(i=>close(v.normal[i],c.eps[i]*c.per[i])&&close(v.weak[i],v.normal[i]*.64)))return false;
+ if(!Array.isArray(c.bridge)||!c.bridge.length||!c.bridge.every(n=>day(n.fiscal_end)&&band(n.eps)&&Number.isFinite(n.calendar_weight)&&n.calendar_weight>0&&typeof n.kind==='string'&&typeof n.source==='string'))return false;
+ if(![0,1].every(i=>close(c.eps[i],c.bridge.reduce((sum,n)=>sum+n.eps[i]*n.calendar_weight,0))))return false;
+ return typeof c.perReason==='string'&&!!c.perReason&&Array.isArray(c.perSources)&&c.perSources.every(s=>typeof s==='string')&&Array.isArray(c.flags)&&c.flags.every(s=>typeof s==='string')&&typeof c.earningsSource==='string'&&Array.isArray(c.normalization)&&c.normalization.every(x=>typeof x==='string'||x&&typeof x==='object')&&Array.isArray(c.peers)&&c.peers.every(p=>p&&typeof p.code==='string'&&(p.current_per===null||(Number.isFinite(p.current_per)&&p.current_per>0)));
+}
+
+function commonPurchaseComparison(pilot,quotes,now=new Date()){
+ const date=quotes?.date||null,expectedDate=quotes?.calendarThrough?pilotExpectedPriceDay(quotes,now):null;
+ const available=!!date&&date===expectedDate;
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
+ const rows=(pilot?.companies||[]).map(company=>{
+  const quote=quotes?.rows?.[company.code]||null,v=company.commonValuation;
+  const row={...company,valuation:v||null,quote,normalUpside:null,weakDownside:null,rank:null,rankRange:null};
+  const state=(state,reason)=>({...row,state,reason});
+  if(pilot.method!=='calendar-upside-v1')return state('missing_valuation','共通期間の評価データを同期してください。旧方式の価格帯では新順位を計算しません。');
+  if(!v)return state('missing_valuation','共通期間の利益・PERモデルが未確認です。');
+  if(!commonValuationValid(v,pilot.earningsPeriod))return state('valuation_review','利益期間・EPS・PERの整合性を再確認する必要があります。');
+  if(!v.common.eligible)return state('valuation_review',v.common.excludeReason);
+  if(!quote||!Number.isFinite(quote.close)||quote.close<=0)return state('missing_quote','共通日の終値を取得できていません。');
+  if(!available||quote.date!==expectedDate)return state('stale_quote','最新の比較日に対応する終値・取引日カレンダーを待っています。');
+  if(quote.valuationCheck!=='ok')return state('valuation_review',quote.valuationCheck==='corporate_action'?'分割・併合後のEPSと価格単位を確認する必要があります。':'EPSと終値の株式単位の照合を待っています。');
+  if(v.asOf>today||(Date.parse(date)-Date.parse(v.asOf))/864e5>45||date>v.common.period.end)return state('valuation_review','利益・PERモデルの確認日または期限を再点検する必要があります。');
+  row.normalUpside=v.normalMid/quote.close-1;row.weakDownside=v.weak[0]/quote.close-1;
+  row.upsideLow=v.normal[0]/quote.close-1;row.upsideHigh=v.normal[1]/quote.close-1;
+  return state('ranked','共通期間の中心価値に対する価格余地順です。総合的な安全性や買付数量の順位ではありません。');
+ });
+ const active=rows.filter(r=>r.state==='ranked').sort((a,b)=>b.normalUpside-a.normalUpside||a.code.localeCompare(b.code,'en'));
+ for(const r of active){
+  r.rank=1+active.filter(x=>x.normalUpside>r.normalUpside).length;
+  const other=active.filter(x=>x.code!==r.code);
+  r.rankRange=[1+other.filter(x=>x.upsideLow>r.upsideHigh).length,1+other.filter(x=>x.upsideHigh>r.upsideLow).length];
+ }
+ rows.sort((a,b)=>(a.rank??Infinity)-(b.rank??Infinity)||a.code.localeCompare(b.code,'en'));
+ return {date,expectedDate,rows,available,method:pilot?.method,period:pilot?.earningsPeriod,source:quotes?.provider||'J-Quants'};
+}
+
 /* Company and saved investment assessments. */
 let ratingHorizon='long', ratingBoardLayout='compact', ratingQuery='', ratingFilter='all';
 let allRanksQuery='', allRanksLayout='compact', allRanksMarket='domestic', allRanksMetric='businessLong';
@@ -668,38 +713,63 @@ function currentCandidateData(now=new Date()){
  const cohort=ranked.rows.filter(r=>(ranked.ranks.get(r.code)??Infinity)<=50);
  const source=new Map((D.purchaseCompany?.companies||[]).map(r=>[r.code,r]));
  const companies=cohort.map(r=>({...source.get(r.code),code:r.code,name:r.name,businessLong:r.businessLong,businessRank:ranked.ranks.get(r.code)}));
- const result=pilotComparison({companies},D.purchaseCompanyQuotes,now,true);
+ const result=commonPurchaseComparison({...D.purchaseCompany,companies},D.purchaseCompanyQuotes,now);
  return {...result,ranked:result.rows.filter(r=>r.rank!=null),pending:result.rows.filter(r=>r.rank==null),total:cohort.length};
 }
 function currentCandidateRow(row){
  const a=ratings[row.code]||{},n=notes[row.code]||{},v=row.valuation,q=row.quote;
  const valid=row.rank!=null,percentage=x=>Number.isFinite(x)?`${x>0?'+':''}${(x*100).toFixed(1)}%`:'—';
  const band=xs=>Array.isArray(xs)?xs.map(x=>boardMoney(x,'JPY')).join('〜'):'未算定';
+ const common=commonValuationValid(v,v?.common?.period)?v.common:null;
  const review=row.comparisonReview,checked=candidateReviewMatches(review,a,companyEvaluation(row.code)),m=checked?review.metrics:v?.metrics;
  const ratio=(x,u)=>Number.isFinite(x)?candidateNumber(x,u):'未確認';
  const metrics=m&&valid?`<dl class="purchase-facts"><div><dt>会社予想PER</dt><dd>${ratio(m.company_eps>0?q.close/m.company_eps:null,'倍')}</dd></div><div><dt>参考PBR</dt><dd>${ratio(m.bps>0?q.close/m.bps:null,'倍')}</dd></div><div><dt>予想配当利回り</dt><dd>${ratio(Number.isFinite(m.annual_dividend)?m.annual_dividend/q.close*100:null,'%')}</dd></div></dl><p class="purchase-footnote">EPS・配当等の確認 ${esc(review?.reviewedOn||m.reviewedOn)}／BPS ${esc(m.bps_date||'未記録')}。配当は価格差と順位に加算していません。</p>`:'';
  return `<details class="purchase-row" data-current-candidate="${esc(row.code)}" data-current-rank="${row.rank??''}">
- <summary><span class="purchase-rank">${valid?row.rank+'<small>位</small>':'—'}</span><span class="purchase-company"><strong>${esc(row.name)}</strong><small>${esc(row.code)} · 企業 ${row.businessLong}/30 · ${row.businessRank}位</small></span><span class="purchase-upside"><b>${valid?percentage(row.normalUpside):'未算定'}</b><small>${valid?(v?.normalLabel||'通常帯')+'の中心まで':'根拠を確認中'}</small></span><span class="purchase-row-meta">終値 ${q?esc(boardMoney(q.close,'JPY')):'未取得'} <span class="purchase-risk">${valid?'弱気下限 '+percentage(row.weakDownside):esc(row.reason)}</span></span>${valid&&v?.sustainedQuality?`<span class="purchase-alternative">持続評価帯の中心まで ${percentage((v.sustainedQuality[0]+v.sustainedQuality[1])/2/q.close-1)}</span>`:''}</summary>
+ <summary><span class="purchase-rank">${valid?row.rank+'<small>位</small>':'—'}</span><span class="purchase-company"><strong>${esc(row.name)}</strong><small>${esc(row.code)} · 企業 ${row.businessLong}/30 · ${row.businessRank}位</small></span><span class="purchase-upside"><b>${valid?percentage(row.normalUpside):'未算定'}</b><small>${valid?'中心価値まで':'根拠を確認中'}</small></span><span class="purchase-row-meta">終値 ${q?esc(boardMoney(q.close,'JPY')):'未取得'} <span class="purchase-risk">${valid?'共通ストレス '+percentage(row.weakDownside):esc(row.reason)}</span></span>${valid?`<span class="purchase-alternative">前提の順位幅 ${row.rankRange[0]}〜${row.rankRange[1]}位</span>`:''}</summary>
  <div class="purchase-detail">
  ${v?.comparisonNote?`<p class="purchase-warning">${esc(v.comparisonNote)}</p>`:''}
  ${valid&&row.normalUpside<=0?'<p class="purchase-warning">終値が順位計算に使う帯の中心以上です。順位が付いていても、上値余地があるという意味ではありません。</p>':''}
  ${!valid?`<p class="purchase-warning">${esc(row.reason)}</p>`:''}
- <dl class="purchase-facts"><div><dt>${esc(v?.normalLabel||'通常の条件帯')}</dt><dd>${band(v?.normal)}</dd></div><div><dt>弱気の条件帯</dt><dd>${band(v?.weak)}</dd></div>${v?.sustainedQuality?`<div><dt>持続評価の条件帯</dt><dd>${band(v.sustainedQuality)}</dd><dd>終値比 ${percentage(v.sustainedQuality[0]/q.close-1)}〜${percentage(v.sustainedQuality[1]/q.close-1)}</dd></div>`:''}</dl>
+ ${common&&!common.eligible?'<p class="purchase-warning">以下の金額は未確認の参考計算です。正常利益を確認するまで順位に使用しません。</p>':''}
+ <dl class="purchase-facts"><div><dt>通常の比較価値</dt><dd>${band(v?.normal)}</dd></div><div><dt>中心価値</dt><dd>${Number.isFinite(v?.normalMid)?boardMoney(v.normalMid,'JPY'):'未算定'}</dd></div><div><dt>共通ストレスの価格帯</dt><dd>${band(v?.weak)}</dd></div></dl>
  <p class="purchase-footnote">株価日 ${esc(q?.date||'未取得')} · 価格帯の作成 ${esc(v?.asOf||'未算定')}</p>
- <h4>利益・倍率の前提</h4><p>${esc(v?.reason||n.valuation||'価格モデルの根拠が不足しています。')}</p>${metrics}
- <h4>反証と次の確認</h4><p>${esc(row.watch||n.counter||'未整理')}</p><p>${esc(n.next||'未整理')}</p>
+ ${common?commonCandidateEvidence(row):'<p>共通期間モデルの同期・確認を待っています。</p>'}
+ <h4>反証と次の確認</h4><p>${esc(common?.risks||row.watch||n.counter||'未整理')}</p><p>${esc(n.next||'未整理')}</p>
  <div class="purchase-saved"><span>保存評価 3か月 <b>${esc(a.short_3m??'—')}</b>/10</span><span>12か月 <b>${esc(a.long_12m??'—')}</b>/10</span></div>
  <p class="purchase-footnote">保存評価日 ${esc(a.assessment_date||'未記録')} · 採点時株価 ${esc(boardMoney(a.baseline_close,a.currency||'JPY'))}（${esc(a.baseline_price_date||'未記録')}）。上の購入順位とは別の過去の総合評価です。</p>
  <a href="#company/${esc(row.code)}">企業の6項目・資料・詳細指標を見る →</a></div></details>`;
 }
+function commonCandidateEvidence(row){
+ const v=row.valuation,c=v.common,q=row.quote;
+ const number=x=>Number.isFinite(x)?candidateNumber(x):'未確認',band=a=>Array.isArray(a)?a.map(number).join('〜'):'未確認';
+ const kinds={company_forecast:'会社予想',dated_independent_model:'年度を確認した独自モデル',flat_extension:'横ばい延長の仮定',ttm_flat_projection:'直近12か月実績を横ばい投影',company_profit_divided_by_current_average_shares:'会社純利益予想÷確認平均株数',independent_normalized_company_profit:'市場損益等を平準化した独自利益',normalized_adjusted_profit:'平準化した修正利益',independent_2027_ifrs_model:'2027年IFRS独自モデル'};
+ const sources=(c.perSources||[]).map(s=>/^https:\/\//.test(s)?`<li><a href="${esc(s)}" target="_blank" rel="noopener noreferrer">${esc(s)}</a></li>`:`<li>保存資料：${esc(s)}</li>`).join('');
+ const adjustments=(c.normalization||[]).map(x=>typeof x==='string'?x:x.normalization||'利益の通常化調整').filter(Boolean);
+ return `<h4>利益期間とEPS</h4><p class="purchase-period">${esc(c.period.start)}〜${esc(c.period.end)}（12か月）</p>
+ <dl class="purchase-facts"><div><dt>比較用EPS</dt><dd>${band(c.eps)}円</dd></div><div><dt>採用PER</dt><dd>${band(c.per)}倍</dd></div><div><dt>終値÷比較用EPS中心</dt><dd>${q&&q.close>0?number(q.close/((c.eps[0]+c.eps[1])/2)):'未確認'}倍</dd></div></dl>
+ <p>中心価値はEPSの中点×PERの中点。翌年末の売却価格や配当込みの収益率ではありません。</p>
+ <h4>年度別利益のつなぎ方</h4><ul class="purchase-assumptions">${c.bridge.map(b=>`<li><b>${esc(b.fiscal_end)}期</b>：EPS ${band(b.eps)}円 × 配分 ${number(b.calendar_weight*100)}%<br><small>${esc(kinds[b.kind]||'独自仮定')}</small></li>`).join('')}</ul>
+ <p class="purchase-footnote">${c.seasonality?.method==='three_year_median'?'過去3年度の四半期利益配分中央値を使用。循環変動も含み、将来の季節性を保証しません。':'四半期は均等配分の仮定です。比較可能な3年度が不足、または事業範囲が変化しています。'}</p>
+ ${adjustments.length?`<h4>一時利益・会計定義の調整</h4><ul class="purchase-assumptions">${adjustments.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ <h4>PERをこの範囲にした理由</h4><p>${esc(c.perReason)}</p>
+ ${c.multipleConfidence==='limited'?'<p class="purchase-warning">倍率の比較根拠は限定的です。利益定義の違い・履歴や同業データの不足を含むため、レンジの確度は低めです。</p>':''}
+ <p>過去予想PER：中央値 ${number(c.history?.median)}倍／中央50% ${number(c.history?.p25)}〜${number(c.history?.p75)}倍（${c.history?.valid??0}点、${esc(c.history?.first||'未確認')}〜${esc(c.history?.last||'未確認')}）。過去の評価を将来の上限にはしません。</p>
+ <p>${c.peers?.length?'同業参考：'+c.peers.map(p=>`${esc(p.code)} ${number(p.current_per)}倍（会社予想期 ${esc(p.forecast_end)}、公表 ${esc(p.forecast_date)}）`).join('／'):'直接比較できる同業PERは未確認。業種平均で穴埋めしていません。'} 決算期・利益定義・事業構成の違いがあるため機械平均では決めません。</p>
+ <h4>順位の幅と共通ストレス</h4><p>${row.rankRange?`現在の中心順位 ${row.rank}位／前提による順位幅 ${row.rankRange[0]}〜${row.rankRange[1]}位。`:'順位は保留中です。'}全算定銘柄のEPS・PERレンジ端から求めた可能範囲で、確率・信頼区間ではありません。</p>
+ <p>共通ストレスはEPS20%減×PER20%低下。通常価格帯の64%になる同じ試験条件です。実際の下値・最大損失・同じ発生確率を意味せず、順位の加減点には使いません。</p>
+ <h4>未確認・仮定として置いたこと</h4><ul class="purchase-assumptions">${(c.flags||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ ${!c.eligible?`<p class="purchase-warning">順位保留：${esc(c.excludeReason)}</p>`:''}
+ <details class="purchase-sources"><summary>根拠資料を確認</summary><p>利益モデル：${esc(c.earningsSource)}</p><ul>${sources}</ul></details>`;
+}
 function rankedCandidatesPage(){
  const data=currentCandidateData();
- app.innerHTML=`<section class="candidate-board purchase-board"><div class="candidate-heading"><p class="purchase-eyebrow">企業上位50位・同点を含む${data.total}社</p><h1>購入候補ランキング</h1><p>共通日の終値と、保存した通常・弱気の価格帯で比較</p></div>
+ app.innerHTML=`<section class="candidate-board purchase-board"><div class="candidate-heading"><p class="purchase-eyebrow">企業上位50位・同点を含む${data.total}社</p><h1>購入候補ランキング</h1><p>共通利益期間の中心価値に対する価格余地順</p></div>
  <div class="purchase-status"><span><i></i>株価基準 <b>${esc(data.date||'未取得')}</b> 終値</span><span>順位算定 <b>${data.ranked.length}</b>社 · 未算定 <b>${data.pending.length}</b>社</span></div>
  ${!data.available?'<p class="purchase-warning">終値または取引日カレンダーの更新待ちです。最新価格による順位は表示していません。</p>':''}
+ <p class="purchase-period">利益期間 ${esc(data.period?.start||'同期待ち')}〜${esc(data.period?.end||'')} · 順位幅・利益の仮定は各行を開いて確認</p>
  <label class="purchase-search">Search<input id="current-candidate-query" type="search" placeholder="会社名・コード" value="${esc(candidateQuery)}"></label>
  <div class="purchase-list-heading"><span>Rank · Company</span><span>Upside</span></div><div id="current-candidate-results"></div>
- <details class="purchase-method"><summary>順位の決め方と更新</summary><p>保存した利益モデルの比較帯の中心と弱気帯の下限を、同じ日の終値と比較しています。両方の価格差を5ポイント刻みで比較し、両方が同等以上で一方が上の銘柄を優先します。上値と下振れの優劣が交差する場合は同順位です。同順位内のコード順に優劣はありません。</p><p>価格は既存の日次取得・私用同期で更新され、順位は受信した終値で再計算します。値動きだけで企業30点や保存済み10点を変更しません。通常帯の中心以上の銘柄も比較対象に含め、上値余地がマイナスであることを表示します。</p><p>価格帯は到達予想や下値保証ではありません。配当・市場サイクルはこの機械比較への加点に含めていません。銘柄により想定決算期と弱気の強度が異なり、厳密に同じ確率の比較ではありません。保守比較帯を使う場合は各行で明示します。全社の利益前提の新規再評価とは別で、45日超のモデル、価格未着、分割等の単位照合待ちは順位未算定です。3か月の総合評価は各銘柄の保存評価から確認できます。</p><a href="#review/comparisons">過去の購入順位・比較履歴を見る</a></details></section>`;
+ <details class="purchase-method"><summary>順位の決め方と更新</summary><p>共通期間のEPS中点×PER中点を中心価値とし、中心価値÷終値−1の大きい順です。丸めるのは表示だけ。同値は同順位で、同順位内のコード順に優劣はありません。総合的な安全性や買付数量の順位ではありません。</p><p>順位幅は全算定銘柄の通常EPS・PERレンジ端から計算する可能範囲で、確率や信頼区間ではありません。共通ストレスはEPS20%減・PER20%低下の比較条件で、実際の下値予想ではなく順位にも加算しません。</p><p>価格は既存の日次取得・私用同期に従い、順位と幅を受信した終値で再計算します。企業30点と保存済み10点は値動きだけで変更しません。価格余地が負の銘柄も表示します。45日超のモデル、価格未着、分割等の照合待ち、正常利益の未確認は保留です。利益対象年を自動で翌年へ読み替えません。</p><p>未公表期の横ばい延長や独自予想は個別に表示します。PERは根拠のある判断幅で、将来利益・投資リターンの精度を検証済みという意味ではありません。反証・未確認の前提を合わせて確認してください。</p><a href="#review/comparisons">過去の購入順位・比較履歴を見る</a></details></section>`;
  const render=()=>{const q=candidateQuery.normalize('NFKC').toLowerCase().trim(),match=r=>!q||(r.code+' '+r.name).normalize('NFKC').toLowerCase().includes(q),active=data.ranked.filter(match),pending=data.pending.filter(match);
  document.getElementById('current-candidate-results').innerHTML=active.map(currentCandidateRow).join('')+(active.length?'':'<p class="empty">該当する順位算定済み銘柄はありません。</p>')+`<details class="purchase-pending" ${q?'open':''}><summary>順位未算定 ${pending.length}社 <small>不足している根拠を確認</small></summary>${pending.map(currentCandidateRow).join('')}</details>`;};
  document.getElementById('current-candidate-query').oninput=e=>{candidateQuery=e.target.value;render();};render();
