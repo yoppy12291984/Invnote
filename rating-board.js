@@ -233,6 +233,15 @@ function boardControls(label,attr,current,choices){
  return `<div class="rb-segment" role="group" aria-label="${label}">${choices.map(([key,text])=>`<button type="button" ${attr}="${key}" aria-pressed="${key===current}">${text}</button>`).join('')}</div>`;
 }
 
+// Keep the selected control at the same screen position when its surrounding text changes.
+function boardRefreshAtControl(button,attr){
+ const top=button.getBoundingClientRect().top,left=window.scrollX,y=window.scrollY;
+ route();
+ const selected=app.querySelector(`[${attr}][aria-pressed="true"]`);
+ selected?.focus({preventScroll:true});
+ window.scrollTo({left,top:selected?window.scrollY+selected.getBoundingClientRect().top-top:y,behavior:'instant'});
+}
+
 function allRankingsPage(){
  const metric=allRanksMetric,business=metric==='businessLong';
  const source=business?businessCompanyRows():boardRows(allRanksMarket==='cross');
@@ -254,7 +263,7 @@ function allRankingsPage(){
   if(button.dataset.allMetric){allRanksMetric=button.dataset.allMetric;attr='data-all-metric';}
   else if(button.dataset.allMarket){allRanksMarket=button.dataset.allMarket;attr='data-all-market';}
   else{allRanksLayout=button.dataset.allLayout;attr='data-all-layout';}
-  route();app.querySelector(`[${attr}][aria-pressed="true"]`)?.focus({preventScroll:true});
+  boardRefreshAtControl(button,attr);
  };
  const results=app.querySelector('#all-ranks-results'),count=app.querySelector('#all-ranks-count');
  const last=app.querySelector('#all-ranks-last');
@@ -419,7 +428,7 @@ function purchaseRanking(){
   let attr;if(b.dataset.rbMarket){rankingMarket=b.dataset.rbMarket;ratingFilter='all';attr='data-rb-market';}
   else if(b.dataset.rbHorizon){ratingHorizon=b.dataset.rbHorizon;ratingFilter='all';attr='data-rb-horizon';}
   else{ratingBoardLayout=b.dataset.rbLayout;attr='data-rb-layout';}
-  route();app.querySelector(`[${attr}][aria-pressed="true"]`)?.focus({preventScroll:true});
+  boardRefreshAtControl(b,attr);
  };
  document.getElementById('rb-search').oninput=e=>{ratingQuery=e.target.value;renderBoardResults();};
  document.getElementById('rb-filter').onchange=e=>{ratingFilter=e.target.value;renderBoardResults();};
