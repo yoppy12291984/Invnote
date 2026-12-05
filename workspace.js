@@ -346,7 +346,7 @@ function validBundle(d){
  }
  if(d?.kiyoharaRanking!=null){
   const p=d.kiyoharaRanking;
-  if(!p||!['date','priceDate','scope','caution'].every(k=>typeof p[k]==='string')||!Array.isArray(p.rows)||p.rows.length>6)return false;
+  if(!p||!['date','priceDate','scope','caution'].every(k=>typeof p[k]==='string')||!Array.isArray(p.rows)||p.rows.length>20)return false;
   const codes=new Set();for(const x of p.rows){if(!x||!/^[0-9A-Z]{4,5}$/.test(x.code)||codes.has(x.code)||!['name','reason','detail','counter','next','evidence_confidence'].every(k=>typeof x[k]==='string')||![x.short_3m,x.long_12m].every(v=>v===null||(Number.isInteger(v)&&v>=1&&v<=10)))return false;codes.add(x.code);}
  }
  if(d?.purchaseRanking!=null){
