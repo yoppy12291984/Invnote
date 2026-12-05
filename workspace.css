@@ -1146,8 +1146,8 @@ main:has(.company-list) .list-help[open]>summary::before{content:"−"}
 .purchase-evidence p,.purchase-evidence li{font-size:12px;line-height:1.75}
 .purchase-evidence h5{font-size:13px;margin:12px 0 6px}.purchase-evidence ul,.purchase-evidence ol{padding-left:20px}
 
-/* Only the three ranking-period controls receive the larger editorial treatment. */
+/* Compact ranking-period controls with consistent lowercase labels. */
 .rb-board[data-rank-metric] .rb-segment:has(>[data-all-metric]){gap:6px}
-.rb-board[data-rank-metric] .rb-segment button[data-all-metric]{font-size:18px;font-weight:500;letter-spacing:.025em;line-height:1.4;min-height:50px;padding:10px 16px;border-top:1px solid color-mix(in srgb,var(--metric-color) 40%,transparent);border-bottom:1px solid color-mix(in srgb,var(--metric-color) 40%,transparent);box-shadow:none;background:transparent}
+.rb-board[data-rank-metric] .rb-segment button[data-all-metric]{box-sizing:border-box;font-size:16px;font-weight:500;letter-spacing:0;line-height:1.4;height:36px;min-height:36px;padding:4px 10px;white-space:nowrap;border-top:1px solid color-mix(in srgb,var(--metric-color) 40%,transparent);border-bottom:1px solid color-mix(in srgb,var(--metric-color) 40%,transparent);box-shadow:none;background:transparent}
 .rb-board[data-rank-metric] .rb-segment button[data-all-metric][aria-pressed=true]{font-weight:600;border-top-color:var(--metric-color);border-bottom-color:var(--metric-color);box-shadow:inset 0 1px 0 var(--metric-color),inset 0 -1px 0 var(--metric-color);background:color-mix(in srgb,var(--metric-color) 6%,transparent)}
 @media(max-width:430px){.rb-board[data-rank-metric] .rb-segment button[data-all-metric]{padding-inline:6px}}

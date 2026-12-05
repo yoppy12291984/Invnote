@@ -296,7 +296,7 @@ function allRankingsPage(){
  const source=business?businessCompanyRows():boardRows(allRanksMarket==='cross');
  const {rows,ranks}=business?businessRankedRows(source):savedRankedRows(source,metric);
  const controls=[
-  boardControls('ランキングの種類','data-all-metric',metric,[['businessLong','Overall'],['long','12M'],['short','3M']]),
+  boardControls('ランキングの種類','data-all-metric',metric,[['businessLong','overall'],['long','12months'],['short','3months']]),
   business?'':boardControls('対象市場','data-all-market',allRanksMarket,[['domestic','日本株'],['cross','日米欧']]),
   boardControls('表示形式','data-all-layout',allRanksLayout,[['compact','List'],['cards','Cards']])
  ].join('');
