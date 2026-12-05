@@ -1151,3 +1151,18 @@ main:has(.company-list) .list-help[open]>summary::before{content:"−"}
 .rb-board[data-rank-metric] .rb-segment button[data-all-metric]{box-sizing:border-box;font-size:16px;font-weight:500;letter-spacing:0;line-height:1.4;height:36px;min-height:36px;padding:4px 10px;white-space:nowrap;border-top:1px solid color-mix(in srgb,var(--metric-color) 40%,transparent);border-bottom:1px solid color-mix(in srgb,var(--metric-color) 40%,transparent);box-shadow:none;background:transparent}
 .rb-board[data-rank-metric] .rb-segment button[data-all-metric][aria-pressed=true]{font-weight:600;border-top-color:var(--metric-color);border-bottom-color:var(--metric-color);box-shadow:inset 0 1px 0 var(--metric-color),inset 0 -1px 0 var(--metric-color);background:color-mix(in srgb,var(--metric-color) 6%,transparent)}
 @media(max-width:430px){.rb-board[data-rank-metric] .rb-segment button[data-all-metric]{padding-inline:6px}}
+/* Relative-strength pilot: compact rows with optional methodology. */
+.theme-lenses{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+.theme-lenses button{padding-left:4px!important;padding-right:4px!important;font-size:12px!important}
+.theme-relative-list{grid-column:1/-1;min-width:0}
+.theme-relative-card{border-top:1px solid var(--line,#35404a);padding:14px 0;min-width:0}
+.theme-relative-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.theme-relative-heading h2{font-size:17px;margin:0}
+.theme-relative-heading span{font-size:11px;color:var(--read-teal,#70c6b3);white-space:nowrap}
+.theme-relative-card p{font-size:12px;margin:7px 0;line-height:1.6}
+.theme-relative-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.theme-relative-stats strong{display:block;font-size:20px;font-weight:600}
+.theme-relative-stats small,.theme-relative-card>small{font-size:10px;color:var(--muted,#aab2bd)}
+.theme-relative-card svg{display:block;width:100%;height:60px;color:var(--read-teal,#70c6b3)}
+.theme-relative-card details{margin-top:10px;font-size:12px}
+.theme-relative-card details a{overflow-wrap:anywhere}
