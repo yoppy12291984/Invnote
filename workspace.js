@@ -201,6 +201,8 @@ function validBundle(d){
  if(d?.operationsStatus!==undefined){
   const s=d.operationsStatus;
   if(!s||s.schema!==1||!Number.isFinite(Date.parse(s.observedAt))||!Array.isArray(s.jobs)||s.jobs.length>50||!s.jobs.every(j=>j&&['frequency','time','label','note','status','engine'].every(k=>typeof j[k]==='string')))return false;
+  const r=s.buy50Review;
+  if(r!=null&&(r.schema!==1||!Number.isInteger(r.total)||r.total<0||!Number.isInteger(r.completed)||r.completed<0||r.completed>r.total||!Array.isArray(r.tasks)||r.tasks.length>20000||!r.tasks.every(t=>t&&typeof t.code==='string'&&typeof t.name==='string'&&['pending','running','deferred','complete'].includes(t.status)&&(t.dueAt===null||Number.isFinite(Date.parse(t.dueAt))))))return false;
  }
  if(d?.companyEvaluations!==undefined){
   const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
@@ -1154,6 +1156,15 @@ function operationsDueDay(key,now=new Date()){
  if(key==='monthly'){const last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0));return day===iso(last)&&clock>='21:00:00'?day:iso(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),0)));}
  return typeof pilotExpectedPriceDay==='function'&&D.purchaseCompanyQuotes?.calendarThrough?pilotExpectedPriceDay(D.purchaseCompanyQuotes,now):'';
 }
+function buy50ReviewHTML(r,now=new Date()){
+ if(!r)return '<p class="muted">EPS・PERの定期見直し状況は未受信です。</p>';
+ const overdue=r.tasks.filter(t=>t.status!=='complete'&&t.dueAt&&Date.parse(t.dueAt)<now.getTime()).length;
+ const weekly=r.weekly?.status==='complete'?`全社点検 ${r.weekly.covered}/${r.weekly.total}社確認済み`:r.weekly?.status==='partial'?`全社点検 ${r.weekly.covered}/${r.weekly.total}社・未完あり`:'全社点検の完了記録はまだありません';
+ const states={pending:'未着手',running:'確認中',deferred:'保留',complete:'調査済み'};
+ const rows=r.tasks.map(t=>`<li><div class="operations-job-title"><b>${esc(t.code)} ${esc(t.name)}</b><span>${t.kind==='event'?'重要開示':`第${esc(t.batch)}週`} · ${esc(states[t.status]||'未確認')}</span></div><p>期限 ${esc(freshnessTime(t.dueAt))}${t.status!=='complete'&&t.dueAt&&Date.parse(t.dueAt)<now.getTime()?' · 期限超過':''}${t.completedAt?'<br>確認 '+esc(freshnessTime(t.completedAt)):''}${t.lastError?'<br>'+esc(t.lastError):''}${t.retryAt?'<br>次の確認 '+esc(freshnessTime(t.retryAt)):''}</p></li>`).join('');
+ const scans=(r.recentScans||[]).filter(x=>x.kind!=='weekly');
+ return `<section class="operations-overview"><h2>EPS・PERの見直し</h2><p><b>今周期 ${esc(r.completed)} / ${esc(r.total)}社を再調査</b><br><small>${esc(r.cycle)}から4週間。週約18社を順次確認します。</small></p><p>期限超過 ${overdue}件 · 保留 ${esc(r.deferred)}件<br>登録済み重要開示の未完 ${esc(r.urgent)}件</p><p>${esc(weekly)}<br><small>${r.weeklyGate?.ready?'当週の週次データ更新は完了':'当週の週次データ更新を待っています'}／実確認 ${esc(freshnessTime(r.weekly?.checkedAt))}</small></p><p class="muted">${scans.length?`直近の開示点検：${esc(freshnessTime(scans[0].checkedAt))} · ${esc(scans[0].covered)}/${esc(scans[0].total)}社`:'新運用での開示点検はまだ記録されていません。重要開示の登録0件は、開示なしを意味しません。'}</p><details class="operations-schedule"><summary>銘柄別の期限・未完理由を見る</summary><p class="muted">状態確認 ${esc(freshnessTime(r.observedAt))}。既存の評価モデルと、今周期の再調査完了は別です。株価更新だけでは調査済みになりません。</p><ul class="operations-jobs">${rows}</ul></details></section>`;
+}
 function operationsStatusHTML(){
  const m=morningEditionState(),s=D.operationsStatus;
  const current=typeof currentCandidateData==='function'?currentCandidateData():null;
@@ -1167,6 +1178,6 @@ function operationsStatusHTML(){
   const result=j.exitCode===undefined?'実行履歴は未取得':j.exitCode===0?'直近処理の終了コード0（配信確認とは別）':`直近処理の終了コード${j.exitCode}・確認が必要`;
   return `<li><div class="operations-job-title"><b>${esc(j.label)}</b><span>${esc(j.frequency)} · ${esc(j.time)}</span></div><p>${esc(j.note)}</p><p class="muted">${esc(status)}／${esc(j.engine)}<br>${esc(result)}${j.last?'<br>最終起動 '+esc(freshnessTime(j.last)):''}${j.next?'<br>次回予定 '+esc(freshnessTime(j.next)):''}</p></li>`;
  }).join('');
- return intro+`<details class="operations-schedule"><summary>毎日・週次・月次の更新予定</summary><p>すべて日本時間・起動予定です。完了時刻ではありません。実行PCとアプリ、通信が利用可能なことが前提です。</p><p class="muted">予約・終了状態の確認 ${esc(freshnessTime(s.observedAt))}${age>6*3600000?'／確認から6時間以上経過。現在の稼働状況は未確認です。':''}</p>${s.error?'<p class="purchase-warning">'+esc(s.error)+'</p>':''}<ul class="operations-jobs">${rows}</ul><p>下の「データ更新状況」は成果物側の確認です。手動復旧でデータが更新済みでも、古い定時実行の失敗コードは残ります。定時の自動実行が直った証明にはなりません。</p></details>`;
+ return intro+buy50ReviewHTML(s.buy50Review)+`<details class="operations-schedule"><summary>毎日・週次・月次の更新予定</summary><p>すべて日本時間・起動予定です。完了時刻ではありません。実行PCとアプリ、通信が利用可能なことが前提です。</p><p class="muted">予約・終了状態の確認 ${esc(freshnessTime(s.observedAt))}${age>6*3600000?'／確認から6時間以上経過。現在の稼働状況は未確認です。':''}</p>${s.error?'<p class="purchase-warning">'+esc(s.error)+'</p>':''}<ul class="operations-jobs">${rows}</ul><p>下の「データ更新状況」は成果物側の確認です。手動復旧でデータが更新済みでも、古い定時実行の失敗コードは残ります。定時の自動実行が直った証明にはなりません。</p></details>`;
 }
 
