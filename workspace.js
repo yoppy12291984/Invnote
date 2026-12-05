@@ -416,6 +416,10 @@ function validBundle(d){
    if(!/^[0-9A-Z]{4,5}$/.test(c)||!p||typeof p.market!=='string'||typeof p.marketAsOf!=='string'||!url(p.marketSource))return false;
    if(p.marketCap!==null&&(!p.marketCap||!Number.isFinite(p.marketCap.oku)||p.marketCap.oku<=0||!day(p.marketCap.asOf)||typeof p.marketCap.basis!=='string'||!url(p.marketCap.source)))return false;
    if(!p.indices||!['nikkei225','topix','growth250'].every(k=>{const x=p.indices[k];return x&&[true,false,null].includes(x.member)&&typeof x.asOf==='string'&&typeof x.source==='string'&&(x.member===null||(day(x.asOf)&&url(x.source)));}))return false;
+   if(p.demand!==undefined){
+    const x=p.demand,groups=['digital','factory','consumer','ip','people','health','finance','infrastructure','transport','materials','software','electronics'];
+    if(!x||x.schema!==1||!day(x.asOf)||!Array.isArray(x.groups)||x.groups.length<1||x.groups.length>3||new Set(x.groups).size!==x.groups.length||!x.groups.every(g=>groups.includes(g))||!['label','industry','reason'].every(k=>typeof x[k]==='string'&&x[k].trim().length>0)||x.label.length>40||!Array.isArray(x.sources)||!x.sources.length||!x.sources.every(s=>typeof s==='string'&&s.length>0))return false;
+   }
   }
  }
  if(d?.researchProgress!==undefined){

@@ -753,6 +753,33 @@ function savedCandidatesPage(){
  for(const button of app.querySelectorAll('[data-candidate-horizon]'))button.onclick=()=>{candidateHorizon=button.dataset.candidateHorizon;rankedCandidatesPage();app.querySelector('[data-candidate-horizon][aria-pressed="true"]')?.focus();};
  document.getElementById('candidate-query').oninput=e=>{candidateQuery=e.target.value;render();};render();
 }
+const candidateDemandGroups={digital:'AI・DC／半導体',factory:'FA・設備投資',consumer:'生活消費・ブランド',ip:'IP・ゲーム',people:'人材・教育',health:'医療・ヘルスケア',finance:'金融',infrastructure:'建設・電力・通信',transport:'自動車・船舶',materials:'化学・素材',software:'業務IT・ソフト',electronics:'電子機器・部品'};
+let candidateDemandFilter='all';
+function candidateDemand(code){
+ const p=D.companyProfiles?.[code]?.demand;
+ return p?.schema===1&&Array.isArray(p.groups)&&p.groups.length&&p.groups.every(g=>Object.hasOwn(candidateDemandGroups,g))?p:null;
+}
+function candidateDemandTags(code){
+ const p=candidateDemand(code);
+ if(!p)return '<span class="purchase-demand-tag demand-unknown">需要分類 未確認</span>';
+ return `<span class="purchase-demand-tag demand-${p.groups[0]}">${esc(p.label)}</span>`+p.groups.slice(1).map(g=>`<span class="purchase-demand-tag demand-${g}">＋${esc(candidateDemandGroups[g])}</span>`).join('');
+}
+function candidateDemandPanel(code){
+ const p=candidateDemand(code);
+ if(!p)return '<h4>事業・需要の分類</h4><p>まだ分類を確認していません。別需要・分散先として扱っていません。</p>';
+ return `<h4>事業・需要の分類</h4><p class="purchase-demand-tags">${candidateDemandTags(code)}</p><p>${esc(p.reason)}</p><p class="purchase-footnote">業種分類：${esc(p.industry)}／需要分類の確認 ${esc(p.asOf)}。保存済みの事業説明から分類。複数の需要に関わる会社は併記し、売上比率や株価の独立性を表しません。</p><details class="purchase-sources"><summary>分類の参照資料</summary><ul>${p.sources.map(s=>`<li>${/^https:\/\//.test(s)?`<a href="${esc(s)}" target="_blank" rel="noopener noreferrer">${esc(s)}</a>`:esc(s)}</li>`).join('')}</ul></details>`;
+}
+function candidateDemandMatches(row,query='',group=candidateDemandFilter){
+ const p=candidateDemand(row.code),q=query.normalize('NFKC').toLowerCase().trim();
+ const text=[row.code,row.name,p?.label,p?.industry,...(p?.groups||[]).map(g=>candidateDemandGroups[g])].join(' ').normalize('NFKC').toLowerCase();
+ return (group==='all'||(group==='unknown'?!p:p?.groups.includes(group)))&&(!q||text.includes(q));
+}
+function candidateDemandControls(rows){
+ const count=g=>rows.filter(r=>candidateDemandMatches(r,'',g)).length;
+ const options=[['all','すべての需要'],...Object.entries(candidateDemandGroups).filter(([g])=>count(g)),...(count('unknown')?[['unknown','未分類']]:[])];
+ if(!options.some(([g])=>g===candidateDemandFilter))candidateDemandFilter='all';
+ return `<div class="purchase-demand-controls"><label for="candidate-demand-filter">事業・需要で見る</label><select id="candidate-demand-filter">${options.map(([g,label])=>`<option value="${g}" ${candidateDemandFilter===g?'selected':''}>${esc(label)}（${count(g)}社）</option>`).join('')}</select><p>業種名ではなく需要の共通点。複合事業は重複して表示します。</p></div>`;
+}
 function currentCandidateData(now=new Date()){
  const ranked=businessRankedRows(businessCompanyRows());
  const cohort=ranked.rows.filter(r=>(ranked.ranks.get(r.code)??Infinity)<=50);
@@ -771,8 +798,9 @@ function currentCandidateRow(row){
  const ratio=(x,u)=>Number.isFinite(x)?candidateNumber(x,u):'未確認';
  const metrics=m&&valid?`<dl class="purchase-facts"><div><dt>会社予想PER</dt><dd>${ratio(m.company_eps>0?q.close/m.company_eps:null,'倍')}</dd></div><div><dt>参考PBR</dt><dd>${ratio(m.bps>0?q.close/m.bps:null,'倍')}</dd></div><div><dt>予想配当利回り</dt><dd>${ratio(Number.isFinite(m.annual_dividend)?m.annual_dividend/q.close*100:null,'%')}</dd></div></dl><p class="purchase-footnote">EPS・配当等の確認 ${esc(review?.reviewedOn||m.reviewedOn)}／BPS ${esc(m.bps_date||'未記録')}。配当は価格差と順位に加算していません。</p>`:'';
  return `<details class="purchase-row" data-current-candidate="${esc(row.code)}" data-current-rank="${row.rank??''}">
- <summary><span class="purchase-rank">${valid?row.rank+'<small>位</small>':'—'}</span><span class="purchase-company"><strong>${esc(row.name)}</strong><small>${esc(row.code)} · 企業 ${row.businessLong}/30 · ${row.businessRank}位</small></span><span class="purchase-upside"><b>${valid?percentage(row.normalUpside):'未算定'}</b><small>${valid?'中心価値まで':'根拠を確認中'}</small></span><span class="purchase-row-meta">終値 ${q?esc(boardMoney(q.close,'JPY')):'未取得'} <span class="purchase-risk">${valid?'共通ストレス '+percentage(row.weakDownside):esc(row.reason)}</span></span><span class="purchase-alternative purchase-evidence-line"><span>${valid?`前提の順位幅 ${row.rankRange[0]}〜${row.rankRange[1]}位`:''}</span><span class="purchase-evidence-label">根拠：${evidence.label}</span></span></summary>
+ <summary><span class="purchase-rank">${valid?row.rank+'<small>位</small>':'—'}</span><span class="purchase-company"><strong>${esc(row.name)}</strong><small>${esc(row.code)} · 企業 ${row.businessLong}/30 · ${row.businessRank}位</small></span><span class="purchase-upside"><b>${valid?percentage(row.normalUpside):'未算定'}</b><small>${valid?'中心価値まで':'根拠を確認中'}</small></span><span class="purchase-demand-tags">${candidateDemandTags(row.code)}</span><span class="purchase-row-meta">終値 ${q?esc(boardMoney(q.close,'JPY')):'未取得'} <span class="purchase-risk">${valid?'共通ストレス '+percentage(row.weakDownside):esc(row.reason)}</span></span><span class="purchase-alternative purchase-evidence-line"><span>${valid?`前提の順位幅 ${row.rankRange[0]}〜${row.rankRange[1]}位`:''}</span><span class="purchase-evidence-label">根拠：${evidence.label}</span></span></summary>
  <div class="purchase-detail">
+ ${candidateDemandPanel(row.code)}
  ${candidateChangePanel(row)}
  ${candidateEvidencePanel(row)}
  ${v?.comparisonNote?`<p class="purchase-warning">${esc(v.comparisonNote)}</p>`:''}
@@ -817,12 +845,16 @@ function rankedCandidatesPage(){
  ${!data.available?'<p class="purchase-warning">終値または取引日カレンダーの更新待ちです。最新価格による順位は表示していません。</p>':''}
  <p class="purchase-period">利益期間 ${esc(data.period?.start||'同期待ち')}〜${esc(data.period?.end||'')} · 順位幅・利益の仮定は各行を開いて確認</p>
  ${candidateHistorySummary(data)}
- <label class="purchase-search">Search<input id="current-candidate-query" type="search" placeholder="会社名・コード" value="${esc(candidateQuery)}"></label>
+ ${candidateDemandControls(data.rows)}
+ <label class="purchase-search">Search<input id="current-candidate-query" type="search" placeholder="会社名・コード・需要" value="${esc(candidateQuery)}"></label>
+ <p id="candidate-demand-count" class="purchase-filter-count" aria-live="polite"></p>
  <div class="purchase-list-heading"><span>Rank · Company</span><span>Upside</span></div><div id="current-candidate-results"></div>
  <details class="purchase-method"><summary>順位の決め方と更新</summary><p>共通期間のEPS中点×PER中点を中心価値とし、中心価値÷終値−1の大きい順です。丸めるのは表示だけ。同値は同順位で、同順位内のコード順に優劣はありません。総合的な安全性や買付数量の順位ではありません。</p><p>順位幅は全算定銘柄の通常EPS・PERレンジ端から計算する可能範囲で、確率や信頼区間ではありません。共通ストレスはEPS20%減・PER20%低下の比較条件で、実際の下値予想ではなく順位にも加算しません。</p><p>価格は既存の日次取得・私用同期に従い、順位と幅を受信した終値で再計算します。企業30点と保存済み10点は値動きだけで変更しません。価格余地が負の銘柄も表示します。45日超のモデル、価格未着、分割等の照合待ち、正常利益の未確認は保留です。利益対象年を自動で翌年へ読み替えません。</p><p>未公表期の横ばい延長や独自予想は個別に表示します。PERは根拠のある判断幅で、将来利益・投資リターンの精度を検証済みという意味ではありません。反証・未確認の前提を合わせて確認してください。</p><a href="#review/comparisons">過去の購入順位・比較履歴を見る</a></details></section>`;
- const render=()=>{const q=candidateQuery.normalize('NFKC').toLowerCase().trim(),match=r=>!q||(r.code+' '+r.name).normalize('NFKC').toLowerCase().includes(q),active=data.ranked.filter(match),pending=data.pending.filter(match);
+ const render=()=>{const q=candidateQuery.normalize('NFKC').toLowerCase().trim(),match=r=>candidateDemandMatches(r,q),active=data.ranked.filter(match),pending=data.pending.filter(match);
+ document.getElementById('candidate-demand-count').textContent=`表示 ${active.length+pending.length} / ${data.total}社 · 順位は全体のまま`;
  document.getElementById('current-candidate-results').innerHTML=active.map(currentCandidateRow).join('')+(active.length?'':'<p class="empty">該当する順位算定済み銘柄はありません。</p>')+`<details class="purchase-pending" ${q?'open':''}><summary>順位未算定 ${pending.length}社 <small>不足している根拠を確認</small></summary>${pending.map(currentCandidateRow).join('')}</details>`;};
- document.getElementById('current-candidate-query').oninput=e=>{candidateQuery=e.target.value;render();};render();
+ document.getElementById('current-candidate-query').oninput=e=>{candidateQuery=e.target.value;render();};
+ document.getElementById('candidate-demand-filter').onchange=e=>{candidateDemandFilter=e.target.value;render();};render();
 }
 
 // History explains changes in recorded inputs; it does not change the ranking formula.

@@ -949,6 +949,17 @@ html[data-theme="dark"] .price-accent.price-accent-bear{color:#ffb5bc;background
 .purchase-status{display:flex;flex-wrap:wrap;gap:6px 20px;padding:12px 0;border-block:1px solid var(--line);font-size:12px;color:var(--sub)}
 .purchase-status b{color:var(--ink);font-weight:650}.purchase-status i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--read-teal);margin-right:6px}
 .purchase-search{display:block;margin:18px 0 14px;font-size:12px;color:var(--sub)}
+.purchase-demand-controls{display:grid;grid-template-columns:1fr;gap:6px;margin:16px 0 0;font-size:12px;color:var(--sub)}
+.purchase-demand-controls select{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;font-size:15px}
+.purchase-demand-controls p{margin:0;font-size:11px;line-height:1.6}
+.purchase-filter-count{margin:0 0 12px;color:var(--sub);font-size:11px}
+.purchase-demand-tags{grid-column:2 / -1;display:flex;gap:4px;flex-wrap:wrap;min-width:0;margin-top:3px}
+.purchase-demand-tag{display:inline-block;max-width:100%;font-size:10px;font-weight:500;line-height:1.5;padding:2px 6px;border-radius:4px;color:var(--sub);background:var(--soft);overflow-wrap:anywhere}
+.purchase-demand-tag.demand-digital{color:var(--read-blue);background:var(--read-blue-bg)}
+.purchase-demand-tag.demand-ip,.purchase-demand-tag.demand-consumer{color:var(--rank-lavender);background:var(--rank-lavender-bg)}
+.purchase-demand-tag.demand-health,.purchase-demand-tag.demand-people{color:var(--read-teal);background:var(--read-teal-bg)}
+.purchase-demand-tag.demand-finance{color:var(--read-gold);background:var(--read-gold-bg)}
+.purchase-demand-tag.demand-unknown{border:1px dashed var(--line)}
 .purchase-search input{display:block;width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font:inherit;font-size:16px;min-height:44px}
 .purchase-list-heading{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--sub);padding:0 10px 8px}
 .purchase-row{padding:0;margin:0;border:0;border-bottom:1px solid var(--line);background:var(--paper)}
