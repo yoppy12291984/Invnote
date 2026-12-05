@@ -11,8 +11,10 @@ function renderFreshness(){
  const newsLabel=({success:'同期成功',loading:'同期中',failed:'同期失敗・保存分を表示',unconfirmed:'今回の同期は未確認',locked:'未登録'})[newsArrival]||'未確認';
  const marketLabel=!marketArrival?'確認中':marketArrival.failed?'取得失敗':marketArrival.partial?'一部未取得・保存値あり':marketArrival.stale?'更新が古い':'読込成功';
  box.innerHTML=`<div><b>News：${esc(newsLabel)}</b><span>最新記事 ${esc(newsDate||'未確認')} · データ更新 ${esc(freshnessTime(newsUpdated))}</span></div><div><b>市場解説：${esc(briefingDate||'未受信')}</b><span>記事作成 ${esc(freshnessTime(briefingUpdated))} · 指標更新とは別</span></div><div><b>Market指標：${esc(marketLabel)}</b><span>データ更新 ${esc(freshnessTime(marketArrival?.updated))}</span></div><details><summary>反映日時の詳細（日本時間）</summary><p>News 最終同期成功：${esc(freshnessTime(syncTime))}<br>Market この端末での読込：${esc(freshnessTime(marketArrival?.received))}</p><p>更新日時は配信データの作成時刻です。各指標の観測日はMarket内に表示します。同期成功だけでは新しい記事の作成や全指標の最新値を保証しません。</p></details>`;
+ box.insertAdjacentHTML('beforeend',`<div class="freshness-operations"><b>${esc(morningEditionState().label)}</b><a href="#today/update-status">更新状況・予定を見る →</a></div>`);
 }
 const freshnessBox=document.createElement('section');freshnessBox.id='data-freshness';freshnessBox.setAttribute('aria-label','情報の更新・同期状況');document.querySelector('header').after(freshnessBox);renderFreshness();
+setInterval(()=>{renderFreshness();if(location.hash==='#today/update-status'){const opened=document.querySelector('.operations-schedule')?.open;document.getElementById('update-health')?.remove();renderUpdateHealth();if(opened){const detail=document.querySelector('.operations-schedule');if(detail)detail.open=true;}}},60000);
 
 let companyMemos=[],memoDialog=null,memoCode='',memoEditing=null,memoRequest='',memoBusy=false;
 function memoDate(ts){return new Date(ts).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});}
@@ -192,6 +194,14 @@ function syncWorkspace(){
 }
 const initialData=JSON.parse(JSON.stringify(D));
 function validBundle(d){
+ if(d?.purchaseCompanyHistory!==undefined){
+  const h=d.purchaseCompanyHistory,valid=s=>s&&typeof s.capturedAt==='string'&&Number.isFinite(Date.parse(s.capturedAt))&&typeof s.fingerprint==='string'&&s.fingerprint.length===64&&Array.isArray(s.rows)&&s.rows.length<=1000&&new Set(s.rows.map(r=>r.code)).size===s.rows.length&&s.rows.every(r=>r&&/^[0-9A-Z]{4,5}$/.test(r.code)&&(r.rank===null||(Number.isInteger(r.rank)&&r.rank>0))&&(r.price===null||(Number.isFinite(r.price)&&r.price>0)));
+  if(!h||h.schema!==1||!valid(h.current)||(h.previous!==null&&!valid(h.previous)))return false;
+ }
+ if(d?.operationsStatus!==undefined){
+  const s=d.operationsStatus;
+  if(!s||s.schema!==1||!Number.isFinite(Date.parse(s.observedAt))||!Array.isArray(s.jobs)||s.jobs.length>50||!s.jobs.every(j=>j&&['frequency','time','label','note','status','engine'].every(k=>typeof j[k]==='string')))return false;
+ }
  if(d?.companyEvaluations!==undefined){
   const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
   const text=x=>typeof x==='string'&&!!x.trim();
@@ -498,6 +508,7 @@ window.addEventListener('message',e=>{
  if(validBundle(m.bundle)){replaceResearch(m.bundle);researchHash=m.researchHash;status.textContent=`四季報 ${all.length}社 · ${syncTime?'Invnote 最終同期 '+new Date(syncTime).toLocaleString('ja-JP'):'端末の保存データ'}`;}
  else {replaceResearch(initialData);researchHash='';status.textContent=m.bundle?'四季報の形式を確認できませんでした。設定・同期を確認してください。':'四季報はまだ同期されていません。設定・同期から読み込めます。';}
  // Keep active search text and personal edits intact when only sync time changed.
+ renderFreshness();
  if(changed&&!['#settings','#import'].includes(location.hash))route();
  if(validBundle(m.bundle)&&!ninePriceSyncRequested&&!Object.values(m.bundle.notes).some(n=>n.ninePointPrice)){ninePriceSyncRequested=true;queueMicrotask(syncWorkspace);}
 });
@@ -567,20 +578,22 @@ window.addEventListener('message',e=>{if(e.origin===location.origin&&Object.valu
 let updateHealth=null;
 function renderUpdateHealth(){
  const hash=location.hash.slice(1);
- if(!['today/updates'].includes(hash)||document.getElementById('update-health'))return;
+ if(!['today/update-status'].includes(hash)||document.getElementById('update-health'))return;
  const box=document.createElement('section');box.id='update-health';box.className='workspace-setting';
  const title=document.createElement('h2');title.textContent='データ更新状況';box.append(title);
  if(!updateHealth){const p=document.createElement('p');p.textContent='更新状況を確認中…';box.append(p);}
  else if(updateHealth.unavailable){const p=document.createElement('p');p.textContent='更新状況を取得できませんでした。';box.append(p);}
  else{
-  for(const key of ['daily','weekly','monthly']){
+ for(const key of ['daily','weekly','monthly','performance']){
    const job=updateHealth.jobs?.[key];if(!job)continue;
    const p=document.createElement('p');
    const label={complete:'配信確認済み',running:'更新中',failed:'未完・再確認が必要',partial:'一部未完',unverified:'未確認'}[job.status]||'未確認';
-   p.textContent=job.label+'：'+label+'（対象 '+(job.period||'未確認')+'）';box.append(p);
+   const due=operationsDueDay(key),late=due&&job.period&&job.period<due;
+   p.textContent=job.label+'：'+(late?'予定対象 '+due+' への更新未確認／前回 ':'')+label+'（対象 '+(job.period||'未確認')+'／確認 '+freshnessTime(job.updatedAt)+'）';box.append(p);
   }
   const p=document.createElement('p');p.className='muted';p.textContent='確認時点：'+(updateHealth.asOf||'未確認')+'。四季報の研究日・採点基準日とは別です。';box.append(p);
  }
+ box.insertAdjacentHTML('afterbegin',operationsStatusHTML());
  app.append(box);
 }
 fetch('screener/data/update-health.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{updateHealth=data;document.getElementById('update-health')?.remove();renderUpdateHealth();}).catch(()=>{updateHealth={unavailable:true};document.getElementById('update-health')?.remove();renderUpdateHealth();});
@@ -1123,3 +1136,37 @@ window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==
  const pending=researchTextRequests.get(e.data.request);if(!pending)return;clearTimeout(pending.timer);researchTextRequests.delete(e.data.request);
  if(e.data.ok&&e.data.revision===pending.revision&&typeof e.data.text==='string')pending.resolve(e.data.text);else pending.reject(Error(e.data.message||'資料本文を取得できませんでした。'));
 });
+
+function morningEditionState(now=new Date(),data=D){
+ const day=now.toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});
+ const clock=now.toLocaleTimeString('en-GB',{timeZone:'Asia/Tokyo',hour12:false});
+ const entries=(data.news?.entries||[]).filter(x=>x.category==='MARKET BRIEFING'&&x.date===day);
+ const edition=entries.find(x=>x.id==='market-briefing-'+day+'-morning');
+ const supplement=entries.filter(x=>x.id.startsWith('market-briefing-'+day+'-morning-supplement')).sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''))[0];
+ if(edition)return {label:'本日の朝刊：受信済み',detail:'記事作成 '+freshnessTime(edition.updatedAt)+'。定刻配信の証明とは別です。'};
+ if(supplement)return {label:'本日の朝刊：欠配・追補を受信',detail:'追補作成 '+freshnessTime(supplement.updatedAt)+'。朝の定時配信は未達です。',supplement:true};
+ return {label:clock<'06:30:00'?'本日の朝刊：起動予定前':'本日の朝刊：未受信・配信未確認',detail:'起動予定は毎日06:30（日本時間）。記事作成・クラウド反映・この端末の受信は別工程です。'};
+}
+function operationsDueDay(key,now=new Date()){
+ const day=now.toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'}),clock=now.toLocaleTimeString('en-GB',{timeZone:'Asia/Tokyo',hour12:false});
+ const d=new Date(day+'T00:00:00Z'),iso=x=>x.toISOString().slice(0,10);
+ if(key==='weekly'){let back=(d.getUTCDay()+1)%7;if(back===0&&clock<'07:00:00')back=7;d.setUTCDate(d.getUTCDate()-back);return iso(d);}
+ if(key==='monthly'){const last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0));return day===iso(last)&&clock>='21:00:00'?day:iso(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),0)));}
+ return typeof pilotExpectedPriceDay==='function'&&D.purchaseCompanyQuotes?.calendarThrough?pilotExpectedPriceDay(D.purchaseCompanyQuotes,now):'';
+}
+function operationsStatusHTML(){
+ const m=morningEditionState(),s=D.operationsStatus;
+ const current=typeof currentCandidateData==='function'?currentCandidateData():null;
+ const quote=current?.available?`${current.date} 終値／${current.ranked.length}社算定`:'最新の終値またはカレンダー待ち';
+ const last=(D.news?.entries||[]).filter(x=>x.category==='MARKET BRIEFING').sort((a,b)=>(b.updatedAt||b.date).localeCompare(a.updatedAt||a.date))[0];
+ const intro=`<div class="operations-overview"><h2>更新を確認する</h2><p><b>${esc(m.label)}</b><br>${esc(m.detail)}</p><p>最新の市場解説：${esc(last?.headline||'未受信')}<br><small>作成 ${esc(freshnessTime(last?.updatedAt))}</small></p><p><b>Buy 50：${esc(quote)}</b><br><small>株価更新で価格余地と順位を再計算。利益予想・PERの見直しは個別調査後です。</small></p><p>この端末の最終同期：${esc(freshnessTime(syncTime))}／${esc(({success:'成功',failed:'失敗',loading:'処理中'})[newsArrival]||'今回未確認')}<br><small>保存分の表示と今回のクラウド同期成功を区別しています。</small></p><a href="#ranking/candidates">Buy 50の順位変化を見る →</a></div>`;
+ if(!s)return intro+'<p>更新予定の詳細は私用データの同期後に表示します。</p>';
+ const age=Date.now()-Date.parse(s.observedAt);
+ const rows=s.jobs.map(j=>{
+  const status=({scheduled:'予約あり・今回の成否は下欄',expired:'期限終了',paused:'停止中',unverified:'未確認'})[j.status]||'未確認';
+  const result=j.exitCode===undefined?'実行履歴は未取得':j.exitCode===0?'直近処理の終了コード0（配信確認とは別）':`直近処理の終了コード${j.exitCode}・確認が必要`;
+  return `<li><div class="operations-job-title"><b>${esc(j.label)}</b><span>${esc(j.frequency)} · ${esc(j.time)}</span></div><p>${esc(j.note)}</p><p class="muted">${esc(status)}／${esc(j.engine)}<br>${esc(result)}${j.last?'<br>最終起動 '+esc(freshnessTime(j.last)):''}${j.next?'<br>次回予定 '+esc(freshnessTime(j.next)):''}</p></li>`;
+ }).join('');
+ return intro+`<details class="operations-schedule"><summary>毎日・週次・月次の更新予定</summary><p>すべて日本時間・起動予定です。完了時刻ではありません。実行PCとアプリ、通信が利用可能なことが前提です。</p><p class="muted">予約・終了状態の確認 ${esc(freshnessTime(s.observedAt))}${age>6*3600000?'／確認から6時間以上経過。現在の稼働状況は未確認です。':''}</p>${s.error?'<p class="purchase-warning">'+esc(s.error)+'</p>':''}<ul class="operations-jobs">${rows}</ul><p>下の「データ更新状況」は成果物側の確認です。手動復旧でデータが更新済みでも、古い定時実行の失敗コードは残ります。定時の自動実行が直った証明にはなりません。</p></details>`;
+}
+

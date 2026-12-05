@@ -773,6 +773,7 @@ function currentCandidateRow(row){
  return `<details class="purchase-row" data-current-candidate="${esc(row.code)}" data-current-rank="${row.rank??''}">
  <summary><span class="purchase-rank">${valid?row.rank+'<small>位</small>':'—'}</span><span class="purchase-company"><strong>${esc(row.name)}</strong><small>${esc(row.code)} · 企業 ${row.businessLong}/30 · ${row.businessRank}位</small></span><span class="purchase-upside"><b>${valid?percentage(row.normalUpside):'未算定'}</b><small>${valid?'中心価値まで':'根拠を確認中'}</small></span><span class="purchase-row-meta">終値 ${q?esc(boardMoney(q.close,'JPY')):'未取得'} <span class="purchase-risk">${valid?'共通ストレス '+percentage(row.weakDownside):esc(row.reason)}</span></span><span class="purchase-alternative purchase-evidence-line"><span>${valid?`前提の順位幅 ${row.rankRange[0]}〜${row.rankRange[1]}位`:''}</span><span class="purchase-evidence-label">根拠：${evidence.label}</span></span></summary>
  <div class="purchase-detail">
+ ${candidateChangePanel(row)}
  ${candidateEvidencePanel(row)}
  ${v?.comparisonNote?`<p class="purchase-warning">${esc(v.comparisonNote)}</p>`:''}
  ${valid&&row.normalUpside<=0?'<p class="purchase-warning">終値が順位計算に使う帯の中心以上です。順位が付いていても、上値余地があるという意味ではありません。</p>':''}
@@ -815,6 +816,7 @@ function rankedCandidatesPage(){
  <div class="purchase-status"><span><i></i>株価基準 <b>${esc(data.date||'未取得')}</b> 終値</span><span>順位算定 <b>${data.ranked.length}</b>社 · 未算定 <b>${data.pending.length}</b>社</span></div>
  ${!data.available?'<p class="purchase-warning">終値または取引日カレンダーの更新待ちです。最新価格による順位は表示していません。</p>':''}
  <p class="purchase-period">利益期間 ${esc(data.period?.start||'同期待ち')}〜${esc(data.period?.end||'')} · 順位幅・利益の仮定は各行を開いて確認</p>
+ ${candidateHistorySummary(data)}
  <label class="purchase-search">Search<input id="current-candidate-query" type="search" placeholder="会社名・コード" value="${esc(candidateQuery)}"></label>
  <div class="purchase-list-heading"><span>Rank · Company</span><span>Upside</span></div><div id="current-candidate-results"></div>
  <details class="purchase-method"><summary>順位の決め方と更新</summary><p>共通期間のEPS中点×PER中点を中心価値とし、中心価値÷終値−1の大きい順です。丸めるのは表示だけ。同値は同順位で、同順位内のコード順に優劣はありません。総合的な安全性や買付数量の順位ではありません。</p><p>順位幅は全算定銘柄の通常EPS・PERレンジ端から計算する可能範囲で、確率や信頼区間ではありません。共通ストレスはEPS20%減・PER20%低下の比較条件で、実際の下値予想ではなく順位にも加算しません。</p><p>価格は既存の日次取得・私用同期に従い、順位と幅を受信した終値で再計算します。企業30点と保存済み10点は値動きだけで変更しません。価格余地が負の銘柄も表示します。45日超のモデル、価格未着、分割等の照合待ち、正常利益の未確認は保留です。利益対象年を自動で翌年へ読み替えません。</p><p>未公表期の横ばい延長や独自予想は個別に表示します。PERは根拠のある判断幅で、将来利益・投資リターンの精度を検証済みという意味ではありません。反証・未確認の前提を合わせて確認してください。</p><a href="#review/comparisons">過去の購入順位・比較履歴を見る</a></details></section>`;
@@ -822,3 +824,50 @@ function rankedCandidatesPage(){
  document.getElementById('current-candidate-results').innerHTML=active.map(currentCandidateRow).join('')+(active.length?'':'<p class="empty">該当する順位算定済み銘柄はありません。</p>')+`<details class="purchase-pending" ${q?'open':''}><summary>順位未算定 ${pending.length}社 <small>不足している根拠を確認</small></summary>${pending.map(currentCandidateRow).join('')}</details>`;};
  document.getElementById('current-candidate-query').oninput=e=>{candidateQuery=e.target.value;render();};render();
 }
+
+// History explains changes in recorded inputs; it does not change the ranking formula.
+function candidateChange(row,history=D.purchaseCompanyHistory){
+ const h=history,p=h?.previous,c=h?.current;
+ if(!p||!c)return {state:'first',labels:[]};
+ if(JSON.stringify(p.period)!==JSON.stringify(c.period)||p.method!==c.method)return {state:'incomparable',labels:[]};
+ const old=p.rows.find(x=>x.code===row.code),recorded=c.rows.find(x=>x.code===row.code);
+ if(!recorded||recorded.rank!==row.rank||recorded.price!==row.quote?.close)return {state:'unavailable',labels:[]};
+ if(!old)return {state:'added',labels:['比較対象へ追加']};
+ const eq=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null),labels=[];
+ if(old.price!==recorded.price)labels.push('自社株価');
+ if(!eq(old.eps,recorded.eps))labels.push('利益予想');
+ if(!eq(old.per,recorded.per))labels.push('採用PER');
+ if(!eq(old.model,recorded.model)&&eq(old.eps,recorded.eps)&&eq(old.per,recorded.per))labels.push('モデルの根拠・確認日');
+ if(old.rank==null||recorded.rank==null)labels.push('算定可否');
+ if(old.businessScore!==recorded.businessScore)labels.push('企業評価');
+ const before=new Set(p.rows.map(x=>x.code)),after=new Set(c.rows.map(x=>x.code));
+ const membership=[...before].some(x=>!after.has(x))||[...after].some(x=>!before.has(x));
+ if(membership)labels.push('比較対象の追加・除外');
+ const others=c.rows.filter(x=>x.code!==row.code).filter(x=>{const a=p.rows.find(y=>y.code===x.code);return a&&(a.price!==x.price||a.value!==x.value||(a.rank==null)!==(x.rank==null));}).length;
+ if(others)labels.push('他社の価格・価値・算定可否 '+others+'社');
+ return {state:'compared',old,current:recorded,labels,changed:old.rank!==recorded.rank};
+}
+function candidateChangePanel(row){
+ const change=candidateChange(row),h=D.purchaseCompanyHistory;
+ const intro='<h4>前回記録から順位が変わった理由</h4>';
+ if(change.state==='first')return intro+'<p class="purchase-footnote">比較記録を開始しました。前回データがないため、過去の順位変化は未確認です。次の株価・モデル更新から比較します。</p>';
+ if(change.state==='incomparable')return intro+'<p>利益期間または順位方式が変わったため、順位差を単純比較しません。</p>';
+ if(change.state==='unavailable')return intro+'<p>最新価格待ち・期限切れなどにより、保存時の順位との比較を保留しています。</p>';
+ if(change.state==='added')return intro+'<p>今回から比較対象へ追加されました。前回順位はありません。</p>';
+ const a=change.old,b=change.current,rank=x=>x==null?'未算定':x+'位',num=x=>Number.isFinite(x)?candidateNumber(x):'未取得';
+ const pair=x=>Array.isArray(x)?x.map(num).join('〜'):'未確認';
+ return intro+`<p class="purchase-change-rank">${esc(rank(a.rank))} → ${esc(rank(b.rank))} <small>${change.changed?'順位変化あり':'順位は同じ'}</small></p><p>${esc(change.labels.join('／')||'比較用の価格・利益・PER・対象に変更なし')}</p><dl class="purchase-facts"><div><dt>株価</dt><dd>${esc(num(a.price))} → ${esc(num(b.price))}円</dd></div><div><dt>比較用EPS</dt><dd>${esc(pair(a.eps))} → ${esc(pair(b.eps))}</dd></div><div><dt>採用PER</dt><dd>${esc(pair(a.per))} → ${esc(pair(b.per))}倍</dd></div></dl><p class="purchase-footnote">前回記録 ${esc(h.previous.capturedAt)}（株価 ${esc(a.priceDate)}）→ 今回 ${esc(h.current.capturedAt)}（株価 ${esc(b.priceDate)}）。変更された入力を示しています。複数の変更が重なる場合、順位差を要因別の寄与度へ機械的に分配していません。</p>`;
+}
+function candidateHistorySummary(data){
+ const h=D.purchaseCompanyHistory;
+ const intro='<details class="purchase-method purchase-change-summary"><summary>順位の変化・更新状況を見る</summary>';
+ if(!h?.previous)return intro+'<p>比較記録を開始。過去の順位差は未確認です。次の価格・利益・PER更新から、各銘柄の詳細で前回との違いを確認できます。</p><a href="#today/update-status">更新状況と予定を見る →</a></details>';
+ if(!data.available)return intro+'<p>最新価格待ちのため、前回からの順位比較を保留しています。</p><a href="#today/update-status">更新状況と予定を見る →</a></details>';
+ if(JSON.stringify(h.previous.period)!==JSON.stringify(h.current.period)||h.previous.method!==h.current.method)return intro+'<p>利益期間または順位方式が変わったため、順位差を単純比較しません。</p></details>';
+ const changes=data.rows.map(r=>candidateChange(r)),count=changes.filter(x=>x.changed).length;
+ const before=new Set(h.previous.rows.map(x=>x.code)),after=new Set(h.current.rows.map(x=>x.code));
+ const added=h.current.rows.filter(x=>!before.has(x.code)),removed=h.previous.rows.filter(x=>!after.has(x.code));
+ const membership=(added.length?'<p>追加：'+added.map(x=>esc(x.name+'（'+x.code+'）')).join('、')+'</p>':'')+(removed.length?'<p>除外：'+removed.map(x=>esc(x.name+'（'+x.code+'）')).join('、')+'</p>':'');
+ return intro+`<p>前回記録から順位変化 ${count}社。株価・利益予想・PER・他社変化などの内訳は各銘柄を開いて確認できます。</p>${membership}<p class="purchase-footnote">前回保存との比較で、前営業日や前回閲覧時との比較とは限りません。記録時刻は各詳細に表示します。</p><a href="#today/update-status">更新状況と予定を見る →</a></details>`;
+}
+
