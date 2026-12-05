@@ -2,7 +2,7 @@
  "version": 1,
  "sources": {
   "candidates": {
-   "hash": "7a8eec591cc6cfd84e69dcc133558fb350471bf226ba68a77dd391c301cf6f61",
+   "hash": "4ded52b10ea18ad7a160525898cbf15cecc24269421477b87b0832c407d95ffc",
    "date": "20261204",
    "count": 3,
    "comparison": true,
@@ -792,13 +792,14 @@
    "crossings": []
   },
   "canslim": {
-   "hash": "2f900f78588884752e677406aac4a54613f305c081999851d748327fde15306a",
-   "date": "20261114",
-   "count": 32,
+   "hash": "52a49c7f0b20a4c4a557329fc331bddb82aba479d932e261d638eeffaf9c75a3",
+   "date": "20261205",
+   "count": 0,
    "comparison": true,
-   "previous_date": "20261107",
+   "previous_date": "20261114",
    "previous_label": "前回公開データ",
-   "added": [
+   "added": [],
+   "removed": [
     {
      "key": "1518",
      "name": "三井松島ホールディングス",
@@ -1504,12 +1505,11 @@
      }
     }
    ],
-   "removed": [],
    "changed": [],
    "unchanged": 0
   },
   "themes": {
-   "hash": "187872d085cdda4d570c7a17e2a1018a55a896abbca1b0ba5b8a2e510562f856",
+   "hash": "7d68a22c734f0324948e7234a9f670cb4c9a225735abec007b1c77606969a43d",
    "date": "20261204",
    "count": 4,
    "comparison": true,
