@@ -1158,11 +1158,12 @@ main:has(.company-list) .list-help[open]>summary::before{content:"−"}
 .theme-relative-card{border-top:1px solid var(--line,#35404a);padding:14px 0;min-width:0}
 .theme-relative-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .theme-relative-heading h2{font-size:17px;margin:0}
+.theme-relative-heading a{color:inherit;text-decoration:none}
 .theme-relative-heading span{font-size:11px;color:var(--read-teal,#70c6b3);white-space:nowrap}
 .theme-relative-card p{font-size:12px;margin:7px 0;line-height:1.6}
 .theme-relative-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}
 .theme-relative-stats strong{display:block;font-size:20px;font-weight:600}
-.theme-relative-stats small,.theme-relative-card>small{font-size:10px;color:var(--muted,#aab2bd)}
+.theme-relative-stats small,.theme-relative-card>small{font-size:11px;color:var(--sub,#64716b)}
 .theme-relative-card svg{display:block;width:100%;height:60px;color:var(--read-teal,#70c6b3)}
 .theme-relative-card details{margin-top:10px;font-size:12px}
 .theme-relative-card details a{overflow-wrap:anywhere}
