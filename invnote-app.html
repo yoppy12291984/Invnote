@@ -136,6 +136,7 @@ table.dtab td.x.none{color:var(--line)}
 /* portfolio */
 .pf{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
 .pf .nm{flex:1;min-width:0}.pf .nm b{font-variant-numeric:tabular-nums;color:var(--mut);font-weight:500;margin-right:6px;font-size:13px}
+.pf button.nm{border:0;background:none;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}.pf button.nm:focus-visible{outline:2px solid var(--green);outline-offset:4px;border-radius:4px}
 .pf .nm small{display:block;color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}
 .pf .val{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
 .pf .val small{display:block;font-size:12px}
@@ -370,7 +371,7 @@ textarea.aiin{width:100%;min-height:90px;border:1px solid var(--line);background
 .investment-date{flex:none;color:var(--mut);font-size:12px}
 .investment-title{flex:1;overflow-wrap:anywhere;min-width:0}
 .investment-when{color:#5fb3a3;font-size:12px;white-space:nowrap}
-</style><link rel="stylesheet" href="workspace.css?v=04a154360173"><script src="workspace-frame.js?v=04a154360173"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
+</style><link rel="stylesheet" href="workspace.css?v=2a021f4c0a61"><script src="workspace-frame.js?v=2a021f4c0a61"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
 (function(root){
 'use strict';
 const FORMAT='invnote-research-objects-v1',MAX=32000000,HASH=/^[a-f0-9]{64}$/;
@@ -1563,7 +1564,7 @@ function renderPf(){
   $('#pfList').innerHTML=rows.map(r=>{
     const group=valuation.groups.find(g=>g.kind===r.kind),pct=r.profit!==null&&r.cost>0?' ('+(r.profit/r.cost*100).toFixed(1)+'%)':'';
     const weight=r.val!==null&&group.val>0?(r.val/group.val*100).toFixed(0)+'%'+(valuation.groups.length>1?'（'+(r.kind==='cash'?'現物内':r.kind==='credit'?'信用内':'未設定内')+'）':''):'';
-    return '<div class="pf" data-kind="'+r.kind+'" data-a="'+esc(r.h.acct||'')+'"><span class="nm" data-open="'+esc(r.code)+'"><b>'+esc(r.code)+'</b>'+esc(r.st.name||'—')+'<span class="acct" data-a="'+esc(r.h.acct||'')+'">'+esc(r.h.acct||'口座未設定')+'</span><small>'+(r.shares===null?'株数未登録':fmt(r.shares)+'株')+' ／ 取得 '+(r.avg>0?fmt(r.avg):'未登録')+' ／ 現在 '+(r.price>0?fmt(r.price):'未登録')+'</small></span><span class="val">'+amount(r.val)+'<small class="pl '+(r.profit===null?'':r.profit>=0?'up':'dn')+'">'+gain(r.profit)+pct+'</small><small>'+weight+'</small>'+(r.kind==='credit'?'<select data-credit-side="'+esc(r.id)+'" aria-label="'+esc(r.code)+'の信用売買区分" style="max-width:125px;font-size:16px;background:var(--sur);color:var(--ink)"><option value="" '+(!r.side?'selected':'')+'>買建仮定</option><option value="buy" '+(r.side==='buy'?'selected':'')+'>買建</option><option value="sell" '+(r.side==='sell'?'selected':'')+'>売建</option></select>':'')+'</span><button class="x" data-hdel="'+esc(r.id)+'">×</button></div>';
+    return '<div class="pf" data-kind="'+r.kind+'" data-a="'+esc(r.h.acct||'')+'"><button type="button" class="nm" data-open="'+esc(r.code)+'"><b>'+esc(r.code)+'</b>'+esc(r.st.name||'—')+'<span class="acct" data-a="'+esc(r.h.acct||'')+'">'+esc(r.h.acct||'口座未設定')+'</span><small>'+(r.shares===null?'株数未登録':fmt(r.shares)+'株')+' ／ 取得 '+(r.avg>0?fmt(r.avg):'未登録')+' ／ 現在 '+(r.price>0?fmt(r.price):'未登録')+'</small></button><span class="val">'+amount(r.val)+'<small class="pl '+(r.profit===null?'':r.profit>=0?'up':'dn')+'">'+gain(r.profit)+pct+'</small><small>'+weight+'</small>'+(r.kind==='credit'?'<select data-credit-side="'+esc(r.id)+'" aria-label="'+esc(r.code)+'の信用売買区分" style="max-width:125px;font-size:16px;background:var(--sur);color:var(--ink)"><option value="" '+(!r.side?'selected':'')+'>買建仮定</option><option value="buy" '+(r.side==='buy'?'selected':'')+'>買建</option><option value="sell" '+(r.side==='sell'?'selected':'')+'>売建</option></select>':'')+'</span><button class="x" data-hdel="'+esc(r.id)+'">×</button></div>';
   }).join('');
   const priced=rows.filter(r=>r.val!==null),total=priced.reduce((n,r)=>n+r.val,0);
   if(total>0){renderAlloc(priced,{val:total});$('#pfAlloc').insertAdjacentHTML('afterbegin','<p class="hint">現物・NISA＋信用建玉の時価による配分（純資産の比率ではありません）。'+(priced.length<rows.length?'価格・株数不足の'+(rows.length-priced.length)+'銘柄は集計対象外。':'')+'</p>');}else $('#pfAlloc').textContent='配分を計算できる価格・株数がありません。';renderHist();

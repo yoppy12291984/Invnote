@@ -65,10 +65,6 @@ function holdingMemoHTML(code){
  const list=companyMemos.filter(n=>n.code===code&&!n.memoDeleted).sort((a,b)=>(b.edited||b.ts)-(a.edited||a.ts));
  return list.length?list.map(n=>`<details><summary>自分のメモ · ${esc(memoDate(n.edited||n.ts))}</summary><p class="detail-body">${esc(n.text)}</p></details>`).join(''):'<p class="muted">買い増しのタイミング・条件はまだ記録されていません。</p>';
 }
-let holdingsLayout='line';
-function holdingsLineTable(rows){
- return `<div class="line-table-scroll personal-line-scroll" role="region" aria-label="保有銘柄の1行一覧" tabindex="0"><table class="line-table personal-line-table holdings-line-table"><colgroup><col class="personal-col-code"><col class="personal-col-name"><col class="personal-col-score"><col class="personal-col-score"><col class="personal-col-shares"><col class="personal-col-price"><col class="personal-col-date"><col class="personal-col-account"></colgroup><thead><tr><th scope="col">コード</th><th scope="col">銘柄名</th><th scope="col">3か月</th><th scope="col">12か月</th><th scope="col">保有株数</th><th scope="col">登録株価</th><th scope="col">価格日</th><th scope="col">口座</th></tr></thead><tbody>${rows.map(p=>{const r=ratings[p.code];return `<tr><td>${esc(p.code)}</td><td><button class="open" data-company="${esc(p.code)}" title="${esc(notes[p.code]?.name||p.name)}">${esc(notes[p.code]?.name||p.name)}</button></td><td class="line-number">${esc(r?.short_3m??'—')}</td><td class="line-number">${esc(r?.long_12m??'—')}</td><td class="line-number">${esc(p.shares.toLocaleString('ja-JP'))}株</td><td class="line-number">${p.price==null?'未取得':esc(p.price.toLocaleString('ja-JP'))+'円'}</td><td>${esc(p.priceDate||'未記録')}</td><td>${esc(p.accounts.join(' / ')||'未記録')}</td></tr>`}).join('')}</tbody></table></div>`;
-}
 function watchedCompanyRows(stocks,positions,localWatch){
  const held=new Set(heldCompanyRows(positions,stocks).map(p=>p.code)),rows=new Map();
  for(const s of stocks){if(['監視','候補','打診','気になる'].includes(s.status)&&!held.has(s.code))rows.set(s.code,{code:s.code,name:s.name,status:s.status,source:'登録銘柄'});}
@@ -83,21 +79,12 @@ function watchlistPage(){
  if(!rows.length){app.innerHTML+='<p class="empty">監視銘柄はありません。四季報の会社ページから追加できます。</p><a class="action" href="#notebook/companies">四季報を開く</a>';return;}
  app.innerHTML+=`<div class="line-table-scroll personal-line-scroll" role="region" aria-label="監視銘柄の1行一覧" tabindex="0"><table class="line-table personal-line-table watchlist-line-table"><colgroup><col class="personal-col-code"><col class="personal-col-name"><col class="personal-col-score"><col class="personal-col-score"><col class="personal-col-status"><col class="personal-col-source"></colgroup><thead><tr><th scope="col">コード</th><th scope="col">銘柄名</th><th scope="col">3か月</th><th scope="col">12か月</th><th scope="col">登録状態</th><th scope="col">保存先</th></tr></thead><tbody>${rows.map(s=>{const r=ratings[s.code];return `<tr><td>${esc(s.code)}</td><td><a class="line-company-link" href="#company/${esc(s.code)}${notes[s.code]?'':'/personal'}" title="${esc(s.name)}">${esc(s.name)}</a></td><td class="line-number">${esc(r?.short_3m??'—')}</td><td class="line-number">${esc(r?.long_12m??'—')}</td><td>${esc(s.status)}</td><td>${esc(s.source)}</td></tr>`}).join('')}</tbody></table></div>`;
 }
-function holdingsPlanPage(){
- priorView='today/holdings-plan';
- app.innerHTML=title('MY HOLDINGS','保有銘柄','保有中の銘柄だけを表示。買い増しの価格・タイミング・見送る条件を確認できます。');
- if(!invReady||invLocked){app.innerHTML+='<p class="empty">保有情報の読み込み・同期後に表示します。</p>';return;}
- const rows=heldCompanyRows(personalPositions,personalStocks);
- app.innerHTML+=`<p>${rows.length}銘柄 · 同じ銘柄の複数口座はまとめて表示</p><p class="muted">保有記録 ${esc(positionMeta.date||'基準日未記録')} · ${positionMeta.complete?'全保有として登録されたデータ':'一部の保有情報の可能性があります'}。売買後はポートフォリオを更新してください。</p>`;
- if(!rows.length){app.innerHTML+='<p class="empty">保存されている保有情報に、株数がプラスの銘柄はありません。</p><a class="action" href="#today/inv:vPf">ポートフォリオを確認</a>';return;}
- app.innerHTML+=`<div class="rb-segment holding-layout" role="group" aria-label="保有銘柄の表示形式"><button data-holdings-layout="line" aria-pressed="${holdingsLayout==='line'}">1行一覧</button><button data-holdings-layout="cards" aria-pressed="${holdingsLayout==='cards'}">カード</button></div>`;
- const bindLayout=()=>app.querySelectorAll('[data-holdings-layout]').forEach(b=>b.onclick=()=>{holdingsLayout=b.dataset.holdingsLayout;route();});
- if(holdingsLayout==='line'){app.innerHTML+=holdingsLineTable(rows);bindLayout();return;}
- app.innerHTML+='<div class="grid">'+rows.map(p=>{
-  const code=p.code,n=notes[code],r=ratings[code];
-  return `<article class="card"><h2><button class="open" data-company="${esc(code)}">${esc(n?.name||p.name)}（${esc(code)}）</button></h2>${priceOverview(code)}<p>保有 ${p.shares.toLocaleString('ja-JP')}株${p.accounts.length?' · '+p.accounts.map(esc).join(' / '):''}</p><p class="holding-current-price">最新の保有株価：${p.price!=null?`<strong class="price-accent">${p.price.toLocaleString('ja-JP')}円</strong><br><small>価格日 ${esc(p.priceDate)} · ポートフォリオの更新・同期に連動</small>`:'未取得・未同期'}</p>${companyMemos.some(m=>m.code===code&&!m.memoDeleted)?holdingMemoHTML(code):''}${r?`<div class="rating-pair"><div><span>3か月</span><b>${esc(r.short_3m)}</b> / 10</div><div><span>12か月</span><b>${esc(r.long_12m)}</b> / 10</div></div><small>採点 ${esc(r.assessment_date||R.assessment_date)} · ${researchPriceLine(code,r)}</small>`:'<p>投資妙味：未採点・未同期</p>'}${n?earningsDates(n,code):'<p>研究本文は未収録です。</p>'}${rankingPriceDetails(code)}<details><summary>次の確認・見立てが変わる条件</summary><p>${esc(n?.next||'未記録')}</p><p>${esc(r?.change_conditions||n?.counter||'未記録')}</p></details></article>`;
- }).join('')+'</div>';
- bindLayout();
+function holdingReviewHTML(code){
+ if(!invReady||invLocked)return '';
+ const p=heldCompanyRows(personalPositions,personalStocks).find(x=>x.code===code);if(!p)return '';
+ const n=notes[code],r=ratings[code];
+ const positions=personalPositions.filter(x=>x.code===code&&x.shares>0).map(x=>`${esc(x.acct||'口座未設定')} ${esc(x.shares.toLocaleString('ja-JP'))}株`).join(' / ');
+ return `<section class="holding-review" aria-label="保有の確認"><h2>保有の確認</h2><p>${positions}<br><small>保有記録 ${esc(positionMeta.date||'基準日未記録')} · ${positionMeta.complete?'全保有として登録':'確認範囲は未確定'}</small></p><p>登録株価：${p.price==null?'未取得':`<strong class="price-accent">${esc(p.price.toLocaleString('ja-JP'))}円</strong> · ${esc(p.priceDate)}`}</p><div class="holding-actions"><a class="action" href="#today/inv:vPf">ポートフォリオへ</a><button class="action" data-holding-memo="${esc(code)}">メモを書く・編集</button><a class="action" href="#company/${esc(code)}/personal">個人メモ・登録情報</a></div>${holdingMemoHTML(code)}<details><summary>投資理由・判断・次の確認</summary><h3>利益につながる仮説</h3><p>${esc(n?.hypothesis||'研究本文は未収録です。自分の投資理由はメモへ記録できます。')}</p><h3>最新の保存評価</h3><p>${r?`3か月 ${esc(r.short_3m)} / 10 · 12か月 ${esc(r.long_12m)} / 10<br>確認 ${esc(r.assessment_date||R.assessment_date)}`:'未採点・未同期'}</p><h3>次の確認</h3><p>${esc(n?.next||'未記録')}</p><h3>見立てが変わる条件</h3><p>${esc(r?.change_conditions||n?.counter||'未記録')}</p></details>${!n?'<p class="muted">決算予定・研究本文は未収録です。</p>':''}</section>`;
 }
 function sendCompanyMemo(action,n){
  if(memoBusy)return;
@@ -472,8 +459,13 @@ function companyTools(code,mode){
  if(!/^[0-9A-Z]{4,5}$/.test(code||''))return;
  const p=personalStocks.find(s=>s.code===code);
  if(!notes[code]&&!app.querySelector('[data-ranked-company-prices]'))app.innerHTML=title(esc(code),esc(p?.name||code),'この会社の調査本文はまだありません。既存の個人メモを確認・編集できます。');
- if(mode==='personal'){app.innerHTML=title(esc(code),esc(notes[code]?.name||p?.name||code),'個人メモ・登録情報');app.style.paddingBottom='12px';embedded('inv','stock/'+code);}
+ if(mode==='personal'){app.innerHTML=`<a class="action" href="#company/${esc(code)}">← 銘柄の詳細へ</a>`+title(esc(code),esc(notes[code]?.name||p?.name||code),'個人メモ・登録情報');app.style.paddingBottom='12px';embedded('inv','stock/'+code);}
  else if(notes[code]){const b=document.createElement('button');b.type='button';b.className='action';b.style.marginLeft='8px';b.textContent='メモ';b.onclick=()=>openCompanyMemo(code);document.getElementById('watch-toggle')?.after(b);}
+ if(mode!=='personal'){
+  const panel=holdingReviewHTML(code);
+  if(panel){const heading=app.querySelector('.section-top');if(heading)heading.insertAdjacentHTML('afterend',panel);else app.insertAdjacentHTML('afterbegin',panel);
+   app.querySelector('[data-holding-memo]')?.addEventListener('click',()=>openCompanyMemo(code));}
+ }
 }
 const baseNotebook=notebook;
 notebook=function(){baseNotebook();
@@ -512,7 +504,7 @@ window.addEventListener('message',e=>{
  const nextStocks=Array.isArray(m.stocks)?m.stocks.filter(s=>/^[0-9A-Z]{4,5}$/.test(s.code)&&typeof s.name==='string'&&typeof s.status==='string'):[];
  const nextPositions=Array.isArray(m.positions)?m.positions.filter(p=>/^[0-9A-Z]{4,5}$/.test(p.code)&&Number.isFinite(p.shares)&&p.shares>0):[];
  const nextMeta={date:typeof m.holdingsAsOf==='string'?m.holdingsAsOf:'',complete:m.holdingsComplete===true};
- const changed=(location.hash==='#today/holdings-plan'&&previousMemos!==JSON.stringify(companyMemos))||m.researchHash!==researchHash||JSON.stringify(nextStocks)!==JSON.stringify(personalStocks)||JSON.stringify(nextPositions)!==JSON.stringify(personalPositions)||JSON.stringify(nextMeta)!==JSON.stringify(positionMeta);
+ const changed=(location.hash.startsWith('#company/')&&!location.hash.endsWith('/personal')&&previousMemos!==JSON.stringify(companyMemos))||m.researchHash!==researchHash||JSON.stringify(nextStocks)!==JSON.stringify(personalStocks)||JSON.stringify(nextPositions)!==JSON.stringify(personalPositions)||JSON.stringify(nextMeta)!==JSON.stringify(positionMeta);
  personalPositions=nextPositions;positionMeta=nextMeta;
  personalStocks=nextStocks;syncTime=m.lastSync||0;newsUpdated=validBundle(m.bundle)?m.researchUpdatedAt:0;newsDate=validBundle(m.bundle)?(m.bundle.news?.entries||[]).map(n=>n.date).filter(Boolean).sort().at(-1)||'':'';const newestBriefing=validBundle(m.bundle)?(m.bundle.news?.entries||[]).filter(n=>n.category==='MARKET BRIEFING').sort((a,b)=>(b.updatedAt||b.date).localeCompare(a.updatedAt||a.date))[0]:null;briefingDate=newestBriefing?.date||'';briefingUpdated=newestBriefing?.updatedAt||0;renderFreshness();
  if(validBundle(m.bundle)){replaceResearch(m.bundle);researchHash=m.researchHash;status.textContent=`四季報 ${all.length}社 · ${syncTime?'Invnote 最終同期 '+new Date(syncTime).toLocaleString('ja-JP'):'端末の保存データ'}`;}
@@ -612,6 +604,7 @@ route=function(){
  document.getElementById('feature-reload-help')?.remove();
  const oldBar=app.querySelector('.workspace-tabs');if(oldBar)tabPositions.set(oldBar.dataset.area,oldBar.scrollLeft);
  const h=location.hash.slice(1);
+ if(h==='today/holdings-plan'){location.replace('#today/inv:vPf');return;}
  if(['today/ranking','today/method-ranking'].includes(h)){location.replace('#ranking/'+h.split('/')[1]);return;}
  if(h==='today/inv:vCal'){location.replace('#today/market');return;}
  if(h==='discover/scr:catalyst'||h==='discover/scr:macro'){location.replace('#review/'+h.split('/')[1]);return;}
