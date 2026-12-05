@@ -311,7 +311,7 @@ pre{background:var(--sur);border:1px solid var(--line);border-radius:var(--r);pa
 
 <script>
 (async function(){
-  const VER="2.38";  // 投資調査ワークフローを統合
+  const VER="2.39";  // 最新同期間の手法成績比較
   /* Invnote と同じテーマ設定を読む（localStorage invnote_v1 の theme） */
   try{const S=JSON.parse(localStorage.getItem("invnote_v1")||"{}");
     if(S.theme==="dark"){document.documentElement.dataset.theme="dark";document.querySelector('meta[name=theme-color]').content="#12171C";}}catch(e){}
@@ -432,7 +432,7 @@ pre{background:var(--sur);border:1px solid var(--line);border-radius:var(--r);pa
   },{passive:true});
   renderTabs();
   import('./research-tab.js?v=2.42').then(m=>m.mount(document.getElementById('research'))).catch(()=>{document.getElementById('research').textContent='投資調査を読み込めません。再読込してください。';});
-  import('./strategy-comparison.js?v=2.34').then(m=>m.mount(document.getElementById('compare')))
+  import('./strategy-comparison.js?v=1.179').then(m=>m.mount(document.getElementById('compare')))
     .catch(()=>{document.getElementById('compare').textContent='戦略比較を読み込めません。再読込してください。';});
   import('./macro.js?v=1.49').then(m=>m.mountMacro(document.getElementById('macro')))
     .catch(()=>{document.getElementById('macro').textContent='マクロ画面を読み込めません。再読込してください。';});
@@ -745,7 +745,7 @@ pre{background:var(--sur);border:1px solid var(--line);border-radius:var(--r);pa
 
   /* status */
   const st=status.strategies||{};
-  const box=(label,s)=>s?`<div><span>${label}　直近3ヶ月</span><b class="${s.last3m>=0?'up':'dn'}">${pct(s.last3m)}</b><span>TOPIX ${pct(s.last3m_topix)}　超過 ${pct(s.last3m-s.last3m_topix)}　${s.months}ヶ月分</span></div>`:'';
+  const box=(label,s)=>s?`<div><span>${label} · 旧月次検証</span><span>最終日 ${s.asOf||'未確認'} ／ 最新成績は「戦略比較」でTOPIXと同期間比較</span></div>`:'';
   $('#status').innerHTML=`<div class="sum">${box('低PBR単独',st.lowpbr)}</div>
     <p class="hint">清原式の旧20年検証は、分割・開示基準に問題があるため成績表示を停止しています。現在の候補は同一開示の株数から分割補正して再計算。自社株買いの2022～25年・120営業日検証とは別です。過去の候補による前向き比較も旧抽出条件の履歴であり、修正版の実績とは扱いません。</p>`;
 })();
