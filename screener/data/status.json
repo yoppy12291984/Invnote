@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30 21:03",
+ "updated": "2026-12-05 14:13",
  "cycle": {
   "month": "2026-10",
   "M": "M2",
@@ -11,10 +11,12 @@
  },
  "strategies": {
   "lowpbr": {
-   "last3m": 0.1105,
-   "last3m_topix": 0.013,
-   "months": 208
+   "last3m": null,
+   "last3m_topix": null,
+   "months": 208,
+   "asOf": "2026-09-09",
+   "status": "archived",
+   "note": "旧月次検証。最新の同期間成績は戦略比較を参照。"
   }
- },
- "generatedAt": "2026-11-30T21:03:59.440733+09:00"
+ }
 }
