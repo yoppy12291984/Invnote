@@ -14,7 +14,15 @@ function renderFreshness(){
  box.insertAdjacentHTML('beforeend',`<div class="freshness-operations"><b>${esc(morningEditionState().label)}</b><a href="#today/update-status">更新状況・予定を見る →</a></div>`);
 }
 const freshnessBox=document.createElement('section');freshnessBox.id='data-freshness';freshnessBox.setAttribute('aria-label','情報の更新・同期状況');document.querySelector('header').after(freshnessBox);renderFreshness();
-setInterval(()=>{renderFreshness();if(location.hash==='#today/update-status'){const opened=document.querySelector('.operations-schedule')?.open;document.getElementById('update-health')?.remove();renderUpdateHealth();if(opened){const detail=document.querySelector('.operations-schedule');if(detail)detail.open=true;}}},60000);
+function refreshUpdateStatus(){
+ if(location.hash!=='#today/update-status')return;
+ const opened=new Set(Array.from(document.querySelectorAll('.operations-schedule')).filter(d=>d.open).map(d=>d.querySelector('summary')?.textContent));
+ const top=window.scrollY;
+ document.getElementById('update-health')?.remove();renderUpdateHealth();
+ for(const d of document.querySelectorAll('.operations-schedule'))d.open=opened.has(d.querySelector('summary')?.textContent);
+ window.scrollTo(0,top);
+}
+setInterval(()=>{renderFreshness();refreshUpdateStatus();},60000);
 
 let companyMemos=[],memoDialog=null,memoCode='',memoEditing=null,memoRequest='',memoBusy=false;
 function memoDate(ts){return new Date(ts).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});}
