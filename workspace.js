@@ -1167,17 +1167,22 @@ function fullMethodRanking(group,feed){
   ?`実行＋株数純減確認 ／ 年次株数 ${row.buyback.shareChangePct}% ／ NC ${row.nc}`
   :`score: ${row.score}${row.bucket?' · '+row.bucket:''}`;
  return {...group,priceDate:feed.priceDate,previousDate:sameDate?group.previousDate:null,
-  rows:rows.map(row=>({code:row.code,name:row.name,detail:detail(row),previousRank:previous.get(row.code)}))};
+  rows:rows.map(row=>({code:row.code,name:row.name,detail:detail(row),previousRank:previous.get(row.code),metric:group.route==='cs'?row.score:group.route==='cand'?row.nc:row.stage}))};
 }
 
+function methodRankingRow(x,index,metric,body){
+ return `<details class="purchase-row method-row" data-method-code="${esc(x.code)}"><summary><span class="purchase-rank">${index+1}<small>位</small></span><span class="purchase-company"><strong>${esc(x.name)}</strong><small>${esc(x.code)}</small></span><span class="method-metric">${esc(metric??'—')}</span></summary><div class="purchase-detail">${body}</div></details>`;
+}
 function methodScreenGroupHTML(g){
  const route=['cand','reb','cs'].includes(g.route)?g.route:null;if(!route)return '';
  const label=route==='cand'?'清原式 · 機械抽出':g.name;
  const kind=route==='reb'?'固定条件の進行順。個社調査による購入推奨順位ではありません。':'機械抽出の順位。個社調査による購入推奨順位ではありません。';
- return `<section class="method-ranking-group"><h2>${esc(label)} · ${g.summaryOnly?'保存分':'全'}${g.rows.length}件</h2><p class="muted">${esc(g.priceDate)} 終値基準 · ${esc(kind)}</p>${g.summaryOnly?'<p class="muted">全件のデータを取得できなかったため、保存分を表示しています。</p>':''}<p>${esc(g.rule)}</p>${g.rows.map((x,i)=>`<details class="card"><summary>${i+1}位 ${esc(x.name)} · ${esc(x.code)}</summary><p>${x.previousRank==null?'比較開始':x.previousRank===i+1?'→ 据置':x.previousRank>i+1?'↑ '+(x.previousRank-i-1):'↓ '+(i+1-x.previousRank)} · 前回 ${esc(g.previousDate||'比較開始')}</p><p>${esc(x.detail)}</p>${notes[x.code]?`<button class="open" data-company="${esc(x.code)}">会社の調査を読む</button>`:''}<p><a href="#discover/scr:${route}">一覧と抽出条件を見る</a></p></details>`).join('')||'<p>現在の候補はありません。</p>'}</section>`;
+ const metricLabel=route==='cs'?'Score':route==='cand'?'NC':'Stage';
+ return `<section class="method-ranking-group"><div class="method-caption">${route==='reb'?'進行順':'機械抽出'} · ${g.rows.length}件${g.summaryOnly?' · 保存分のみ':''}</div><details class="ranking-options"><summary>Details <small>基準日・条件</small></summary><p>${esc(label)} · ${esc(g.priceDate)} 終値基準</p><p>${esc(kind)}</p><p>${esc(g.rule)}</p>${g.summaryOnly?'<p>全件のデータを取得できなかったため、保存分を表示しています。</p>':''}</details><div class="purchase-list-heading"><span>Rank · Company</span><span>${metricLabel}</span></div>${g.rows.map((x,i)=>methodRankingRow(x,i,x.metric,`<p>${x.previousRank==null?'比較開始':x.previousRank===i+1?'→ 据置':x.previousRank>i+1?'↑ '+(x.previousRank-i-1):'↓ '+(i+1-x.previousRank)} · 前回 ${esc(g.previousDate||'比較開始')}</p><p>${esc(x.detail)}</p>${notes[x.code]?`<button class="open" data-company="${esc(x.code)}">会社の調査を読む</button>`:''}<p><a href="#discover/scr:${route}">一覧と抽出条件を見る</a></p>`)).join('')||'<p class="empty">現在の候補はありません。</p>'}</section>`;
 }
 async function renderMethodRankings(){
  const el=document.getElementById('method-rankings');if(!el)return;
+ const selected=['cand','reb','cs'].includes(el.dataset.method)?el.dataset.method:'cand';
  const privateRank=D.kiyoharaRanking;
  const load=async name=>{
   try{
@@ -1191,13 +1196,14 @@ async function renderMethodRankings(){
  if(!el.isConnected)return;
  const bt=feed?.buybackBacktest,stats=bt?.rows?.buyback_and_shrink;
  const evidenceHTML=stats?`<div class="card"><b>清原式＋実行・純減：過去のプラス割合 ${stats.positive_pct.toFixed(2)}% ／ 半年平均利益率 +${stats.mean_pct.toFixed(2)}%</b><p>追加群 ${stats.evaluated}件。追加なし：プラス ${bt.rows.baseline.positive_pct.toFixed(2)}% ／ 平均 +${bt.rows.baseline.mean_pct.toFixed(2)}%。往復費用0.5%後。</p><p>${esc(bt.note)}</p></div>`:'';
- const privateHTML=evidenceHTML+(privateRank?.rows?.length?'<h2>清原式 · 今買うならの個社調査順位</h2>'+`<p class="muted">調査 ${esc(privateRank.date)} · ${esc(privateRank.priceDate)}終値基準<br>${esc(privateRank.scope)}</p><p class="muted">${esc(privateRank.caution)}</p><p>個社調査の比較順位を固定表示。機械判定で並び替えません。</p><p>${esc(privateRank.definitions||"")}</p>`+kiyoharaEvaluatedRows(privateRank.rows,feed,privateRank.orderPolicy).map((x,i)=>`<details class="card"><summary>${i+1}位 ${esc(x.name)} · ${esc(x.code)} · ${esc(x.status||"")}</summary><p>${esc(x.detail)}</p><p>${esc(x.facts||"")}</p><p>${esc(kiyoharaEvidenceText(x.buyback))}</p><p>3か月 ${x.short_3m==null?"採点保留":x.short_3m+"/10"} · 12か月 ${x.long_12m==null?"採点保留":x.long_12m+"/10"} · 根拠 ${esc(x.evidence_confidence)}</p><p>${esc(x.reason)}</p><p><b>反証</b> ${esc(x.counter)}</p><p><b>次の確認</b> ${esc(x.next)}</p><p>個社調査による裁量比較。NC順・点数順ではありません。</p><button class="open" data-company="${esc(x.code)}">会社の調査を読む</button></details>`).join(''):'');
- el.innerHTML=privateHTML;
+ const financialNote=feed?.valuationMethod?`<p>清原式の分割・開示基準を修正済み。${esc(feed.financialNote)} 旧20年検証は成績採用を停止しています。</p>`:'';
+ const privateHTML=privateRank?.rows?.length?`<div class="method-caption">個社調査順位 · ${privateRank.rows.length}社</div><details class="ranking-options"><summary>Details <small>基準日・調査・注意点</small></summary><p>調査 ${esc(privateRank.date)} · ${esc(privateRank.priceDate)}終値基準</p><p>${esc(privateRank.scope)}</p><p>${esc(privateRank.caution)}</p><p>個社調査の比較順位を固定表示。機械判定で並び替えません。</p><p>${esc(privateRank.definitions||'')}</p>${financialNote}${evidenceHTML}</details><div class="purchase-list-heading"><span>Rank · Company</span><span>Status</span></div>`+kiyoharaEvaluatedRows(privateRank.rows,feed,privateRank.orderPolicy).map((x,i)=>methodRankingRow(x,i,x.status,`<p>${esc(x.detail)}</p><p>${esc(x.facts||'')}</p><p>${esc(kiyoharaEvidenceText(x.buyback))}</p><p>3か月 ${x.short_3m==null?'採点保留':x.short_3m+'/10'} · 12か月 ${x.long_12m==null?'採点保留':x.long_12m+'/10'} · 根拠 ${esc(x.evidence_confidence)}</p><p>${esc(x.reason)}</p><p><b>反証</b> ${esc(x.counter)}</p><p><b>次の確認</b> ${esc(x.next)}</p><p>個社調査による裁量比較。NC順・点数順ではありません。</p><button class="open" data-company="${esc(x.code)}">会社の調査を読む</button>`)).join(''):'<p class="empty">清原式の個社調査順位は未同期です。更新状況から同期を確認してください。</p>';
  const inputs={cand:feed,reb:rebound,cs:canslim};
- el.innerHTML=privateHTML+(Array.isArray(ranking?.groups)?ranking.groups.filter(group=>Object.hasOwn(inputs,group.route))
+ const screenHTML=Array.isArray(ranking?.groups)?ranking.groups.filter(group=>group.route===selected)
   .map(group=>methodScreenGroupHTML(fullMethodRanking(group,inputs[group.route]))).join('')
-  :'<p>スクリーニング順位は取得できませんでした。</p>');
- if(el.isConnected&&feed?.valuationMethod)el.insertAdjacentHTML('afterbegin',`<p class="muted">清原式の分割・開示基準を修正済み。${esc(feed.financialNote)} 旧20年検証は成績採用を停止しています。</p>`);
+  :'';
+ const screen=screenHTML||'<p class="empty">スクリーニング順位は取得できませんでした。</p>';
+ el.innerHTML=selected==='cand'?privateHTML+`<details class="method-screen-more"><summary>Screen <small>機械抽出・条件・過去検証</small></summary>${!privateRank?.rows?.length?financialNote+evidenceHTML:''}${screen}</details>`:screen;
 }
 
 // Only the authenticated Invnote child can retrieve private archive objects.
