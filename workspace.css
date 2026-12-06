@@ -1199,3 +1199,14 @@ main:has(.company-list) .list-help[open]>summary::before{content:"−"}
 .proposal-changes>summary{font-size:16px;cursor:pointer}.proposal-change-list>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line,#78879533)}
 .proposal-change-list b,.proposal-change-list strong{font-size:14px;font-weight:550}.proposal-change-list p{grid-column:1/-1;margin:0;font-size:13px}
 .proposal-plan p,.proposal-plan li{overflow-wrap:anywhere}.proposal-changes li{margin:10px 0}
+.proposal-sector{border-top:1px solid var(--line,#78879555);padding:16px 0}
+.proposal-sector>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}
+.proposal-sector>summary>span{min-width:0}.proposal-sector>summary b{font-size:17px;font-weight:550}
+.proposal-sector>summary small{display:block;font-size:12px;color:var(--sub);margin-top:4px}
+.proposal-sector>summary>strong{font-size:25px;font-weight:550;white-space:nowrap}.proposal-sector>summary>strong small{display:inline;font-size:12px;margin-left:3px}
+.proposal-sector>p{font-size:13px}.proposal-choice{color:var(--read-gold,var(--ink));border-left:2px solid currentColor;padding-left:10px}
+.proposal-candidate{margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--line,#78879555)}
+.proposal-candidate>summary{cursor:pointer;list-style:none}.proposal-candidate>summary>b{font-size:16px;font-weight:550}
+.proposal-candidate>summary>small,.proposal-comparison{display:block;font-size:12px;margin-top:5px;color:var(--sub)}
+.proposal-tier{display:inline-block;font-size:11px;border:1px solid var(--line);padding:1px 6px;margin-right:8px;color:var(--read-blue,var(--ink))}
+.proposal-sector summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}

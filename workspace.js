@@ -460,7 +460,7 @@ function validPortfolioProposal(p){
  const text=x=>typeof x==='string'&&x.trim().length>0&&x.length<12000;
  const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x);
  const weight=x=>Number.isFinite(x)&&x>=0&&x<=100;
- if(!p||p.schema!==1||!day(p.asOf)||!day(p.priceDate)||!text(p.title)||!text(p.method)||!text(p.scope)||!text(p.changeReason))return false;
+ if(!p||![1,2].includes(p.schema)||!day(p.asOf)||!day(p.priceDate)||!text(p.title)||!text(p.method)||!text(p.scope)||!text(p.changeReason))return false;
  if(!Array.isArray(p.rows)||p.rows.length!==7||!weight(p.cashWeight)||!weight(p.previousCashWeight))return false;
  if(!Array.isArray(p.cautions)||!p.cautions.length||!p.cautions.every(text)||!Array.isArray(p.previousRows)||p.previousRows.length!==7)return false;
  const seen=new Set(),old=new Set();
@@ -472,18 +472,46 @@ function validPortfolioProposal(p){
   seen.add(r.code);
  }
  for(const r of p.previousRows){if(!r||!/^\d{4}$/.test(r.code)||old.has(r.code)||!text(r.name)||!text(r.reason)||!weight(r.weight)||r.weight<=0)return false;old.add(r.code);}
+ if(p.schema===2){
+  if(!day(p.rankAsOf)||!text(p.groupBasis)||!Array.isArray(p.groups)||p.groups.length!==7||!Array.isArray(p.alternatives)||!Array.isArray(p.revisionChanges)||!p.revisionChanges.length||!p.revisionChanges.every(text))return false;
+  const candidates=new Map(p.rows.map(r=>[r.code,r]));
+  for(const r of p.alternatives){
+   if(!r||!/^\d{4}$/.test(r.code)||candidates.has(r.code)||!['name','demand','reason','watch'].every(k=>text(r[k]))||![r.price,r.fairValue].every(v=>Number.isFinite(v)&&v>0))return false;
+   if(!['eps','per'].every(k=>Array.isArray(r[k])&&r[k].length===2&&r[k].every(v=>Number.isFinite(v)&&v>0)&&r[k][0]<=r[k][1]))return false;
+   if(Math.abs(r.fairValue-((r.eps[0]+r.eps[1])/2)*((r.per[0]+r.per[1])/2))>0.01)return false;
+   candidates.set(r.code,r);
+  }
+  if(![...candidates.values()].every(r=>Number.isInteger(r.buy50Rank)&&r.buy50Rank>0&&r.buy50Rank<=p.rankUniverse)||!Number.isInteger(p.rankUniverse)||p.rankUniverse<7)return false;
+  const assigned=new Set(),ids=new Set();
+  for(const g of p.groups){
+   if(!g||!text(g.id)||ids.has(g.id)||!text(g.label)||!text(g.reason)||!weight(g.weight)||g.weight<=0||!Array.isArray(g.recommended)||g.recommended.length<1||!Array.isArray(g.reserves))return false;
+   ids.add(g.id);
+   for(const c of [...g.recommended,...g.reserves]){if(!candidates.has(c)||assigned.has(c))return false;assigned.add(c);}
+   const representatives=p.rows.filter(r=>g.recommended.includes(r.code));
+   if(representatives.length!==1||representatives[0].weight!==g.weight)return false;
+   if(g.reserves.some(c=>p.rows.some(r=>r.code===c)))return false;
+  }
+  if(assigned.size!==candidates.size||Math.abs(p.groups.reduce((s,g)=>s+g.weight,0)+p.cashWeight-100)>1e-8)return false;
+ }
  return Math.abs(p.rows.reduce((s,r)=>s+r.weight,0)+p.cashWeight-100)<1e-8&&Math.abs(p.previousRows.reduce((s,r)=>s+r.weight,0)+p.previousCashWeight-100)<1e-8;
 }
 function portfolioProposalHTML(p){
  if(!validPortfolioProposal(p))return '<section class="workspace-setting"><h2>配分案は未同期です</h2><p>登録済みの保存先から研究データを同期すると表示されます。</p><button class="action" data-proposal-sync>今すぐ同期</button></section>';
+ if(p.schema===2)return portfolioGroupedHTML(p);
  const num=n=>n.toLocaleString('ja-JP',{maximumFractionDigits:1}),pct=n=>(n>0?'＋':n<0?'−':'')+Math.abs(n).toFixed(1)+'％';
  const old=Object.fromEntries(p.previousRows.map(r=>[r.code,r]));
  const all=[...p.rows.map(r=>({...r,previous:old[r.code]?.weight||0,change:old[r.code]?.reason||r.reason})),...p.previousRows.filter(r=>!p.rows.some(n=>n.code===r.code)).map(r=>({...r,previous:r.weight,weight:0,change:r.reason}))];
  return `<section class="proposal-plan"><div class="proposal-heading"><span class="eyebrow">MODEL PORTFOLIO</span><h2>${esc(p.title)}</h2><p>案の作成 ${esc(p.asOf)} · 株価基準 ${esc(p.priceDate)}</p><p>${esc(p.scope)}</p></div><div class="proposal-totals"><div><small>株式 · ${p.rows.length}銘柄</small><strong>${num(100-p.cashWeight)}％</strong></div><div><small>現金</small><strong>${num(p.cashWeight)}％</strong></div></div><p class="muted">${esc(p.method)}</p><div class="proposal-list">${p.rows.map(r=>`<details class="proposal-company"><summary><span><b>${esc(r.name)}</b><small>${esc(r.code)} · ${esc(r.demand)}</small></span><strong>${num(r.weight)}<small>％</small></strong></summary><div class="proposal-price"><span>基準株価 <b>${num(r.price)}円</b></span><span>比較価値 <b>${num(Math.round(r.fairValue))}円</b></span><span>価格差 <b>${pct((r.fairValue/r.price-1)*100)}</b></span></div><div class="proposal-detail"><h3>選んだ理由</h3><p>${esc(r.reason)}</p><h3>確認する前提</h3><p>${esc(r.watch)}</p><p class="muted">2027暦年EPS ${r.eps.map(num).join('〜')}円 × 通常PER ${r.per.map(num).join('〜')}倍。比較価値はそれぞれの中央から計算。</p><a class="action" href="#company/${esc(r.code)}">会社の詳細</a></div></details>`).join('')}</div><details class="proposal-changes" open><summary>前の案からの変更</summary><p>${esc(p.changeReason)}</p><div class="proposal-change-list">${all.map(r=>`<div><b>${esc(r.name)}</b><strong>${num(r.previous)}％ → ${num(r.weight)}％</strong><p>${esc(r.change)}</p></div>`).join('')}<div><b>現金</b><strong>${num(p.previousCashWeight)}％ → ${num(p.cashWeight)}％</strong><p>現値で評価余地のある候補へ5ポイントを配分。</p></div></div></details><details class="proposal-changes"><summary>この案の前提と注意点</summary><ul>${p.cautions.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details><p class="muted">価格と評価は作成時点の記録です。最新の比較は <a href="#ranking/candidates">Buy 50</a> へ。株価更新だけで配分案を変更することはありません。</p></section>`;
 }
 function portfolioProposalPage(){
- app.innerHTML=title('PORTFOLIO','7銘柄の配分案','選定理由・価格の前提・前案との差を確認します。')+'<p><a class="action" href="#today/inv:vPf">実際の保有へ</a></p>'+portfolioProposalHTML(D.portfolioProposal);
+ app.innerHTML=title('PORTFOLIO','セクター別の配分案','配分を確認し、各枠の推奨候補から銘柄を選びます。')+'<p><a class="action" href="#today/inv:vPf">実際の保有へ</a></p>'+portfolioProposalHTML(D.portfolioProposal);
  app.querySelector('[data-proposal-sync]')?.addEventListener('click',syncWorkspace);
+}
+function portfolioGroupedHTML(p){
+ const n=x=>x.toLocaleString('ja-JP',{maximumFractionDigits:1}),pct=x=>(x>=0?'＋':'−')+Math.abs(x).toFixed(1)+'％';
+ const rows=Object.fromEntries([...p.rows,...p.alternatives].map(r=>[r.code,r]));
+ const candidate=(c,reserve)=>{const r=rows[c];return `<details class="proposal-candidate"><summary><span class="proposal-tier">${reserve?'次点':'推奨候補'}</span><b>${esc(r.name)}</b><small>${esc(c)} · ${esc(r.demand)}</small><span class="proposal-comparison">価格差 ${pct((r.fairValue/r.price-1)*100)} · Buy 50参照 ${r.buy50Rank}位</span></summary><div class="proposal-detail"><div class="proposal-price"><span>基準株価 <b>${n(r.price)}円</b></span><span>比較価値 <b>${n(Math.round(r.fairValue))}円</b></span></div><h3>${reserve?'次点とした理由':'選ぶ理由'}</h3><p>${esc(r.reason)}</p><h3>確認する前提</h3><p>${esc(r.watch)}</p><p class="muted">2027暦年EPS ${r.eps.map(n).join('〜')}円 · 通常PER ${r.per.map(n).join('〜')}倍</p><a class="action" href="#company/${esc(c)}">会社の詳細</a></div></details>`;};
+ return `<section class="proposal-plan"><div class="proposal-heading"><span class="eyebrow">SECTOR ALLOCATION</span><h2>${esc(p.title)}</h2><p>案の作成 ${esc(p.asOf)} · 株価基準 ${esc(p.priceDate)}</p><p>${esc(p.scope)}</p></div><div class="proposal-totals"><div><small>株式 · 各枠から1社で7銘柄</small><strong>${n(100-p.cashWeight)}％</strong></div><div><small>現金</small><strong>${n(p.cashWeight)}％</strong></div></div><p class="muted">${esc(p.groupBasis)}</p><div class="proposal-groups">${p.groups.map(g=>`<details class="proposal-sector" ${g.recommended.length>1?'open':''}><summary><span><b>${esc(g.label)}</b><small>${g.recommended.map(c=>esc(rows[c].name)).join(' ／ ')}</small></span><strong>${n(g.weight)}<small>％</small></strong></summary><p class="proposal-choice">${g.recommended.length>1?`推奨候補のどちらか1社で合計${n(g.weight)}％。各社に${n(g.weight)}％ずつではありません。`:`この枠の推奨候補を${n(g.weight)}％。`}</p><p>${esc(g.reason)}</p>${g.recommended.map(c=>candidate(c,false)).join('')}${g.reserves.length?'<p class="muted">次点は現在の配分に含めません。採用する場合はこの枠の入れ替えとして再評価します。</p>'+g.reserves.map(c=>candidate(c,true)).join(''):''}</details>`).join('')}</div><p class="muted">Buy 50参照順位：${esc(p.rankAsOf)}保存、${p.rankUniverse}社、株価${esc(p.priceDate)}。価格差の順とPFでの採用優先度は別です。「どちらでも」は収益やリスクが同じという意味ではありません。</p><details class="proposal-changes" open><summary>直前の7銘柄案からの変更</summary><ul>${p.revisionChanges.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details><details class="proposal-changes"><summary>銀行を含めた旧案からの変更</summary><p>${esc(p.changeReason)}</p><div class="proposal-change-list">${p.previousRows.filter(r=>!p.rows.some(x=>x.code===r.code)).map(r=>`<div><b>${esc(r.name)}</b><strong>${n(r.weight)}％ → 0％</strong><p>${esc(r.reason)}</p></div>`).join('')}${p.rows.filter(r=>!p.previousRows.some(x=>x.code===r.code)).map(r=>`<div><b>${esc(r.name)}</b><strong>0％ → ${n(r.weight)}％</strong></div>`).join('')}<div><b>現金</b><strong>${n(p.previousCashWeight)}％ → ${n(p.cashWeight)}％</strong></div></div></details><details class="proposal-changes"><summary>評価方法・前提・注意点</summary><p>${esc(p.method)}</p><ul>${p.cautions.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details><p class="muted">最新の比較は <a href="#ranking/candidates">Buy 50</a> へ。株価更新だけで、この配分や候補の位置づけを自動変更しません。</p></section>`;
 }
 
 function replaceResearch(d){
