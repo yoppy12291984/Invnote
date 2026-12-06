@@ -345,7 +345,7 @@ nav[aria-label="メインナビゲーション"][hidden]{display:none!important}
 
 
 .company-facts{margin:16px 0;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.company-facts-main{display:flex;flex-wrap:wrap;gap:12px 28px}.company-facts-main>span{display:grid;gap:4px;font-size:12px}.company-facts-main strong{font-size:19px;font-weight:600}.company-index-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.company-index-tags>span{font-size:11px;border:1px solid var(--line);border-radius:5px;padding:4px 7px}.company-facts details{font-size:12px;color:var(--muted)}.company-facts details summary{cursor:pointer}.company-facts details p{font-size:12px;margin:8px 0}
+.company-facts-main{display:flex;flex-wrap:wrap;gap:12px 28px}.company-facts-main>span{display:grid;gap:4px;font-size:12px}.company-facts-main strong{font-size:19px;font-weight:600}.company-index-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.company-index-tags>span{font-size:11px;border:1px solid var(--line);border-radius:5px;padding:4px 7px}.company-facts details{font-size:12px;color:var(--sub)}.company-facts details summary{cursor:pointer}.company-facts details p{font-size:12px;margin:8px 0}
 
 
 /* Prominent date dividers in News and Archive. */
@@ -1170,7 +1170,7 @@ main:has(.company-list) .list-help[open]>summary::before{content:"−"}
 @media(max-width:360px){.purchase-board .purchase-row>summary{grid-template-columns:24px minmax(0,1fr) 76px;column-gap:6px;padding-inline:7px}}
 
 /* Common-period Buy 50: keep assumptions readable on narrow screens. */
-.purchase-period{font-size:12px;line-height:1.65;color:var(--muted);margin:8px 0 12px;overflow-wrap:anywhere}
+.purchase-period{font-size:12px;line-height:1.65;color:var(--sub);margin:8px 0 12px;overflow-wrap:anywhere}
 .purchase-assumptions{padding-left:20px;margin:8px 0 16px;line-height:1.8}
 .purchase-assumptions li{margin:6px 0}
 .purchase-sources ul{padding-left:18px}.purchase-sources li,.purchase-sources p{overflow-wrap:anywhere;font-size:12px}
@@ -1261,3 +1261,23 @@ main:has(.company-list) .list-help[open]>summary::before{content:"−"}
 .proposal-candidate>summary>small,.proposal-comparison{display:block;font-size:12px;margin-top:5px;color:var(--sub)}
 .proposal-tier{display:inline-block;font-size:11px;border:1px solid var(--line);padding:1px 6px;margin-right:8px;color:var(--read-blue,var(--ink))}
 .proposal-sector summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+/* Allocation: private qualitative attributes, collapsed until requested. */
+.proposal-sector>summary .proposal-group-names{min-width:0;flex:1}
+.proposal-name{display:block;min-width:0}
+.proposal-name+.proposal-name{margin-top:6px}
+.proposal-sector>summary .proposal-name b{font-size:14px;overflow-wrap:anywhere}
+.proposal-sector>summary .proposal-name small{font-size:11px;font-weight:400;color:var(--sub)}
+.proposal-sector>summary>strong{flex-shrink:0;margin-left:12px}
+.proposal-attributes-overview{margin:0 0 8px;padding:6px 0}
+.proposal-attributes-overview summary small,.proposal-attributes summary small{font-size:11px;color:var(--sub);font-weight:400}
+.proposal-attributes-overview p,.proposal-attributes-overview a,.proposal-attributes p,.proposal-attributes li{font-size:12px;line-height:1.65}
+.proposal-exposures>div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:5px 0;font-size:12px}
+.proposal-attributes dl{margin:8px 0}
+.proposal-attributes dl>div{padding:7px 0;border-bottom:1px solid var(--line)}
+.proposal-attributes dt{font-size:11px;color:var(--sub)}
+.proposal-attributes dd{font-size:12px;margin:3px 0 0;line-height:1.6}
+.proposal-attributes .proposal-changes{margin:6px 0;padding:6px 0}
+.proposal-attributes .proposal-phase{margin:9px 0;font-size:12px}
+.proposal-phase p{margin:3px 0}
+.proposal-attributes a{overflow-wrap:anywhere}
