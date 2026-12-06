@@ -1281,3 +1281,36 @@ main:has(.company-list) .list-help[open]>summary::before{content:"−"}
 .proposal-attributes .proposal-phase{margin:9px 0;font-size:12px}
 .proposal-phase p{margin:3px 0}
 .proposal-attributes a{overflow-wrap:anywhere}
+
+/* Allocation pie: no raw private annotations or portfolio values in public assets. */
+.allocation-chart{margin:0 0 12px;padding:8px 0 10px;border-bottom:1px solid var(--line)}
+.allocation-chart-controls{display:flex;align-items:center;gap:5px;margin-bottom:12px}
+.allocation-chart-controls button{font:inherit;font-size:12px;padding:5px 10px;border:1px solid transparent;background:transparent;color:var(--sub);border-radius:3px;cursor:pointer}
+.allocation-chart-controls button[aria-pressed=true]{background:var(--paper);border-color:var(--line);color:var(--ink)}
+.allocation-chart-controls small{font-size:10px;color:var(--sub);margin-left:auto}
+.allocation-chart-body{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:center}
+.allocation-donut{position:relative;width:132px;height:132px}
+.allocation-donut svg{display:block;width:100%;height:100%}
+.allocation-donut circle{stroke:var(--slice)}
+.allocation-donut-center{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;pointer-events:none}
+.allocation-donut-center b{font-size:14px;font-weight:600}
+.allocation-donut-center small{font-size:10px;color:var(--sub);margin-top:3px}
+.allocation-chart-legend{min-width:0}
+.allocation-chart-legend details{border-bottom:1px solid var(--line);padding:6px 0}
+.allocation-chart-legend summary{display:grid;grid-template-columns:7px minmax(0,1fr) auto;gap:6px;align-items:center;list-style:none;cursor:pointer;font-size:11px;line-height:1.4}
+.allocation-chart-legend summary::-webkit-details-marker{display:none}
+.allocation-chart-legend b{font-size:13px;font-weight:550;white-space:nowrap}
+.allocation-chart-legend p{font-size:11px;line-height:1.6;margin:6px 0;color:var(--sub);overflow-wrap:anywhere}
+.allocation-key{width:7px;height:7px;border-radius:50%;background:var(--slice)}
+.allocation-chart-basis{margin-top:8px;font-size:11px;color:var(--sub)}
+.allocation-chart-basis summary{cursor:pointer}.allocation-chart-basis p{font-size:11px;line-height:1.6;margin:6px 0}
+.allocation-chart summary:focus-visible,.allocation-chart button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.allocation-color-attack,.allocation-color-demand0{--slice:#537dad}
+.allocation-color-defensive,.allocation-color-demand3{--slice:#45968a}
+.allocation-color-market,.allocation-color-demand4{--slice:#af9460}
+.allocation-color-cash{--slice:#76818d}
+.allocation-color-unknown{--slice:#a38195}
+.allocation-color-demand1{--slice:#8977af}.allocation-color-demand2{--slice:#508fa9}.allocation-color-demand5{--slice:#a38195}
+@media(max-width:360px){.allocation-chart-body{grid-template-columns:108px minmax(0,1fr);gap:10px}.allocation-donut{width:108px;height:108px}.allocation-donut-center b{font-size:12px}.allocation-donut-center small{font-size:9px}.allocation-chart-legend summary{font-size:10px}.allocation-chart-legend b{font-size:12px}}
+
+.allocation-donut-center b{max-width:72%;text-align:center;line-height:1.2}.allocation-donut-center small{max-width:75%;text-align:center;line-height:1.25}

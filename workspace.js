@@ -514,6 +514,7 @@ function portfolioProposalHTML(p){
 function portfolioProposalPage(){
  app.innerHTML=title('PORTFOLIO','セクター別の配分案','配分を確認し、各枠の推奨候補から銘柄を選びます。')+portfolioProposalHTML(D.portfolioProposal);
  app.querySelector('[data-proposal-sync]')?.addEventListener('click',syncWorkspace);
+ bindPortfolioChart(D.portfolioProposal);
 }
 
 function validPortfolioAttributes(p){
@@ -534,6 +535,40 @@ function portfolioAttributeWeights(p){
   return {...b,min,max};
  });
 }
+// Display-only grouping of the already synced qualitative business attributes.
+function portfolioChartData(p,mode='style'){
+ const a=p.attributes;if(!a)return null;
+ const style=[{id:'attack',label:'Cyclical / Growth',color:'attack'},{id:'defensive',label:'Defensive',color:'defensive'},{id:'market',label:'Market-linked',color:'market'}];
+ const mapping={training:'attack',consumer:'attack',investment:'attack',defensive:'defensive',market:'market'};
+ const groups=mode==='demand'?a.buckets.map((b,i)=>({...b,label:({training:'Corporate budgets',consumer:'Consumer & brands',defensive:'Healthcare',investment:'Capex & components',market:'Market activity'})[b.id]||'Other demand',color:'demand'+(i%6)})):style;
+ const slices=[...groups.map(g=>({...g,value:0,companies:[]})),{id:'cash',label:'Cash',color:'cash',value:p.cashWeight,companies:[]},{id:'unknown',label:'Unclassified',color:'unknown',value:0,companies:[]}];
+ for(const r of p.rows){
+  const bucket=a.profiles[r.code]?.bucket,id=mode==='demand'?bucket:mapping[bucket];
+  const slice=slices.find(s=>s.id===id)||slices.find(s=>s.id==='unknown');
+  slice.value+=r.weight;slice.companies.push({name:r.name,weight:r.weight});
+ }
+ const get=id=>slices.find(s=>s.id===id)?.value||0;
+ const stance=mode==='demand'?'Demand mix':get('unknown')>0?'Unclassified':get('attack')>50?'Offensive':get('defensive')+get('cash')>50?'Defensive':'Balanced';
+ return {slices:slices.filter(s=>s.value>0),stance,attack:get('attack'),defensive:get('defensive'),cash:get('cash'),unknown:get('unknown')};
+}
+function portfolioChartHTML(p,mode='style'){
+ const data=portfolioChartData(p,mode);if(!data)return '';
+ const fmt=n=>Number(n.toFixed(2)).toLocaleString('en-US');
+ let offset=0;
+ const segments=data.slices.map(s=>{const arc=`<circle class="allocation-color-${s.color}" cx="60" cy="60" r="48" pathLength="100" stroke-dasharray="${s.value} ${100-s.value}" stroke-dashoffset="${-offset}"/>`;offset+=s.value;return arc;}).join('');
+ const description=data.slices.map(s=>s.label+' '+fmt(s.value)+'%').join(', ');
+ const main=mode==='style'?data.stance:'Demand mix';
+ const sub=mode==='style'&&data.attack>50?fmt(data.attack)+'% cyclical':mode==='style'&&data.defensive+data.cash>50?fmt(data.defensive+data.cash)+'% incl. cash':'100% allocated';
+ return `<section class="allocation-chart" aria-label="Portfolio allocation by attribute"><div class="allocation-chart-controls" role="group" aria-label="Chart view"><button type="button" data-proposal-chart-mode="style" aria-pressed="${mode==='style'}">Style</button><button type="button" data-proposal-chart-mode="demand" aria-pressed="${mode==='demand'}">Demand</button><small>Model · incl. cash</small></div><div class="allocation-chart-body"><div class="allocation-donut"><svg viewBox="0 0 120 120" role="img" aria-label="${esc(description)}"><title>${esc(description)}</title><g transform="rotate(-90 60 60)" fill="none" stroke-width="16">${segments}</g></svg><div class="allocation-donut-center" aria-hidden="true"><b>${esc(main)}</b><small>${esc(sub)}</small></div></div><div class="allocation-chart-legend">${data.slices.map(s=>`<details><summary><span class="allocation-key allocation-color-${s.color}"></span><span>${esc(s.label)}</span><b>${fmt(s.value)}%</b></summary><p>${s.companies.length?s.companies.map(r=>esc(r.name)+' '+fmt(r.weight)+'%').join(' / '):'Cash allocation'}</p></details>`).join('')}</div></div><details class="allocation-chart-basis"><summary>Basis & definitions</summary><p>Based on one saved company per allocation slot. Alternatives and reserves are excluded. Open a legend item to see its companies.</p><p>Style: corporate budgets, consumption and capital investment are grouped as Cyclical / Growth; healthcare as Defensive; trading activity as Market-linked. Cash and Unclassified remain separate.</p><p>Offensive means Cyclical / Growth exceeds 50% of the total. Defensive means Defensive plus Cash exceeds 50%; otherwise, Balanced. Any unclassified allocation suspends the label. This is a qualitative business mix, not a measure of drawdown protection or investment performance.</p></details></section>`;
+}
+function bindPortfolioChart(p){
+ const host=app.querySelector('[data-proposal-chart]');if(!host)return;
+ host.addEventListener('click',e=>{const button=e.target.closest('[data-proposal-chart-mode]');if(!button||!host.contains(button))return;
+  const mode=button.dataset.proposalChartMode;if(!['style','demand'].includes(mode))return;
+  host.innerHTML=portfolioChartHTML(p,mode);host.querySelector(`[data-proposal-chart-mode="${mode}"]`)?.focus({preventScroll:true});
+ });
+}
+
 function portfolioAttributeOverview(p){
  if(!p.attributes)return '';
  const a=p.attributes;
@@ -549,7 +584,7 @@ function portfolioGroupedHTML(p){
  const n=x=>x.toLocaleString('ja-JP',{maximumFractionDigits:1}),pct=x=>(x>=0?'＋':'−')+Math.abs(x).toFixed(1)+'％';
  const rows=Object.fromEntries([...p.rows,...p.alternatives].map(r=>[r.code,r]));
  const candidate=(c,reserve)=>{const r=rows[c];return `<details class="proposal-candidate"${p.attributes&&!reserve?' open':''}><summary><span class="proposal-tier">${reserve?'次点':'推奨候補'}</span><b>${esc(r.name)}</b><small>${esc(c)} · ${esc(r.demand)}</small><span class="proposal-comparison">価格差 ${pct((r.fairValue/r.price-1)*100)} · Buy 50参照 ${r.buy50Rank}位</span></summary><div class="proposal-detail">${portfolioAttributeHTML(p,c)}<div class="proposal-price"><span>基準株価 <b>${n(r.price)}円</b></span><span>比較価値 <b>${n(Math.round(r.fairValue))}円</b></span></div><h3>${reserve?'次点とした理由':'選ぶ理由'}</h3><p>${esc(r.reason)}</p><h3>確認する前提</h3><p>${esc(r.watch)}</p><p class="muted">2027暦年EPS ${r.eps.map(n).join('〜')}円 · 通常PER ${r.per.map(n).join('〜')}倍</p><a class="action" href="#company/${esc(c)}">会社の詳細</a></div></details>`;};
- return `<section class="proposal-plan"><details class="ranking-options proposal-info"><summary>Info <small>基準日・配分の考え方</small></summary><span class="eyebrow">SECTOR ALLOCATION</span><h2>${esc(p.title)}</h2><p>案の作成 ${esc(p.asOf)} · 株価基準 ${esc(p.priceDate)}</p><p>${esc(p.scope)}</p><p>各枠から1社で7銘柄。</p><p>${esc(p.groupBasis)}</p></details><div class="proposal-totals"><div><small>株式</small><strong>${n(100-p.cashWeight)}％</strong></div><div><small>現金</small><strong>${n(p.cashWeight)}％</strong></div></div>${portfolioAttributeOverview(p)}<div class="proposal-groups">${p.groups.map(g=>`<details class="proposal-sector"><summary><span class="proposal-group-names">${p.attributes?g.recommended.map(c=>`<span class="proposal-name"><b>${esc(rows[c].name)}</b><small>${p.attributes.profiles[c].tags.map(esc).join(' · ')}${g.recommended.length>1?' · どちらか1社':''}</small></span>`).join(''):`<b>${esc(g.label)}</b><small>${g.recommended.length>1?'どちらか1社 · ':''}${g.recommended.map(c=>esc(rows[c].name)).join(' ／ ')}</small>`}</span><strong>${n(g.weight)}<small>％</small></strong></summary><p class="proposal-choice">${esc(g.label)} · ${g.recommended.length>1?`推奨候補のどちらか1社で合計${n(g.weight)}％。各社に${n(g.weight)}％ずつではありません。`:`この枠の推奨候補を${n(g.weight)}％。`}</p><p>${esc(g.reason)}</p>${g.recommended.map(c=>candidate(c,false)).join('')}${g.reserves.length?'<p class="muted">次点は現在の配分に含めません。採用する場合はこの枠の入れ替えとして再評価します。</p>'+g.reserves.map(c=>candidate(c,true)).join(''):''}</details>`).join('')}</div><p class="muted">Buy 50参照順位：${esc(p.rankAsOf)}保存、${p.rankUniverse}社、株価${esc(p.priceDate)}。価格差の順とPFでの採用優先度は別です。「どちらでも」は収益やリスクが同じという意味ではありません。</p><details class="proposal-changes"><summary>直前の7銘柄案からの変更</summary><ul>${p.revisionChanges.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details><details class="proposal-changes"><summary>銀行を含めた旧案からの変更</summary><p>${esc(p.changeReason)}</p><div class="proposal-change-list">${p.previousRows.filter(r=>!p.rows.some(x=>x.code===r.code)).map(r=>`<div><b>${esc(r.name)}</b><strong>${n(r.weight)}％ → 0％</strong><p>${esc(r.reason)}</p></div>`).join('')}${p.rows.filter(r=>!p.previousRows.some(x=>x.code===r.code)).map(r=>`<div><b>${esc(r.name)}</b><strong>0％ → ${n(r.weight)}％</strong></div>`).join('')}<div><b>現金</b><strong>${n(p.previousCashWeight)}％ → ${n(p.cashWeight)}％</strong></div></div></details><details class="proposal-changes"><summary>評価方法・前提・注意点</summary><p>${esc(p.method)}</p><ul>${p.cautions.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details><p class="muted">最新の比較は <a href="#ranking/candidates">Buy 50</a> へ。株価更新だけで、この配分や候補の位置づけを自動変更しません。</p></section>`;
+ return `<section class="proposal-plan"><details class="ranking-options proposal-info"><summary>Info <small>基準日・配分の考え方</small></summary><span class="eyebrow">SECTOR ALLOCATION</span><h2>${esc(p.title)}</h2><p>案の作成 ${esc(p.asOf)} · 株価基準 ${esc(p.priceDate)}</p><p>${esc(p.scope)}</p><p>各枠から1社で7銘柄。</p><p>${esc(p.groupBasis)}</p></details>${p.attributes?`<div data-proposal-chart>${portfolioChartHTML(p)}</div>`:`<div class="proposal-totals"><div><small>株式</small><strong>${n(100-p.cashWeight)}％</strong></div><div><small>現金</small><strong>${n(p.cashWeight)}％</strong></div></div>`}${portfolioAttributeOverview(p)}<div class="proposal-groups">${p.groups.map(g=>`<details class="proposal-sector"><summary><span class="proposal-group-names">${p.attributes?g.recommended.map(c=>`<span class="proposal-name"><b>${esc(rows[c].name)}</b><small>${p.attributes.profiles[c].tags.map(esc).join(' · ')}${g.recommended.length>1?' · どちらか1社':''}</small></span>`).join(''):`<b>${esc(g.label)}</b><small>${g.recommended.length>1?'どちらか1社 · ':''}${g.recommended.map(c=>esc(rows[c].name)).join(' ／ ')}</small>`}</span><strong>${n(g.weight)}<small>％</small></strong></summary><p class="proposal-choice">${esc(g.label)} · ${g.recommended.length>1?`推奨候補のどちらか1社で合計${n(g.weight)}％。各社に${n(g.weight)}％ずつではありません。`:`この枠の推奨候補を${n(g.weight)}％。`}</p><p>${esc(g.reason)}</p>${g.recommended.map(c=>candidate(c,false)).join('')}${g.reserves.length?'<p class="muted">次点は現在の配分に含めません。採用する場合はこの枠の入れ替えとして再評価します。</p>'+g.reserves.map(c=>candidate(c,true)).join(''):''}</details>`).join('')}</div><p class="muted">Buy 50参照順位：${esc(p.rankAsOf)}保存、${p.rankUniverse}社、株価${esc(p.priceDate)}。価格差の順とPFでの採用優先度は別です。「どちらでも」は収益やリスクが同じという意味ではありません。</p><details class="proposal-changes"><summary>直前の7銘柄案からの変更</summary><ul>${p.revisionChanges.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details><details class="proposal-changes"><summary>銀行を含めた旧案からの変更</summary><p>${esc(p.changeReason)}</p><div class="proposal-change-list">${p.previousRows.filter(r=>!p.rows.some(x=>x.code===r.code)).map(r=>`<div><b>${esc(r.name)}</b><strong>${n(r.weight)}％ → 0％</strong><p>${esc(r.reason)}</p></div>`).join('')}${p.rows.filter(r=>!p.previousRows.some(x=>x.code===r.code)).map(r=>`<div><b>${esc(r.name)}</b><strong>0％ → ${n(r.weight)}％</strong></div>`).join('')}<div><b>現金</b><strong>${n(p.previousCashWeight)}％ → ${n(p.cashWeight)}％</strong></div></div></details><details class="proposal-changes"><summary>評価方法・前提・注意点</summary><p>${esc(p.method)}</p><ul>${p.cautions.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details><p class="muted">最新の比較は <a href="#ranking/candidates">Buy 50</a> へ。株価更新だけで、この配分や候補の位置づけを自動変更しません。</p></section>`;
 }
 
 function replaceResearch(d){
