@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-05T21:32:38+00:00",
+  "generated_at": "2026-12-06T21:31:08+00:00",
   "items": [
     {
       "id": "NASDAQBANK",
@@ -12,7 +12,7 @@
       "date": "2026-12-04",
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-05T21:32:38+00:00",
+      "fetched_at": "2026-12-06T21:31:08+00:00",
       "changes": {
         "1w": {
           "value": -227.85,
@@ -316,9 +316,9 @@
           "value": 4838.54
         }
       ],
-      "percentile": 65.2,
-      "sample_count": 501,
-      "sample_start": "2024-12-05"
+      "percentile": 65.1,
+      "sample_count": 500,
+      "sample_start": "2024-12-06"
     },
     {
       "id": "BAMLH0A0HYM2EY",
@@ -330,7 +330,7 @@
       "date": "2026-12-03",
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-05T21:32:38+00:00",
+      "fetched_at": "2026-12-06T21:31:08+00:00",
       "changes": {
         "1w": {
           "value": -0.03,
@@ -643,8 +643,8 @@
         }
       ],
       "percentile": 98.4,
-      "sample_count": 522,
-      "sample_start": "2024-12-05"
+      "sample_count": 521,
+      "sample_start": "2024-12-06"
     },
     {
       "id": "BAMLC0A4CBBBEY",
@@ -656,7 +656,7 @@
       "date": "2026-12-03",
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-05T21:32:38+00:00",
+      "fetched_at": "2026-12-06T21:31:07+00:00",
       "changes": {
         "1w": {
           "value": 0.16,
@@ -969,8 +969,8 @@
         }
       ],
       "percentile": 99.1,
-      "sample_count": 522,
-      "sample_start": "2024-12-05"
+      "sample_count": 521,
+      "sample_start": "2024-12-06"
     },
     {
       "id": "DRTSCIS",
@@ -982,7 +982,7 @@
       "date": "2026-10-01",
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-05T21:32:37+00:00",
+      "fetched_at": "2026-12-06T21:31:07+00:00",
       "changes": {
         "1w": null,
         "1m": null,
@@ -1037,7 +1037,7 @@
       "date": "2026-10-01",
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-05T21:32:37+00:00",
+      "fetched_at": "2026-12-06T21:31:07+00:00",
       "changes": {
         "1w": null,
         "1m": null,
@@ -1092,7 +1092,7 @@
       "date": "2026-12-04",
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-05T21:32:38.127226+00:00",
+      "fetched_at": "2026-12-06T21:31:08.049531+00:00",
       "changes": {
         "1w": {
           "value": -2.869999,
@@ -1411,7 +1411,7 @@
       "date": "2026-12-04",
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-05T21:32:38.127226+00:00",
+      "fetched_at": "2026-12-06T21:31:08.049531+00:00",
       "changes": {
         "1w": {
           "value": -3.580002,
