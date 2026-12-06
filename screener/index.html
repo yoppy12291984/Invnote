@@ -589,6 +589,8 @@ pre{background:var(--sur);border:1px solid var(--line);border-radius:var(--r);pa
   const csRows=$('#csBody');
   function renderCs(){
     const bk=cs.buckets||{};
+    document.getElementById('csMarketWarning')?.remove();
+    if(cs.marketWarning){const notice=document.createElement('p');notice.id='csMarketWarning';notice.className='mu';notice.textContent=`株価基準 ${cs.priceDate||'未確認'} · ${cs.marketWarning}`;$('#csBar').before(notice);}
     $('#csBar').innerHTML=Object.keys(bk).map(k=>`<button class="chip${csB===k?' on':''}" data-b="${esc(k)}">${esc(k)} ${bk[k]}</button>`).join('')
       +`<span class="cnt" id="csCount"></span>`;
     let items=(cs.items||[]).filter(x=>!csB||x.bucket===csB);

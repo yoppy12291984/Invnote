@@ -1166,7 +1166,7 @@ function fullMethodRanking(group,feed){
  const detail=row=>group.route==='reb'?`${row.stage}／${row.reason}`:group.route==='cand'
   ?`実行＋株数純減確認 ／ 年次株数 ${row.buyback.shareChangePct}% ／ NC ${row.nc}`
   :`score: ${row.score}${row.bucket?' · '+row.bucket:''}`;
- return {...group,priceDate:feed.priceDate,previousDate:sameDate?group.previousDate:null,
+ return {...group,priceDate:feed.priceDate,marketWarning:feed.marketWarning||'',previousDate:sameDate?group.previousDate:null,
   rows:rows.map(row=>({code:row.code,name:row.name,detail:detail(row),previousRank:previous.get(row.code),metric:group.route==='cs'?row.score:group.route==='cand'?row.nc:row.stage}))};
 }
 
@@ -1178,7 +1178,7 @@ function methodScreenGroupHTML(g){
  const label=route==='cand'?'清原式 · 機械抽出':g.name;
  const kind=route==='reb'?'固定条件の進行順。個社調査による購入推奨順位ではありません。':'機械抽出の順位。個社調査による購入推奨順位ではありません。';
  const metricLabel=route==='cs'?'Score':route==='cand'?'NC':'Stage';
- return `<section class="method-ranking-group"><div class="method-caption">${route==='reb'?'進行順':'機械抽出'} · ${g.rows.length}件${g.summaryOnly?' · 保存分のみ':''}</div><details class="ranking-options"><summary>Details <small>基準日・条件</small></summary><p>${esc(label)} · ${esc(g.priceDate)} 終値基準</p><p>${esc(kind)}</p><p>${esc(g.rule)}</p>${g.summaryOnly?'<p>全件のデータを取得できなかったため、保存分を表示しています。</p>':''}</details><div class="purchase-list-heading"><span>Rank · Company</span><span>${metricLabel}</span></div>${g.rows.map((x,i)=>methodRankingRow(x,i,x.metric,`<p>${x.previousRank==null?'比較開始':x.previousRank===i+1?'→ 据置':x.previousRank>i+1?'↑ '+(x.previousRank-i-1):'↓ '+(i+1-x.previousRank)} · 前回 ${esc(g.previousDate||'比較開始')}</p><p>${esc(x.detail)}</p>${notes[x.code]?`<button class="open" data-company="${esc(x.code)}">会社の調査を読む</button>`:''}<p><a href="#discover/scr:${route}">一覧と抽出条件を見る</a></p>`)).join('')||'<p class="empty">現在の候補はありません。</p>'}</section>`;
+ return `<section class="method-ranking-group"><div class="method-caption">${route==='reb'?'進行順':'機械抽出'} · ${g.rows.length}件${g.summaryOnly?' · 保存分のみ':''}</div>${g.marketWarning?`<p class="method-caption">株価基準 ${esc(g.priceDate)} · ${esc(g.marketWarning)}</p>`:''}<details class="ranking-options"><summary>Details <small>基準日・条件</small></summary><p>${esc(label)} · ${esc(g.priceDate)} 終値基準</p><p>${esc(kind)}</p><p>${esc(g.rule)}</p>${g.summaryOnly?'<p>全件のデータを取得できなかったため、保存分を表示しています。</p>':''}</details><div class="purchase-list-heading"><span>Rank · Company</span><span>${metricLabel}</span></div>${g.rows.map((x,i)=>methodRankingRow(x,i,x.metric,`<p>${x.previousRank==null?'比較開始':x.previousRank===i+1?'→ 据置':x.previousRank>i+1?'↑ '+(x.previousRank-i-1):'↓ '+(i+1-x.previousRank)} · 前回 ${esc(g.previousDate||'比較開始')}</p><p>${esc(x.detail)}</p>${notes[x.code]?`<button class="open" data-company="${esc(x.code)}">会社の調査を読む</button>`:''}<p><a href="#discover/scr:${route}">一覧と抽出条件を見る</a></p>`)).join('')||'<p class="empty">現在の候補はありません。</p>'}</section>`;
 }
 async function renderMethodRankings(){
  const el=document.getElementById('method-rankings');if(!el)return;
