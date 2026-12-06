@@ -189,6 +189,7 @@ function syncWorkspace(){
 }
 const initialData=JSON.parse(JSON.stringify(D));
 function validBundle(d){
+ if(d?.portfolioProposal!=null&&!validPortfolioProposal(d.portfolioProposal))return false;
  if(d?.purchaseCompanyHistory!==undefined){
   const h=d.purchaseCompanyHistory,valid=s=>s&&typeof s.capturedAt==='string'&&Number.isFinite(Date.parse(s.capturedAt))&&typeof s.fingerprint==='string'&&s.fingerprint.length===64&&Array.isArray(s.rows)&&s.rows.length<=1000&&new Set(s.rows.map(r=>r.code)).size===s.rows.length&&s.rows.every(r=>r&&/^[0-9A-Z]{4,5}$/.test(r.code)&&(r.rank===null||(Number.isInteger(r.rank)&&r.rank>0))&&(r.price===null||(Number.isFinite(r.price)&&r.price>0)));
   if(!h||h.schema!==1||!valid(h.current)||(h.previous!==null&&!valid(h.previous)))return false;
@@ -455,6 +456,36 @@ function validBundle(d){
  return Object.entries(d.notes).every(([c,n])=>/^[0-9A-Z]{4,5}$/.test(c)&&n&&['name','updated','summary','change','business','facts','hypothesis','counter','next','valuation','source_period','stage'].every(k=>typeof n[k]==='string')&&['themes','sources','related'].every(k=>Array.isArray(n[k])&&n[k].every(x=>typeof x==='string'))&&(n.introduction===undefined||(n.introduction&&typeof n.introduction.business==='string'&&typeof n.introduction.earnings==='string'&&Array.isArray(n.introduction.sources)&&n.introduction.sources.every(s=>typeof s==='string'&&/^https:\/\//.test(s)))))
  &&d.ratings.rows.every(r=>/^[0-9A-Z]{4,5}$/.test(r.code)&&[r.short_3m,r.long_12m].every(n=>typeof n==='number'&&n>=0&&n<=10));
 }
+function validPortfolioProposal(p){
+ const text=x=>typeof x==='string'&&x.trim().length>0&&x.length<12000;
+ const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x);
+ const weight=x=>Number.isFinite(x)&&x>=0&&x<=100;
+ if(!p||p.schema!==1||!day(p.asOf)||!day(p.priceDate)||!text(p.title)||!text(p.method)||!text(p.scope)||!text(p.changeReason))return false;
+ if(!Array.isArray(p.rows)||p.rows.length!==7||!weight(p.cashWeight)||!weight(p.previousCashWeight))return false;
+ if(!Array.isArray(p.cautions)||!p.cautions.length||!p.cautions.every(text)||!Array.isArray(p.previousRows)||p.previousRows.length!==7)return false;
+ const seen=new Set(),old=new Set();
+ for(const r of p.rows){
+  if(!r||!/^\d{4}$/.test(r.code)||seen.has(r.code)||!weight(r.weight)||r.weight<=0||!['name','demand','reason','watch'].every(k=>text(r[k])))return false;
+  if(![r.price,r.fairValue].every(v=>Number.isFinite(v)&&v>0))return false;
+  if(!['eps','per'].every(k=>Array.isArray(r[k])&&r[k].length===2&&r[k].every(v=>Number.isFinite(v)&&v>0)&&r[k][0]<=r[k][1]))return false;
+  if(Math.abs(r.fairValue-((r.eps[0]+r.eps[1])/2)*((r.per[0]+r.per[1])/2))>0.01)return false;
+  seen.add(r.code);
+ }
+ for(const r of p.previousRows){if(!r||!/^\d{4}$/.test(r.code)||old.has(r.code)||!text(r.name)||!text(r.reason)||!weight(r.weight)||r.weight<=0)return false;old.add(r.code);}
+ return Math.abs(p.rows.reduce((s,r)=>s+r.weight,0)+p.cashWeight-100)<1e-8&&Math.abs(p.previousRows.reduce((s,r)=>s+r.weight,0)+p.previousCashWeight-100)<1e-8;
+}
+function portfolioProposalHTML(p){
+ if(!validPortfolioProposal(p))return '<section class="workspace-setting"><h2>配分案は未同期です</h2><p>登録済みの保存先から研究データを同期すると表示されます。</p><button class="action" data-proposal-sync>今すぐ同期</button></section>';
+ const num=n=>n.toLocaleString('ja-JP',{maximumFractionDigits:1}),pct=n=>(n>0?'＋':n<0?'−':'')+Math.abs(n).toFixed(1)+'％';
+ const old=Object.fromEntries(p.previousRows.map(r=>[r.code,r]));
+ const all=[...p.rows.map(r=>({...r,previous:old[r.code]?.weight||0,change:old[r.code]?.reason||r.reason})),...p.previousRows.filter(r=>!p.rows.some(n=>n.code===r.code)).map(r=>({...r,previous:r.weight,weight:0,change:r.reason}))];
+ return `<section class="proposal-plan"><div class="proposal-heading"><span class="eyebrow">MODEL PORTFOLIO</span><h2>${esc(p.title)}</h2><p>案の作成 ${esc(p.asOf)} · 株価基準 ${esc(p.priceDate)}</p><p>${esc(p.scope)}</p></div><div class="proposal-totals"><div><small>株式 · ${p.rows.length}銘柄</small><strong>${num(100-p.cashWeight)}％</strong></div><div><small>現金</small><strong>${num(p.cashWeight)}％</strong></div></div><p class="muted">${esc(p.method)}</p><div class="proposal-list">${p.rows.map(r=>`<details class="proposal-company"><summary><span><b>${esc(r.name)}</b><small>${esc(r.code)} · ${esc(r.demand)}</small></span><strong>${num(r.weight)}<small>％</small></strong></summary><div class="proposal-price"><span>基準株価 <b>${num(r.price)}円</b></span><span>比較価値 <b>${num(Math.round(r.fairValue))}円</b></span><span>価格差 <b>${pct((r.fairValue/r.price-1)*100)}</b></span></div><div class="proposal-detail"><h3>選んだ理由</h3><p>${esc(r.reason)}</p><h3>確認する前提</h3><p>${esc(r.watch)}</p><p class="muted">2027暦年EPS ${r.eps.map(num).join('〜')}円 × 通常PER ${r.per.map(num).join('〜')}倍。比較価値はそれぞれの中央から計算。</p><a class="action" href="#company/${esc(r.code)}">会社の詳細</a></div></details>`).join('')}</div><details class="proposal-changes" open><summary>前の案からの変更</summary><p>${esc(p.changeReason)}</p><div class="proposal-change-list">${all.map(r=>`<div><b>${esc(r.name)}</b><strong>${num(r.previous)}％ → ${num(r.weight)}％</strong><p>${esc(r.change)}</p></div>`).join('')}<div><b>現金</b><strong>${num(p.previousCashWeight)}％ → ${num(p.cashWeight)}％</strong><p>現値で評価余地のある候補へ5ポイントを配分。</p></div></div></details><details class="proposal-changes"><summary>この案の前提と注意点</summary><ul>${p.cautions.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details><p class="muted">価格と評価は作成時点の記録です。最新の比較は <a href="#ranking/candidates">Buy 50</a> へ。株価更新だけで配分案を変更することはありません。</p></section>`;
+}
+function portfolioProposalPage(){
+ app.innerHTML=title('PORTFOLIO','7銘柄の配分案','選定理由・価格の前提・前案との差を確認します。')+'<p><a class="action" href="#today/inv:vPf">実際の保有へ</a></p>'+portfolioProposalHTML(D.portfolioProposal);
+ app.querySelector('[data-proposal-sync]')?.addEventListener('click',syncWorkspace);
+}
+
 function replaceResearch(d){
  D=d;notes=D.notes;R=D.ratings;ratings=Object.fromEntries(R.rows.map(x=>[x.code,x]));all=Object.entries(notes);themes=[...new Set(all.flatMap(([,n])=>n.themes))].sort((a,b)=>a.localeCompare(b,'ja'));
  try{const saved=JSON.parse(localStorage.getItem(KEY)||'[]');watch=new Set((Array.isArray(saved)?saved:[]).filter(c=>Object.hasOwn(notes,c)));}catch{watch=new Set([...watch].filter(c=>Object.hasOwn(notes,c)));}
