@@ -606,7 +606,8 @@ function tabOption(key,label){
  const value=tabSettings[key],name=typeof value?.label==='string'?value.label.trim().slice(0,30):'';
  const legacyPortfolio=key==='today/inv:vPf'&&['ポートフォリオ','PF','P/F'].includes(name.normalize('NFKC'));
  const legacyPilot=key==='ranking/candidates'&&['買い優先(試用)','買い優先(使用)','最優先(試用)','最優先(使用)'].includes(name.normalize('NFKC'));
- return {label:!name||legacyPortfolio||legacyPilot?label:name,hidden:typeof value?.hidden==='boolean'?value.hidden:key==='today/inv:vTodos'};
+ const japaneseLabel=/[\u3040-\u30ff\u3400-\u9fff\uff66-\uff9f]/.test(name);
+ return {label:!name||legacyPortfolio||legacyPilot||japaneseLabel?label:name,hidden:typeof value?.hidden==='boolean'?value.hidden:key==='today/inv:vTodos'};
 }
 function applyTabSettings(){
  for(const [area,items] of Object.entries(defaultSections)){

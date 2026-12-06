@@ -193,6 +193,10 @@ nav[aria-label="メインナビゲーション"] a{display:flex;align-items:cent
 
 /* Compact text tabs; retain touch targets without pill-shaped outlines. */
 .workspace-tabs{gap:18px;padding:0 0 4px;margin:0 0 18px;border-bottom:1px solid var(--line);overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+/* The selected tab names the page; start directly with its content. */
+#app:has(>.workspace-tabs)>.section-top{display:none}
+#app:has(>.workspace-tabs)>.news-masthead,#app:has(>.workspace-tabs)>.news-intro{display:none}
+#app>.workspace-tabs~.news-list>.news-date:first-child{margin-top:0}
 .workspace-tabs a.action{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--sub);padding:7px 1px;min-height:42px;font-size:13px;font-weight:500}
 .workspace-tabs a.action[aria-current=page]{background:transparent;color:var(--ink);border-bottom-color:var(--green);font-weight:650}
 .chips[aria-label="テーマ"]{gap:6px;flex-wrap:wrap;overflow:visible;padding:0;margin:0 0 18px}
