@@ -104,28 +104,32 @@
       "name": "CAN-SLIM",
       "route": "cs",
       "rule": "既存スコア順（各区分を含む）。区分と買い条件は別途確認。",
-      "priceDate": "2026-11-13",
-      "previousDate": "2026-11-06",
+      "priceDate": "2026-12-04",
+      "previousDate": null,
       "rows": [
         {
           "code": "9110",
           "name": "ＮＳユナイテッド海運",
-          "detail": "score: 100.62 · S2初期",
-          "previousRank": null
-        },
-        {
-          "code": "8020",
-          "name": "兼松",
-          "detail": "score: 95.88 · S2初期",
-          "previousRank": null
+          "previousRank": null,
+          "metric": 104.03,
+          "detail": "score: 104.03 · S2初期"
         },
         {
           "code": "9831",
           "name": "ヤマダホールディングス",
-          "detail": "score: 95.13 · S2初期",
-          "previousRank": null
+          "previousRank": null,
+          "metric": 103.32,
+          "detail": "score: 103.32 · S2初期"
+        },
+        {
+          "code": "8163",
+          "name": "ＳＲＳホールディングス",
+          "previousRank": null,
+          "metric": 98.67,
+          "detail": "score: 98.67 · S2初期"
         }
-      ]
+      ],
+      "marketWarning": "⚠ 市場環境: リスクオフ — 下記は参考情報です"
     }
   ]
 }
