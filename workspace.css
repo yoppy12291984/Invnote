@@ -7,6 +7,12 @@ body>header{padding:18px 22px 10px;gap:10px}body>header b{font-size:20px;letter-
 .workspace-actions svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .workspace-actions [aria-current=page]{background:var(--soft);border-color:var(--green)}
 .workspace-actions button:disabled{opacity:.5;cursor:wait}
+#workspace-update-panel[hidden]{display:none}
+#workspace-update-panel{max-width:1000px;margin:0 auto 8px;border-bottom:1px solid var(--line)}
+#workspace-update-panel #status:empty{display:none}
+#workspace-update-panel #status:not(:empty){padding-bottom:10px}
+.workspace-actions button[aria-expanded=true]{background:var(--soft);border-color:var(--green);color:var(--green)}
+@media(max-width:380px){body>header{gap:6px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}body>header b{font-size:18px;letter-spacing:0}.workspace-actions{gap:2px;flex-shrink:0}.workspace-actions button,.workspace-actions a{width:40px;height:44px;padding:9px}}
 #status{color:var(--sub);min-height:20px;font-size:12px;overflow-wrap:anywhere}
 .action,.chips button,.toolbar input,.toolbar select,.toolbar textarea{background:var(--paper);color:var(--ink);border-color:var(--line)}
 .chips a,.chips button{flex-shrink:0;white-space:nowrap}.chips [aria-current=page],.chips button[aria-pressed=true],.action.primary{background:var(--green);color:var(--bg)}
