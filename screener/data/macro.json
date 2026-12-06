@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-05T21:32:37+00:00",
+  "generated_at": "2026-12-06T21:31:06+00:00",
   "items": [
     {
       "id": "DFII10",
@@ -309,7 +309,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-05T21:32:35+00:00",
+      "fetched_at": "2026-12-06T21:31:04+00:00",
       "percentile": 99.9,
       "sample_count": 1248,
       "sample_start": "2021-12-06"
@@ -621,7 +621,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-05T21:32:35+00:00",
+      "fetched_at": "2026-12-06T21:31:03+00:00",
       "percentile": 98.0,
       "sample_count": 1248,
       "sample_start": "2021-12-06"
@@ -933,7 +933,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-05T21:32:35+00:00",
+      "fetched_at": "2026-12-06T21:31:04+00:00",
       "percentile": 90.3,
       "sample_count": 1248,
       "sample_start": "2021-12-06"
@@ -1245,7 +1245,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-05T21:32:35+00:00",
+      "fetched_at": "2026-12-06T21:31:04+00:00",
       "percentile": 1.8,
       "sample_count": 1249,
       "sample_start": "2021-12-06"
@@ -1557,7 +1557,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-05T21:32:35+00:00",
+      "fetched_at": "2026-12-06T21:31:04+00:00",
       "percentile": 53.3,
       "sample_count": 1249,
       "sample_start": "2021-12-06"
@@ -1885,7 +1885,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-05T21:32:35+00:00",
+      "fetched_at": "2026-12-06T21:31:04+00:00",
       "percentile": 90.5,
       "sample_count": 786,
       "sample_start": "2023-12-05"
@@ -2213,7 +2213,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-05T21:32:36+00:00",
+      "fetched_at": "2026-12-06T21:31:04+00:00",
       "percentile": 78.1,
       "sample_count": 786,
       "sample_start": "2023-12-05"
@@ -2541,7 +2541,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-05T21:32:36.236152+00:00",
+      "fetched_at": "2026-12-06T21:31:04.749397+00:00",
       "percentile": 74.7,
       "sample_count": 1289,
       "sample_start": "2021-12-04",
@@ -2885,7 +2885,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-05T21:32:36.175168+00:00",
+      "fetched_at": "2026-12-06T21:31:04.749397+00:00",
       "percentile": 88.7,
       "sample_count": 1255,
       "sample_start": "2021-12-06",
@@ -3195,7 +3195,7 @@
       ],
       "stale": true,
       "status": "fresh",
-      "fetched_at": "2026-12-05T21:32:36+00:00",
+      "fetched_at": "2026-12-06T21:31:04+00:00",
       "percentile": 93.0,
       "sample_count": 1242,
       "sample_start": "2021-12-06"
@@ -3243,7 +3243,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-05T21:32:36+00:00",
+      "fetched_at": "2026-12-06T21:31:04+00:00",
       "percentile": 39.2,
       "sample_count": 60,
       "sample_start": "2021-12-01"
@@ -3291,7 +3291,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-05T21:32:36+00:00",
+      "fetched_at": "2026-12-06T21:31:05+00:00",
       "percentile": 51.7,
       "sample_count": 59,
       "sample_start": "2021-12-01"
