@@ -371,7 +371,7 @@ textarea.aiin{width:100%;min-height:90px;border:1px solid var(--line);background
 .investment-date{flex:none;color:var(--mut);font-size:12px}
 .investment-title{flex:1;overflow-wrap:anywhere;min-width:0}
 .investment-when{color:#5fb3a3;font-size:12px;white-space:nowrap}
-</style><link rel="stylesheet" href="workspace.css?v=de1b67af3d94"><script src="workspace-frame.js?v=de1b67af3d94"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
+</style><link rel="stylesheet" href="workspace.css?v=540f4a5ae887"><script src="workspace-frame.js?v=540f4a5ae887"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
 (function(root){
 'use strict';
 const FORMAT='invnote-research-objects-v1',MAX=32000000,HASH=/^[a-f0-9]{64}$/;
@@ -379,7 +379,7 @@ const sha=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA
 function cache(indexedDB){let opening;async function db(){if(!opening)opening=new Promise((resolve,reject)=>{const q=indexedDB.open('invnote-research-objects-v1',1);q.onupgradeneeded=()=>q.result.createObjectStore('objects');q.onsuccess=()=>resolve(q.result);q.onerror=()=>{opening=null;reject(Error('資料の保存領域を開けません。'));};});return opening;}
  async function run(mode,fn){const d=await db();return new Promise((resolve,reject)=>{const tx=d.transaction('objects',mode);let value;tx.oncomplete=()=>resolve(value);tx.onabort=tx.onerror=()=>reject(Error('資料の端末保存に失敗しました。以前の版を保持します。'));fn(tx.objectStore('objects'),x=>value=x);});}
  return {get:id=>run('readonly',(s,done)=>{const q=s.get(id);q.onsuccess=()=>done(q.result);}),put:(id,value)=>run('readwrite',s=>s.put(value,id))};}
-function create({call,indexedDB,store=cache(indexedDB)}){
+function create({call,indexedDB,store=cache(indexedDB),now=()=>new Date()}){
  const manifests=new Map(),decoded=new Map();
  async function remote(payload){const r=await call(payload);if(r?.ok!==true||r.protocol!==FORMAT)throw Error('資料の保存先を確認できません。以前の版を保持します。');return r;}
  async function check(item){if(!item||!HASH.test(item.id)||typeof item.body!=='string'||item.body.length>44000000)throw Error('資料データの形式が不正です。');const bytes=Uint8Array.from(atob(item.body),x=>x.charCodeAt(0));if(await sha(bytes)!==item.id)throw Error('資料データが一致しません。');return bytes;}
@@ -392,13 +392,19 @@ function create({call,indexedDB,store=cache(indexedDB)}){
  }
  async function manifest(revision){if(manifests.has(revision))return manifests.get(revision);if(!HASH.test(revision))throw Error('資料版が不正です。');await fetchItems([{id:revision}]);const item=await store.get(revision),raw=await check(item);if(item.kind!=='manifest'||raw.length>3000000)throw Error('資料索引が不正です。');const m=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));if(m.format!==FORMAT||!Array.isArray(m.parts)||m.parts.length>12000||m.record?.id!=='investment-research-bundle-v1'||!HASH.test(m.logicalHash)||!HASH.test(m.record.researchHash))throw Error('資料索引の形式が不正です。');const paths=new Set(),refs=new Map();for(const p of m.parts){if(!Array.isArray(p.path)||!p.path.length||p.path.some(x=>!(typeof x==='string'||Number.isInteger(x)&&x>=0)||['__proto__','prototype','constructor'].includes(x))||!HASH.test(p.ref?.id)||!HASH.test(p.ref.rawSha256)||!Number.isInteger(p.ref.bytes)||p.ref.bytes<0||p.ref.bytes>MAX)throw Error('資料の経路が不正です。');const key=JSON.stringify(p.path);if(paths.has(key))throw Error('資料の経路が重複しています。');paths.add(key);refs.set(p.ref.id,p.ref.bytes);}if([...refs.values()].reduce((a,b)=>a+b,0)>150000000)throw Error('資料総量が上限を超えました。');manifests.set(revision,m);return m;}
  const isText=p=>p.path.length===4&&p.path[0]==='researchLibrary'&&p.path[1]==='archive'&&p.path[2]==='texts';
- async function assemble(m,revision){const parts=m.parts.filter(p=>!isText(p)),data={};await fetchItems(parts.map(p=>p.ref));for(const p of [...parts].sort((a,b)=>a.path.length-b.path.length)){let v=await value(p.ref);if(p.selector!==undefined){if(!Object.hasOwn(v,p.selector))throw Error('銘柄の項目が不足しています。');v=v[p.selector];}let target=data;for(const key of p.path.slice(0,-1)){target=target[key];if(!target||typeof target!=='object')throw Error('資料の構造が不正です。');}target[p.path.at(-1)]=v;}
+ const isNews=p=>p.path.length===3&&p.path[0]==='news'&&p.path[1]==='entries';
+ const indexedNews=m=>m.newsIndexVersion===1&&m.parts.filter(isNews).every(p=>/^\d{4}-\d{2}-\d{2}$/.test(p.newsDate));
+ const currentDay=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(now());
+ function recentDate(date){const age=Date.parse(currentDay()+'T00:00:00Z')-Date.parse(date+'T00:00:00Z');return age<30*86400000;}
+ async function news(revision,month){if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))throw Error('記事の月が不正です。');const m=await manifest(revision);if(!indexedNews(m))throw Error('履歴索引が未更新です。同期を確認してください。');const parts=m.parts.filter(p=>isNews(p)&&p.newsDate.slice(0,7)===month);await fetchItems(parts.map(p=>p.ref));const rows=[];for(const p of parts){const group=await value(p.ref),n=group[p.selector];if(!n||n.id!==p.selector||n.date!==p.newsDate)throw Error('記事索引と本文が一致しません。');rows.push(n);}return rows;}
+ async function assemble(m,revision){const lazy=indexedNews(m),parts=m.parts.filter(p=>!isText(p)&&(!lazy||!isNews(p)||recentDate(p.newsDate))),data={};await fetchItems(parts.map(p=>p.ref));for(const p of [...parts].sort((a,b)=>a.path.length-b.path.length)){let v=await value(p.ref);if(p.selector!==undefined){if(!Object.hasOwn(v,p.selector))throw Error('銘柄の項目が不足しています。');v=v[p.selector];}let target=data;for(const key of p.path.slice(0,-1)){target=target[key];if(!target||typeof target!=='object')throw Error('資料の構造が不正です。');}target[p.path.at(-1)]=v;}
+  if(lazy&&data.news){const months=new Map();for(const p of m.parts.filter(isNews)){const month=p.newsDate.slice(0,7);months.set(month,(months.get(month)||0)+1);}data.news.entries=data.news.entries.filter(Boolean);data.news.archive={revision,months:[...months].sort((a,b)=>b[0].localeCompare(a[0])).map(([month,count])=>({month,count}))};}
   if(data.researchLibrary){const entries=Object.fromEntries(m.parts.filter(isText).map(p=>[p.path[3],p.ref]));data.researchLibrary.archive={encoding:'objects-v1',revision,entries};}
   return {...m.record,researchBundle:data,researchHash:m.logicalHash,researchSourceHash:m.record.researchHash,researchRevision:revision,researchTransport:'objects-v1'};
  }
  async function latest(){const r=await call({action:'researchV2Head'});if(r?.protocol!==FORMAT||!r.head)return null;if(!r.ok)throw Error('資料版を取得できません。');const m=await manifest(r.head.revision);if(m.record.researchHash!==r.head.sourceResearchHash||m.record.edited!==r.head.edited)throw Error('最新資料版の照合に失敗しました。');return assemble(m,r.head.revision);}
  async function text(revision,id){const m=await manifest(revision),part=m.parts.find(p=>isText(p)&&p.path[3]===id);if(!part)throw Error('資料本文が見つかりません。');await fetchItems([part.ref]);const result=await value(part.ref);if(typeof result!=='string')throw Error('資料本文の形式が不正です。');return result;}
- return {latest,text,manifest,assemble};
+ return {latest,text,news,manifest,assemble};
 }
 root.InvnoteObjects={create};if(typeof module!=='undefined')module.exports={create};
 })(globalThis);
@@ -2099,7 +2105,16 @@ if(workspaceMode){
  window.addEventListener('message',async e=>{
   if(e.origin!==location.origin||e.source!==parent||!storageReady)return;
   if(e.data?.type==='workspace:refresh')workspacePublish();
-  if(e.data?.type==='workspace:research-text'){
+  if(e.data?.type==='workspace:news-month'){
+    const m=e.data;
+    try{
+     if(S.restorePending||document.documentElement.classList.contains('suite-locked'))throw Error('登録・復元の完了を待ってください。');
+     if(!/^[a-f0-9]{64}$/.test(m.revision||''))throw Error('記事版が不正です。');
+     const entries=await researchObjects.news(m.revision,m.month);
+     parent.postMessage({type:'workspace:news-month-result',request:m.request,revision:m.revision,ok:true,entries},location.origin);
+    }catch(error){parent.postMessage({type:'workspace:news-month-result',request:m.request,revision:m.revision,ok:false,message:error.message},location.origin);}
+   }
+   if(e.data?.type==='workspace:research-text'){
    const m=e.data;
    try{
     if(S.restorePending||document.documentElement.classList.contains('suite-locked'))throw Error('登録・復元の完了を待ってください。');

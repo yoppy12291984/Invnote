@@ -1274,6 +1274,16 @@ async function renderMethodRankings(){
 
 // Only the authenticated Invnote child can retrieve private archive objects.
 const researchTextRequests=new Map();
+const newsMonthRequests=new Map();
+window.requestNewsMonth=function(month,revision){return new Promise((resolve,reject)=>{
+ const frame=frames.inv;if(!frame?.contentWindow)return reject(Error('同期画面の準備を待ってください。'));
+ const request=crypto.randomUUID(),timer=setTimeout(()=>{newsMonthRequests.delete(request);reject(Error('過去記事を取得できませんでした。再試行してください。'));},90000);
+ newsMonthRequests.set(request,{resolve,reject,timer,revision});frame.contentWindow.postMessage({type:'workspace:news-month',request,month,revision},location.origin);
+});};
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==frames.inv?.contentWindow||e.data?.type!=='workspace:news-month-result')return;
+ const p=newsMonthRequests.get(e.data.request);if(!p)return;clearTimeout(p.timer);newsMonthRequests.delete(e.data.request);
+ if(e.data.ok&&e.data.revision===p.revision&&validBundle({...D,news:{entries:e.data.entries}}))p.resolve(e.data.entries);else p.reject(Error(e.data.message||'過去記事の形式を確認できません。'));
+});
 window.requestResearchText=function(id,revision){return new Promise((resolve,reject)=>{
  const frame=frames.inv;if(!frame?.contentWindow)return reject(Error('同期画面の準備を待ってください。'));
  const request=crypto.randomUUID(),timer=setTimeout(()=>{researchTextRequests.delete(request);reject(Error('本文を取得できませんでした。通信を確認して再度開いてください。'));},45000);
