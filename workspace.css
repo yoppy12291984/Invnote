@@ -1314,3 +1314,5 @@ main:has(.company-list) .list-help[open]>summary::before{content:"−"}
 @media(max-width:360px){.allocation-chart-body{grid-template-columns:108px minmax(0,1fr);gap:10px}.allocation-donut{width:108px;height:108px}.allocation-donut-center b{font-size:12px}.allocation-donut-center small{font-size:9px}.allocation-chart-legend summary{font-size:10px}.allocation-chart-legend b{font-size:12px}}
 
 .allocation-donut-center b{max-width:72%;text-align:center;line-height:1.2}.allocation-donut-center small{max-width:75%;text-align:center;line-height:1.25}
+
+.proposal-code{display:inline-block;white-space:nowrap;font-size:.85em;font-weight:400;color:var(--sub)}
