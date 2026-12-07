@@ -371,7 +371,7 @@ textarea.aiin{width:100%;min-height:90px;border:1px solid var(--line);background
 .investment-date{flex:none;color:var(--mut);font-size:12px}
 .investment-title{flex:1;overflow-wrap:anywhere;min-width:0}
 .investment-when{color:#5fb3a3;font-size:12px;white-space:nowrap}
-</style><link rel="stylesheet" href="workspace.css?v=540f4a5ae887"><script src="workspace-frame.js?v=540f4a5ae887"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
+</style><link rel="stylesheet" href="workspace.css?v=551d4ee16917"><script src="workspace-frame.js?v=551d4ee16917"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
 (function(root){
 'use strict';
 const FORMAT='invnote-research-objects-v1',MAX=32000000,HASH=/^[a-f0-9]{64}$/;
@@ -2135,7 +2135,7 @@ if(workspaceMode){
   if(e.data?.type==='workspace:theme'&&['light','dark'].includes(e.data.theme)&&S.theme!==e.data.theme){S.theme=e.data.theme;applyTheme();save();}
   if(e.data?.type==='workspace:sync'){
    if(!S.gas){parent.postMessage({type:'workspace:sync-result',message:'接続設定を確認してください。'},location.origin);return;}
-   await syncNow(false);parent.postMessage({type:'workspace:sync-result',message:$('#syncStat').textContent},location.origin);
+   await syncNow(e.data.quiet===true);parent.postMessage({type:'workspace:sync-result',message:$('#syncStat').textContent},location.origin);
   }
  });
  document.addEventListener('click',e=>{if(e.target.closest('#backBtn')){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({type:'invnote:navigate',route:'notebook/inv:vStocks'},location.origin);}},true);

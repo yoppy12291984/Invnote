@@ -182,7 +182,18 @@ function paintAppearance(){
 }
 function setAppearance(mode){appearanceMode=mode;try{localStorage.setItem('invnote-workspace-appearance',mode)}catch{status.textContent='配色を保存できませんでした。';}paintAppearance();}
 systemAppearance.addEventListener('change',()=>{if(appearanceMode==='system')paintAppearance()});
-function syncWorkspace(){
+// Resume checks are event-driven, not a polling loop. Never open registration automatically.
+let resumeSyncAttempt=0;
+function resumeWorkspaceSync(){
+ const now=Date.now();
+ if(document.hidden||navigator.onLine===false||!invReady||invLocked||newsArrival==='loading'||syncPending)return;
+ if(now-Math.max(syncTime,resumeSyncAttempt)<60000)return;
+ resumeSyncAttempt=now;syncWorkspace(true);
+}
+document.addEventListener('visibilitychange',resumeWorkspaceSync);
+window.addEventListener('pageshow',e=>{if(e.persisted)resumeWorkspaceSync();});
+window.addEventListener('online',resumeWorkspaceSync);
+function syncWorkspace(quiet=false){
  const b=document.getElementById('workspace-sync');
  if(!invReady){
   if(invLocked){status.textContent='この画面では端末登録を確認できません。引き継ぎコードで登録してください。';openTransferDialog();return;}
@@ -191,8 +202,8 @@ function syncWorkspace(){
   clearTimeout(syncTimer);syncTimer=setTimeout(()=>{syncPending=false;b.disabled=false;status.textContent='データ画面を読み込めませんでした。画面を再読み込みしてください。';},15000);return;
  }
  syncPending=false;
- b.disabled=true;status.textContent='同期中…';frames.inv.contentWindow.postMessage({type:'workspace:sync'},location.origin);
- clearTimeout(syncTimer);syncTimer=setTimeout(()=>{b.disabled=false;status.textContent='同期に時間がかかっています。接続設定を確認してください。';},45000);
+ b.disabled=true;status.textContent='同期中…';frames.inv.contentWindow.postMessage({type:'workspace:sync',quiet:quiet===true},location.origin);
+ clearTimeout(syncTimer);syncTimer=setTimeout(()=>{b.disabled=false;status.textContent='記事を取得中です。通信状況により時間がかかるため、アプリを開いたままお待ちください。';},45000);
 }
 const initialData=JSON.parse(JSON.stringify(D));
 function validBundle(d){
