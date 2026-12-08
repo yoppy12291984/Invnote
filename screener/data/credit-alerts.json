@@ -1,21 +1,21 @@
 {
   "version": 3,
   "model": "credit-bank-v3",
-  "generated_at": "2026-12-08T12:30:36.109Z",
+  "generated_at": "2026-12-08T21:30:52.142Z",
   "current": {
     "model": "credit-bank-v3",
-    "score": 1,
-    "confirmed": 1,
-    "complete": true,
+    "score": null,
+    "confirmed": 0.5,
+    "complete": false,
     "parts": [
       {
         "id": "BAMLH0A0HYM2",
         "label": "HY",
         "threshold": 3,
         "speedThreshold": 0.5,
-        "value": 3.55,
-        "change": 0.23,
-        "date": "2026-12-04",
+        "value": 3.63,
+        "change": 0.21,
+        "date": "2026-12-07",
         "levelPoint": 0.5,
         "speedPoint": 0,
         "known": true,
@@ -26,9 +26,9 @@
         "label": "BBB",
         "threshold": 1.5,
         "speedThreshold": 0.2,
-        "value": 1.18,
+        "value": 1.21,
         "change": 0.05,
-        "date": "2026-12-04",
+        "date": "2026-12-07",
         "levelPoint": 0,
         "speedPoint": 0,
         "known": true,
@@ -37,40 +37,40 @@
       {
         "id": "BANK",
         "label": "銀行",
-        "known": true,
-        "points": 0.5
+        "known": false,
+        "points": 0
       }
     ],
     "warning": false,
-    "label": "警戒基準未満",
+    "label": "判定保留",
     "banks": [
       {
         "label": "KBE",
-        "level": 2,
-        "value": -7.859207574248555,
-        "relative": -5.767262941165095,
-        "from": "2026-11-06",
-        "to": "2026-12-07"
+        "level": 0,
+        "value": null,
+        "relative": null,
+        "from": null,
+        "to": null
       },
       {
         "label": "KRE",
-        "level": 2,
-        "value": -8.975064091270387,
-        "relative": -6.8831194581869255,
-        "from": "2026-11-06",
-        "to": "2026-12-07"
+        "level": 0,
+        "value": null,
+        "relative": null,
+        "from": null,
+        "to": null
       }
     ],
     "confirmation": {
       "model": "vix-margin-confirm-v1",
-      "base": false,
+      "base": null,
       "vix": true,
       "ratio": true,
       "buy": false,
-      "ratioJoint": false,
-      "buyJoint": false,
-      "vixValue": 23.26,
-      "vixDate": "2026-12-07",
+      "ratioJoint": null,
+      "buyJoint": null,
+      "vixValue": 21.829999923706055,
+      "vixDate": "2026-12-08",
       "ratioValue": 8.554303739259382,
       "buyNormalized": 0.5224138746818335,
       "buyMedian": 0.69843457003673,
