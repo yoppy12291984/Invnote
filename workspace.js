@@ -2,16 +2,31 @@
 'use strict';
 const appRelease=JSON.parse(document.getElementById('app-release').textContent);
 let personalStocks=[],personalPositions=[],positionMeta={},researchHash='',syncTime=0;
+let priorityBriefings=null;
+function priorityNewsRows(rows){
+ if(!priorityBriefings)return rows;
+ const merged=new Map(rows.map(n=>[n.id,n]));
+ for(const n of priorityBriefings.entries){const old=merged.get(n.id);if(!old||(n.updatedAt||n.date)>=(old.updatedAt||old.date))merged.set(n.id,n);}
+ return [...merged.values()];
+}
+function receivePriorityBriefings(packet){
+ if(!/^[a-f0-9]{64}$/.test(packet.revision||'')||!Number.isFinite(packet.edited)||!Number.isFinite(Date.parse(packet.receivedAt))||!Array.isArray(packet.entries)||packet.entries.length>100||!packet.entries.every(n=>n&&n.category==='MARKET BRIEFING'&&/^market-briefing-\d{4}-\d{2}-\d{2}-/.test(n.id||'')&&n.date===n.id.slice(16,26)&&typeof n.headline==='string'&&['body','actions','codes','sources'].every(k=>Array.isArray(n[k]))))return false;
+ if(priorityBriefings&&priorityBriefings.edited>packet.edited)return false;
+ priorityBriefings=packet;return true;
+}
 
 // Arrival time and content time are deliberately separate; cached data is not a live success.
 let newsArrival='unconfirmed',newsUpdated=0,newsDate='',marketArrival=null,briefingDate='',briefingUpdated=0;
 function freshnessTime(value){if(!value)return '未確認';const d=new Date(value);return Number.isFinite(+d)?d.toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):'未確認';}
 function renderFreshness(){
  const box=document.getElementById('data-freshness');if(!box)return;
+ const priorityLatest=priorityBriefings?.entries.slice().sort((a,b)=>(b.updatedAt||b.date).localeCompare(a.updatedAt||a.date))[0];
+ if(priorityLatest&&(priorityLatest.updatedAt||priorityLatest.date)>=(briefingUpdated||briefingDate)){briefingDate=priorityLatest.date;briefingUpdated=priorityLatest.updatedAt||priorityLatest.date;}
  const newsLabel=({success:'同期成功',loading:'同期中',failed:'同期失敗・保存分を表示',unconfirmed:'今回の同期は未確認',locked:'未登録'})[newsArrival]||'未確認';
  const marketLabel=!marketArrival?'確認中':marketArrival.failed?'取得失敗':marketArrival.partial?'一部未取得・保存値あり':marketArrival.stale?'更新が古い':'読込成功';
  box.innerHTML=`<div><b>News：${esc(newsLabel)}</b><span>最新記事 ${esc(newsDate||'未確認')} · データ更新 ${esc(freshnessTime(newsUpdated))}</span></div><div><b>市場解説：${esc(briefingDate||'未受信')}</b><span>記事作成 ${esc(freshnessTime(briefingUpdated))} · 指標更新とは別</span></div><div><b>Market指標：${esc(marketLabel)}</b><span>データ更新 ${esc(freshnessTime(marketArrival?.updated))}</span></div><details><summary>反映日時の詳細（日本時間）</summary><p>News 最終同期成功：${esc(freshnessTime(syncTime))}<br>Market この端末での読込：${esc(freshnessTime(marketArrival?.received))}</p><p>更新日時は配信データの作成時刻です。各指標の観測日はMarket内に表示します。同期成功だけでは新しい記事の作成や全指標の最新値を保証しません。</p></details>`;
  box.insertAdjacentHTML('beforeend',`<div class="freshness-operations"><b>${esc(morningEditionState().label)}</b><a href="#today/update-status">更新状況・予定を見る →</a></div>`);
+ if(priorityBriefings?.entries.length)box.insertAdjacentHTML('beforeend',`<p class="muted">市場記事の受信確認 ${esc(freshnessTime(priorityBriefings.receivedAt))} · 研究全体の同期とは別に確認</p>`);
 }
 const updatePanel=document.createElement('section');updatePanel.id='workspace-update-panel';updatePanel.hidden=true;updatePanel.setAttribute('aria-label','更新状況');document.querySelector('header').after(updatePanel);
 const freshnessBox=document.createElement('section');freshnessBox.id='data-freshness';freshnessBox.setAttribute('aria-label','情報の更新・同期状況');updatePanel.append(freshnessBox,status);renderFreshness();
@@ -641,9 +656,12 @@ window.addEventListener('message',e=>{
  if(e.origin===location.origin&&e.source===frames.scr?.contentWindow&&e.data?.type==='screener:company'&&/^[0-9A-Z]{4,5}$/.test(e.data.code)){location.hash='company/'+e.data.code;return;}
  if(e.origin!==location.origin||e.source!==frames.inv?.contentWindow)return;
  const m=e.data;
+ if(m?.type==='workspace:briefings'){
+  if(receivePriorityBriefings(m)){renderFreshness();const box=document.getElementById('market-briefing');if(box)box.innerHTML=marketNewsBriefing();refreshUpdateStatus();}return;
+ }
  if(m?.type==='workspace:memo-result'&&m.request===memoRequest){memoBusy=false;memoDialog.querySelectorAll('button').forEach(b=>b.disabled=false);memoDialog.querySelector('[role=status]').textContent=String(m.message||'');if(m.ok){memoEditing=null;memoDialog.querySelector('textarea').value='';}renderCompanyMemos();return;}
  if(m?.type==='invnote:company'&&/^[0-9A-Z]{4,5}$/.test(m.code)){location.hash='company/'+m.code;return;}
- if(m?.type==='invnote:locked'){newsArrival='locked';newsUpdated=0;newsDate='';briefingDate='';briefingUpdated=0;syncTime=0;renderFreshness();companyMemos=[];memoDialog?.close();invReady=false;invLocked=true;syncPending=false;clearTimeout(syncTimer);document.getElementById('workspace-sync').disabled=false;replaceResearch(initialData);personalStocks=[];personalPositions=[];positionMeta={};researchHash='';if(!['#settings','#import'].includes(location.hash))route();status.textContent='設定から引き継ぎコードを入力してください。';return;}
+ if(m?.type==='invnote:locked'){priorityBriefings=null;newsArrival='locked';newsUpdated=0;newsDate='';briefingDate='';briefingUpdated=0;syncTime=0;renderFreshness();companyMemos=[];memoDialog?.close();invReady=false;invLocked=true;syncPending=false;clearTimeout(syncTimer);document.getElementById('workspace-sync').disabled=false;replaceResearch(initialData);personalStocks=[];personalPositions=[];positionMeta={};researchHash='';if(!['#settings','#import'].includes(location.hash))route();status.textContent='設定から引き継ぎコードを入力してください。';return;}
  if(m?.type!=='invnote:state')return;
  const previousMemos=JSON.stringify(companyMemos);
  companyMemos=Array.isArray(m.companyMemos)?m.companyMemos.filter(n=>n.kind==='company-memo-v1'&&typeof n.text==='string'&&/^[0-9A-Z]{4,5}$/.test(n.code)&&Number.isFinite(n.ts)):[];if(memoDialog?.open)renderCompanyMemos();
@@ -1308,7 +1326,7 @@ window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==
 function morningEditionState(now=new Date(),data=D){
  const day=now.toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});
  const clock=now.toLocaleTimeString('en-GB',{timeZone:'Asia/Tokyo',hour12:false});
- const entries=(data.news?.entries||[]).filter(x=>x.category==='MARKET BRIEFING'&&x.date===day);
+ const entries=(data===D?priorityNewsRows(data.news?.entries||[]):(data.news?.entries||[])).filter(x=>x.category==='MARKET BRIEFING'&&x.date===day);
  const edition=entries.find(x=>x.id==='market-briefing-'+day+'-morning');
  const supplement=entries.filter(x=>x.id.startsWith('market-briefing-'+day+'-morning-supplement')).sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''))[0];
  if(edition)return {label:'本日の朝刊：受信済み',detail:'記事作成 '+freshnessTime(edition.updatedAt)+'。定刻配信の証明とは別です。'};
