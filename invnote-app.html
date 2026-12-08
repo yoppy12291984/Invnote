@@ -371,7 +371,7 @@ textarea.aiin{width:100%;min-height:90px;border:1px solid var(--line);background
 .investment-date{flex:none;color:var(--mut);font-size:12px}
 .investment-title{flex:1;overflow-wrap:anywhere;min-width:0}
 .investment-when{color:#5fb3a3;font-size:12px;white-space:nowrap}
-</style><link rel="stylesheet" href="workspace.css?v=b6387374c040"><script src="workspace-frame.js?v=b6387374c040"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
+</style><link rel="stylesheet" href="workspace.css?v=cec079a5efd9"><script src="workspace-frame.js?v=cec079a5efd9"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
 (function(root){
 'use strict';
 const FORMAT='invnote-research-objects-v1',MAX=32000000,HASH=/^[a-f0-9]{64}$/;
@@ -441,7 +441,10 @@ function create({call,indexedDB,store=cache(indexedDB),now=()=>new Date(),wait=m
   return {...m.record,researchBundle:data,researchHash:m.logicalHash,researchSourceHash:m.record.researchHash,researchRevision:revision,researchTransport:'objects-v1'};
  }
  async function latest({onBriefings,onNews,scope,previous}={}){report('head');try{const r=await readCall({action:'researchV2Head'});if(r?.protocol!==FORMAT||!r.head)return null;if(!r.ok)throw Error('資料版を取得できません。');if(previous?.researchTransport==='objects-v1'&&previous.researchRevision===r.head.revision&&previous.researchSourceHash===r.head.sourceResearchHash&&previous.edited===r.head.edited){
-   if(onNews&&scope){const packet=await cachedNews(scope);if(packet&&packet.revision===r.head.revision)await onNews({...packet,cached:false,receivedAt:now().toISOString()});}
+   if(onNews){let packet=scope?await cachedNews(scope):null;
+    if(!packet||packet.revision!==r.head.revision)packet=await recentNews(await manifest(r.head.revision),r.head.revision);
+    if(packet){if(scope){const key=await newsKey(scope),old=await store.get(key);if(!old||old.edited<=packet.edited)await store.put(key,{revision:packet.revision,edited:packet.edited,sourceResearchHash:packet.sourceResearchHash,receivedAt:packet.receivedAt});}await onNews({...packet,cached:false,receivedAt:now().toISOString()});}
+   }
    return previous;
   }
   const m=await manifest(r.head.revision);if(m.record.researchHash!==r.head.sourceResearchHash||m.record.edited!==r.head.edited)throw Error('最新資料版の照合に失敗しました。');
