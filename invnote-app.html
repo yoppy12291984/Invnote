@@ -371,7 +371,7 @@ textarea.aiin{width:100%;min-height:90px;border:1px solid var(--line);background
 .investment-date{flex:none;color:var(--mut);font-size:12px}
 .investment-title{flex:1;overflow-wrap:anywhere;min-width:0}
 .investment-when{color:#5fb3a3;font-size:12px;white-space:nowrap}
-</style><link rel="stylesheet" href="workspace.css?v=cec079a5efd9"><script src="workspace-frame.js?v=cec079a5efd9"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
+</style><link rel="stylesheet" href="workspace.css?v=5156a9993022"><script src="workspace-frame.js?v=5156a9993022"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
 (function(root){
 'use strict';
 const FORMAT='invnote-research-objects-v1',MAX=32000000,HASH=/^[a-f0-9]{64}$/;
@@ -410,7 +410,7 @@ function create({call,indexedDB,store=cache(indexedDB),now=()=>new Date(),wait=m
  const isNews=p=>p.path.length===3&&p.path[0]==='news'&&p.path[1]==='entries';
  const indexedNews=m=>m.newsIndexVersion===1&&m.parts.filter(isNews).every(p=>/^\d{4}-\d{2}-\d{2}$/.test(p.newsDate));
  const currentDay=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(now());
- function recentDate(date){const age=Date.parse(currentDay()+'T00:00:00Z')-Date.parse(date+'T00:00:00Z');return age<30*86400000;}
+ function recentDate(date){const age=Date.parse(currentDay()+'T00:00:00Z')-Date.parse(date+'T00:00:00Z');return age>=0&&age<7*86400000;}
  const newsKey=async scope=>'recent-news-head:'+await sha(new TextEncoder().encode(scope));
  async function recentNews(m,revision,localOnly=false){
   if(!indexedNews(m))return null;
@@ -445,6 +445,8 @@ function create({call,indexedDB,store=cache(indexedDB),now=()=>new Date(),wait=m
     if(!packet||packet.revision!==r.head.revision)packet=await recentNews(await manifest(r.head.revision),r.head.revision);
     if(packet){if(scope){const key=await newsKey(scope),old=await store.get(key);if(!old||old.edited<=packet.edited)await store.put(key,{revision:packet.revision,edited:packet.edited,sourceResearchHash:packet.sourceResearchHash,receivedAt:packet.receivedAt});}await onNews({...packet,cached:false,receivedAt:now().toISOString()});}
    }
+   const entries=previous.researchBundle?.news?.entries;
+   if(Array.isArray(entries)&&entries.some(n=>!recentDate(n.date)))return {...previous,researchBundle:{...previous.researchBundle,news:{...previous.researchBundle.news,entries:entries.filter(n=>recentDate(n.date))}}};
    return previous;
   }
   const m=await manifest(r.head.revision);if(m.record.researchHash!==r.head.sourceResearchHash||m.record.edited!==r.head.edited)throw Error('最新資料版の照合に失敗しました。');
