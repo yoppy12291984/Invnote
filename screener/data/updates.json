@@ -3622,11 +3622,11 @@
    ]
   },
   "macro": {
-   "hash": "8c3824c0d65ad5fee83c05b23ff80ec3319cac9a0d7abdc3b3bbd6c0e58114fd",
-   "date": "2026-12-08T12:30:27+00:00",
+   "hash": "0c685261cd52bbbe30b0e4d586a85468483b1d3b4d093943ef6eb091e8b7d92c",
+   "date": "2026-12-08T21:30:43+00:00",
    "count": 12,
    "comparison": true,
-   "previous_date": "2026-12-06T21:31:06+00:00",
+   "previous_date": "2026-12-08T12:30:27+00:00",
    "previous_label": "前回公開データ",
    "added": [],
    "removed": [],
@@ -3637,13 +3637,13 @@
      "changes": [
       {
        "field": "観測日",
-       "before": "2026-12-03",
-       "after": "2026-12-04"
+       "before": "2026-12-04",
+       "after": "2026-12-07"
       },
       {
        "field": "観測値",
-       "before": 2.95,
-       "after": 2.9
+       "before": 2.9,
+       "after": 2.89
       }
      ]
     },
@@ -3653,51 +3653,14 @@
      "changes": [
       {
        "field": "観測日",
-       "before": "2026-12-03",
-       "after": "2026-12-04"
-      },
-      {
-       "field": "観測値",
-       "before": 5.08,
-       "after": 5.01
+       "before": "2026-12-04",
+       "after": "2026-12-07"
       }
      ]
     },
     {
      "key": "DGS2",
      "name": "米2年国債利回り",
-     "changes": [
-      {
-       "field": "観測日",
-       "before": "2026-12-03",
-       "after": "2026-12-04"
-      },
-      {
-       "field": "観測値",
-       "before": 4.86,
-       "after": 4.79
-      }
-     ]
-    },
-    {
-     "key": "T10YIE",
-     "name": "米10年期待インフレ（BEI）",
-     "changes": [
-      {
-       "field": "観測日",
-       "before": "2026-12-04",
-       "after": "2026-12-07"
-      },
-      {
-       "field": "観測値",
-       "before": 2.11,
-       "after": 2.12
-      }
-     ]
-    },
-    {
-     "key": "T10Y2Y",
-     "name": "米10年−2年金利差",
      "changes": [
       {
        "field": "観測日",
@@ -3712,13 +3675,13 @@
      "changes": [
       {
        "field": "観測日",
-       "before": "2026-12-03",
-       "after": "2026-12-04"
+       "before": "2026-12-04",
+       "after": "2026-12-07"
       },
       {
        "field": "観測値",
-       "before": 3.48,
-       "after": 3.55
+       "before": 3.55,
+       "after": 3.63
       }
      ]
     },
@@ -3728,13 +3691,13 @@
      "changes": [
       {
        "field": "観測日",
-       "before": "2026-12-03",
-       "after": "2026-12-04"
+       "before": "2026-12-04",
+       "after": "2026-12-07"
       },
       {
        "field": "観測値",
-       "before": 1.17,
-       "after": 1.18
+       "before": 1.18,
+       "after": 1.21
       }
      ]
     },
@@ -3744,13 +3707,13 @@
      "changes": [
       {
        "field": "観測日",
-       "before": "2026-12-04",
-       "after": "2026-12-07"
+       "before": "2026-12-07",
+       "after": "2026-12-08"
       },
       {
        "field": "観測値",
-       "before": 21.67,
-       "after": 23.26
+       "before": 23.26,
+       "after": 21.83
       }
      ]
     },
@@ -3759,19 +3722,30 @@
      "name": "S&P 500指数",
      "changes": [
       {
+       "field": "状態",
+       "before": "fresh",
+       "after": "cached"
+      }
+     ]
+    },
+    {
+     "key": "DEXJPUS",
+     "name": "ドル円",
+     "changes": [
+      {
        "field": "観測日",
-       "before": "2026-12-04",
-       "after": "2026-12-07"
+       "before": "2026-11-23",
+       "after": "2026-12-04"
       },
       {
        "field": "観測値",
-       "before": 7297.0698,
-       "after": 7222.54
+       "before": 159.28,
+       "after": 160.55
       }
      ]
     }
    ],
-   "unchanged": 3
+   "unchanged": 4
   },
   "catalysts": {
    "hash": "5102fe525872239a2cdca27cd7be6b3e15741a6eefb8ae5f008d2486b04f8ea0",
