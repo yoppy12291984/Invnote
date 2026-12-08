@@ -371,7 +371,7 @@ textarea.aiin{width:100%;min-height:90px;border:1px solid var(--line);background
 .investment-date{flex:none;color:var(--mut);font-size:12px}
 .investment-title{flex:1;overflow-wrap:anywhere;min-width:0}
 .investment-when{color:#5fb3a3;font-size:12px;white-space:nowrap}
-</style><link rel="stylesheet" href="workspace.css?v=b1cca9c79763"><script src="workspace-frame.js?v=b1cca9c79763"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
+</style><link rel="stylesheet" href="workspace.css?v=b6387374c040"><script src="workspace-frame.js?v=b6387374c040"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
 (function(root){
 'use strict';
 const FORMAT='invnote-research-objects-v1',MAX=32000000,HASH=/^[a-f0-9]{64}$/;
@@ -411,13 +411,44 @@ function create({call,indexedDB,store=cache(indexedDB),now=()=>new Date(),wait=m
  const indexedNews=m=>m.newsIndexVersion===1&&m.parts.filter(isNews).every(p=>/^\d{4}-\d{2}-\d{2}$/.test(p.newsDate));
  const currentDay=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(now());
  function recentDate(date){const age=Date.parse(currentDay()+'T00:00:00Z')-Date.parse(date+'T00:00:00Z');return age<30*86400000;}
+ const newsKey=async scope=>'recent-news-head:'+await sha(new TextEncoder().encode(scope));
+ async function recentNews(m,revision,localOnly=false){
+  if(!indexedNews(m))return null;
+  const parts=m.parts.filter(p=>isNews(p)&&recentDate(p.newsDate)&&p.newsDate<=currentDay());
+  if(localOnly){for(const id of new Set(parts.map(p=>p.ref.id)))if(!await store.get(id))return null;}
+  else await fetchItems(parts.map(p=>p.ref),'briefings');
+  const entries=[];
+  for(const p of parts){const n=await value(p.ref,p.selector);if(!n||n.id!==p.selector||n.date!==p.newsDate||typeof n.headline!=='string'||!Array.isArray(n.body)||!n.body.every(x=>typeof x==='string'))throw Error('Newsの索引と本文が一致しません。');entries.push(n);}
+  return {entries,revision,edited:m.record.edited,sourceResearchHash:m.record.researchHash,receivedAt:now().toISOString()};
+ }
+ async function cachedNews(scope){
+  if(!scope)return null;
+  try{
+   const head=await store.get(await newsKey(scope));if(!head||!HASH.test(head.revision)||!Number.isFinite(head.edited)||!Number.isFinite(Date.parse(head.receivedAt)))return null;
+   // Never initiate network access while restoring the previous successful news receipt.
+   const item=await store.get(head.revision);if(!item)return null;
+   const raw=await check(item);if(item.kind!=='manifest'||raw.length>3000000)return null;
+   const m=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));
+   if(m.format!==FORMAT||m.record?.researchHash!==head.sourceResearchHash||m.record.edited!==head.edited||!Array.isArray(m.parts))return null;
+   const packet=await recentNews(m,head.revision,true);
+   return packet?{...packet,receivedAt:head.receivedAt,cached:true}:null;
+  }catch{return null;}finally{decoded.clear();}
+ }
  async function news(revision,month){if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))throw Error('記事の月が不正です。');const m=await manifest(revision);if(!indexedNews(m))throw Error('履歴索引が未更新です。同期を確認してください。');const parts=m.parts.filter(p=>isNews(p)&&p.newsDate.slice(0,7)===month);await fetchItems(parts.map(p=>p.ref));const rows=[];for(const p of parts){const n=await value(p.ref,p.selector);if(!n||n.id!==p.selector||n.date!==p.newsDate)throw Error('記事索引と本文が一致しません。');rows.push(n);}return rows;}
  async function assemble(m,revision){const lazy=indexedNews(m),parts=m.parts.filter(p=>!isText(p)&&(!lazy||!isNews(p)||recentDate(p.newsDate))),data={};await fetchItems(parts.map(p=>p.ref));report('assemble',0,parts.length);let assembled=0;for(const p of [...parts].sort((a,b)=>a.path.length-b.path.length)){const v=await value(p.ref,p.selector);let target=data;for(const key of p.path.slice(0,-1)){target=target[key];if(!target||typeof target!=='object')throw Error('資料の構造が不正です。');}target[p.path.at(-1)]=v;assembled++;if(assembled%32===0){report('assemble',assembled,parts.length);await wait(0);}}report('assemble',parts.length,parts.length);
   if(lazy&&data.news){const months=new Map();for(const p of m.parts.filter(isNews)){const month=p.newsDate.slice(0,7);months.set(month,(months.get(month)||0)+1);}data.news.entries=data.news.entries.filter(Boolean);data.news.archive={revision,months:[...months].sort((a,b)=>b[0].localeCompare(a[0])).map(([month,count])=>({month,count}))};}
   if(data.researchLibrary){const entries=Object.fromEntries(m.parts.filter(isText).map(p=>[p.path[3],p.ref]));data.researchLibrary.archive={encoding:'objects-v1',revision,entries};}
   return {...m.record,researchBundle:data,researchHash:m.logicalHash,researchSourceHash:m.record.researchHash,researchRevision:revision,researchTransport:'objects-v1'};
  }
- async function latest({onBriefings}={}){report('head');try{const r=await readCall({action:'researchV2Head'});if(r?.protocol!==FORMAT||!r.head)return null;if(!r.ok)throw Error('資料版を取得できません。');const m=await manifest(r.head.revision);if(m.record.researchHash!==r.head.sourceResearchHash||m.record.edited!==r.head.edited)throw Error('最新資料版の照合に失敗しました。');
+ async function latest({onBriefings,onNews,scope,previous}={}){report('head');try{const r=await readCall({action:'researchV2Head'});if(r?.protocol!==FORMAT||!r.head)return null;if(!r.ok)throw Error('資料版を取得できません。');if(previous?.researchTransport==='objects-v1'&&previous.researchRevision===r.head.revision&&previous.researchSourceHash===r.head.sourceResearchHash&&previous.edited===r.head.edited){
+   if(onNews&&scope){const packet=await cachedNews(scope);if(packet&&packet.revision===r.head.revision)await onNews({...packet,cached:false,receivedAt:now().toISOString()});}
+   return previous;
+  }
+  const m=await manifest(r.head.revision);if(m.record.researchHash!==r.head.sourceResearchHash||m.record.edited!==r.head.edited)throw Error('最新資料版の照合に失敗しました。');
+  if(onNews){const packet=await recentNews(m,r.head.revision);if(packet){
+   if(scope){const key=await newsKey(scope),old=await store.get(key);if(!old||old.edited<=packet.edited)await store.put(key,{revision:packet.revision,edited:packet.edited,sourceResearchHash:packet.sourceResearchHash,receivedAt:packet.receivedAt});}
+   await onNews({...packet,cached:false});
+  }}
   if(onBriefings){
    const parts=m.parts.filter(p=>isNews(p)&&/^market-briefing-\d{4}-\d{2}-\d{2}-/.test(p.selector||'')&&p.selector.slice(16,26)<=currentDay()&&Date.parse(currentDay())-Date.parse(p.selector.slice(16,26))<7*86400000);
    await fetchItems(parts.map(p=>p.ref),'briefings');const entries=[];
@@ -428,7 +459,7 @@ function create({call,indexedDB,store=cache(indexedDB),now=()=>new Date(),wait=m
  }finally{decoded.clear();}
  }
  async function text(revision,id){const m=await manifest(revision),part=m.parts.find(p=>isText(p)&&p.path[3]===id);if(!part)throw Error('資料本文が見つかりません。');await fetchItems([part.ref]);const result=await value(part.ref);if(typeof result!=='string')throw Error('資料本文の形式が不正です。');return result;}
- return {latest,text,news,manifest,assemble};
+ return {latest,text,news,manifest,assemble,cachedNews};
 }
 root.InvnoteObjects={create};if(typeof module!=='undefined')module.exports={create};
 })(globalThis);
@@ -1854,7 +1885,7 @@ $("#fillNames").addEventListener("click",fillAllNames);
 
 /* ---------- GAS sync ---------- */
 let syncT=null,syncing=false;
-const payload=()=>JSON.stringify({notes:S.notes.concat(todoRecords()),stocks:S.stocks,deleted:S.deleted||[],diary:S.diary,events:S.events,rules:S.rules,sectors:S.sectors,holdings:S.holdings,pfHistory:S.pfHistory,holdingsAsOf:S.holdingsAsOf,holdingsComplete:S.holdingsComplete,lists:{quick:S.quick,status:S.status,themes:S.themes,tabOrder:S.tabOrder,tabNames:S.tabNames||{},tabsVersion:1,upd:S.listsUpd||0}});
+const payload=(includeResearch=true)=>JSON.stringify({notes:S.notes.filter(n=>includeResearch||n.id!=='investment-research-bundle-v1').concat(todoRecords()),stocks:S.stocks,deleted:S.deleted||[],diary:S.diary,events:S.events,rules:S.rules,sectors:S.sectors,holdings:S.holdings,pfHistory:S.pfHistory,holdingsAsOf:S.holdingsAsOf,holdingsComplete:S.holdingsComplete,lists:{quick:S.quick,status:S.status,themes:S.themes,tabOrder:S.tabOrder,tabNames:S.tabNames||{},tabsVersion:1,upd:S.listsUpd||0}});
 function scheduleSync(){if(!S.gas||editingSync)return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(true),1500)}
 let editingSync=false;
 function validSyncData(d){
@@ -1870,6 +1901,10 @@ function restoreNotice(message,failed=false){
   box.replaceChildren(document.createTextNode(message));
   if(failed){const retry=document.createElement('button');retry.className='btn';retry.textContent='再読み込み';retry.onclick=()=>syncNow(false);box.append(document.createElement('br'),retry);}
   if(parent!==window)parent.postMessage({type:'workspace:restore-status',message,failed},location.origin);
+}
+function samePersonalSyncData(a,b){
+ const canonical=(v,key)=>{if(Array.isArray(v)){const rows=key==='notes'?v.slice().sort((x,y)=>String(x.id).localeCompare(String(y.id))):v;return rows.map(x=>canonical(x,''));}if(v&&typeof v==='object')return Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k],k)]));return v;};
+ return JSON.stringify(canonical(a,''))===JSON.stringify(canonical(b,''));
 }
 function reportFreshness(state){if(window.parent!==window)parent.postMessage({type:'workspace:freshness',state,at:state==='success'?S.lastSync:Date.now()},location.origin);}
 function reportSyncProgress(phase){if(window.parent!==window)parent.postMessage({type:'workspace:sync-progress',phase,done:0,total:0,at:Date.now()},location.origin);}
@@ -1888,9 +1923,12 @@ async function syncNow(quiet){
     reportSyncProgress('save');
     editingSync=true;try{await saveResearch();}finally{editingSync=false;}
     document.dispatchEvent(new Event('invnote:sync-persisted'));
-    reportSyncProgress('upload');
-    const p=await fetch(S.gas,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:typeof workspacePersonalPayload==='function'?workspacePersonalPayload(payload()):payload()});if(!p.ok)throw Error('同期先への保存に失敗しました');
-    const res=await p.json();if(!res.ok)throw new Error(res.error||"save failed");
+    const outgoing=payload(!(typeof workspacePersonalPayload==='function'&&S.notes.some(n=>n.researchTransport==='objects-v1')));
+    if(!samePersonalSyncData(JSON.parse(outgoing),d)){
+      reportSyncProgress('upload');
+      const p=await fetch(S.gas,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:outgoing});if(!p.ok)throw Error('同期先への保存に失敗しました');
+      const res=await p.json();if(!res.ok)throw new Error(res.error||"save failed");
+    }
     S.lastSync=Date.now();editingSync=true;try{await saveResearch();}finally{editingSync=false;}
     const ae=document.activeElement;if(!(ae&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT")))render();
     st.textContent=`最終同期：${dstr(S.lastSync)} ${tstr(S.lastSync)}`;
@@ -2006,11 +2044,17 @@ const researchObjects=InvnoteObjects.create({indexedDB:window.indexedDB,onProgre
  if(!response.ok)throw Error('資料の保存先に接続できません。');return response.json();
 }});
 async function workspaceResearchLatest(){
- const latest=await researchObjects.latest({onBriefings:packet=>{
+ const publishNews=packet=>{
   const old=S.notes.find(n=>n.id==='investment-research-bundle-v1');
   if(!workspaceMode||S.restorePending||document.documentElement.classList.contains('suite-locked')||(S.deleted||[]).includes('investment-research-bundle-v1')||(old&&(old.edited||old.ts)>packet.edited))return;
-  parent.postMessage({type:'workspace:briefings',...packet},location.origin);
- }});
+  if(packet.cached&&!old?.researchBundle)return;
+  parent.postMessage({type:'workspace:recent-news',...packet},location.origin);
+ };
+ const old=S.notes.find(n=>n.id==='investment-research-bundle-v1');
+ if(old?.researchBundle&&!S.restorePending&&!document.documentElement.classList.contains('suite-locked')&&!(S.deleted||[]).includes(old.id)){
+  const cached=await researchObjects.cachedNews(S.gas);if(cached)publishNews(cached);
+ }
+ const latest=await researchObjects.latest({scope:S.gas,previous:old,onNews:publishNews});
  if(!latest&&S.notes.some(n=>n.researchTransport==='objects-v1'))throw Error('保存先の資料形式を確認できません。以前の版を保持します。');
  if(latest){
   if((S.deleted||[]).includes(latest.id))throw Error('研究データは削除済みです。復元方針を確認してください。');
