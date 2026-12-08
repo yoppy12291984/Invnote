@@ -2,27 +2,29 @@
  "version": 1,
  "sources": {
   "candidates": {
-   "hash": "b8dd7a467e8d165d6d5aa09f4264e469e239ec252376b24cfeab977e051fe866",
-   "date": "20261204",
-   "count": 33,
+   "hash": "ae221ef0a51e2d98abcadec7515c55f0af1e3b6b0e3725d451bac28a4d05021c",
+   "date": "20261208",
+   "count": 30,
    "comparison": true,
    "previous_date": "20261204",
    "previous_label": "前回公開データ",
    "added": [
     {
-     "key": "6986",
-     "name": "双葉電子工業",
+     "key": "8059",
+     "name": "第一実業",
      "fields": {
-      "sector": "電気機器",
-      "nc": 1.85,
-      "pbr": 0.28,
-      "mcap_oku": 243.04,
-      "price": 573.0,
-      "turnover_oku": 1.71,
-      "bs_date": "2026-11-11",
-      "ma200_slope_improvement": 4.3599
+      "sector": "卸売業",
+      "nc": 0.55,
+      "pbr": 1.06,
+      "mcap_oku": 997.02,
+      "price": 3170.0,
+      "turnover_oku": 1.32,
+      "bs_date": "2026-11-06",
+      "ma200_slope_improvement": -1.1082
      }
-    },
+    }
+   ],
+   "removed": [
     {
      "key": "4839",
      "name": "ＷＯＷＯＷ",
@@ -38,118 +40,6 @@
      }
     },
     {
-     "key": "4548",
-     "name": "生化学工業",
-     "fields": {
-      "sector": "医薬品",
-      "nc": 0.59,
-      "pbr": 0.39,
-      "mcap_oku": 286.24,
-      "price": 524.0,
-      "turnover_oku": 1.45,
-      "bs_date": "2026-11-10",
-      "ma200_slope_improvement": -7.1516
-     }
-    },
-    {
-     "key": "5946",
-     "name": "長府製作所",
-     "fields": {
-      "sector": "金属製品",
-      "nc": 1.04,
-      "pbr": 0.5,
-      "mcap_oku": 697.02,
-      "price": 2050.0,
-      "turnover_oku": 1.34,
-      "bs_date": "2026-11-12",
-      "ma200_slope_improvement": -1.5064
-     }
-    },
-    {
-     "key": "9867",
-     "name": "ソレキア",
-     "fields": {
-      "sector": "卸売業",
-      "nc": 1.11,
-      "pbr": 0.5,
-      "mcap_oku": 67.46,
-      "price": 7810.0,
-      "turnover_oku": 1.06,
-      "bs_date": "2026-11-06",
-      "ma200_slope_improvement": null
-     }
-    },
-    {
-     "key": "5541",
-     "name": "大平洋金属",
-     "fields": {
-      "sector": "鉄鋼",
-      "nc": 0.95,
-      "pbr": 0.6,
-      "mcap_oku": 370.87,
-      "price": 2132.0,
-      "turnover_oku": 4.67,
-      "bs_date": "2026-11-10",
-      "ma200_slope_improvement": -6.2872
-     }
-    },
-    {
-     "key": "6118",
-     "name": "アイダエンジニアリング",
-     "fields": {
-      "sector": "機械",
-      "nc": 0.64,
-      "pbr": 0.61,
-      "mcap_oku": 519.47,
-      "price": 973.0,
-      "turnover_oku": 1.66,
-      "bs_date": "2026-11-13",
-      "ma200_slope_improvement": -7.4724
-     }
-    },
-    {
-     "key": "6675",
-     "name": "サクサ",
-     "fields": {
-      "sector": "電気機器",
-      "nc": 0.77,
-      "pbr": 0.63,
-      "mcap_oku": 303.65,
-      "price": 1736.0,
-      "turnover_oku": 1.92,
-      "bs_date": "2026-11-12",
-      "ma200_slope_improvement": -3.6235
-     }
-    },
-    {
-     "key": "6718",
-     "name": "アイホン",
-     "fields": {
-      "sector": "電気機器",
-      "nc": 0.62,
-      "pbr": 0.64,
-      "mcap_oku": 451.54,
-      "price": 2759.0,
-      "turnover_oku": 1.09,
-      "bs_date": "2026-11-10",
-      "ma200_slope_improvement": -1.0403
-     }
-    },
-    {
-     "key": "6419",
-     "name": "マースグループホールディングス",
-     "fields": {
-      "sector": "機械",
-      "nc": 0.81,
-      "pbr": 0.68,
-      "mcap_oku": 575.66,
-      "price": 3335.0,
-      "turnover_oku": 1.67,
-      "bs_date": "2026-10-29",
-      "ma200_slope_improvement": 0.7173
-     }
-    },
-    {
      "key": "6245",
      "name": "ヒラノテクシード",
      "fields": {
@@ -161,174 +51,6 @@
       "turnover_oku": 1.97,
       "bs_date": "2026-11-13",
       "ma200_slope_improvement": -1.7357
-     }
-    },
-    {
-     "key": "6918",
-     "name": "アバールデータ",
-     "fields": {
-      "sector": "電気機器",
-      "nc": 0.74,
-      "pbr": 0.76,
-      "mcap_oku": 169.53,
-      "price": 2904.0,
-      "turnover_oku": 2.47,
-      "bs_date": "2026-11-12",
-      "ma200_slope_improvement": -2.4254
-     }
-    },
-    {
-     "key": "4301",
-     "name": "アミューズ",
-     "fields": {
-      "sector": "サービス業",
-      "nc": 0.55,
-      "pbr": 0.81,
-      "mcap_oku": 300.31,
-      "price": 1852.0,
-      "turnover_oku": 1.24,
-      "bs_date": "2026-11-13",
-      "ma200_slope_improvement": 0.0824
-     }
-    },
-    {
-     "key": "4619",
-     "name": "日本特殊塗料",
-     "fields": {
-      "sector": "化学",
-      "nc": 0.51,
-      "pbr": 0.83,
-      "mcap_oku": 521.79,
-      "price": 2450.0,
-      "turnover_oku": 1.52,
-      "bs_date": "2026-11-12",
-      "ma200_slope_improvement": -0.4399
-     }
-    },
-    {
-     "key": "5262",
-     "name": "日本ヒューム",
-     "fields": {
-      "sector": "ガラス･土石製品",
-      "nc": 0.51,
-      "pbr": 0.84,
-      "mcap_oku": 458.77,
-      "price": 896.0,
-      "turnover_oku": 3.14,
-      "bs_date": "2026-11-11",
-      "ma200_slope_improvement": 2.0996
-     }
-    },
-    {
-     "key": "3668",
-     "name": "コロプラ",
-     "fields": {
-      "sector": "情報･通信業",
-      "nc": 0.89,
-      "pbr": 0.84,
-      "mcap_oku": 572.13,
-      "price": 445.0,
-      "turnover_oku": 2.47,
-      "bs_date": "2026-11-04",
-      "ma200_slope_improvement": 6.1595
-     }
-    },
-    {
-     "key": "6337",
-     "name": "テセック",
-     "fields": {
-      "sector": "機械",
-      "nc": 0.63,
-      "pbr": 0.87,
-      "mcap_oku": 123.91,
-      "price": 2445.0,
-      "turnover_oku": 1.67,
-      "bs_date": "2026-10-27",
-      "ma200_slope_improvement": -0.1278
-     }
-    },
-    {
-     "key": "3374",
-     "name": "内外テック",
-     "fields": {
-      "sector": "卸売業",
-      "nc": 0.71,
-      "pbr": 0.92,
-      "mcap_oku": 123.76,
-      "price": 1766.0,
-      "turnover_oku": 2.58,
-      "bs_date": "2026-11-13",
-      "ma200_slope_improvement": 4.5695
-     }
-    },
-    {
-     "key": "3632",
-     "name": "グリーホールディングス",
-     "fields": {
-      "sector": "情報･通信業",
-      "nc": 0.61,
-      "pbr": 0.94,
-      "mcap_oku": 865.18,
-      "price": 503.0,
-      "turnover_oku": 5.12,
-      "bs_date": "2026-11-11",
-      "ma200_slope_improvement": 6.8783
-     }
-    },
-    {
-     "key": "7018",
-     "name": "内海造船",
-     "fields": {
-      "sector": "輸送用機器",
-      "nc": 0.82,
-      "pbr": 0.95,
-      "mcap_oku": 140.32,
-      "price": 8280.0,
-      "turnover_oku": 1.91,
-      "bs_date": "2026-11-05",
-      "ma200_slope_improvement": -13.858
-     }
-    },
-    {
-     "key": "8158",
-     "name": "ソーダニッカ",
-     "fields": {
-      "sector": "卸売業",
-      "nc": 0.54,
-      "pbr": 0.96,
-      "mcap_oku": 357.98,
-      "price": 1566.0,
-      "turnover_oku": 1.42,
-      "bs_date": "2026-11-05",
-      "ma200_slope_improvement": 5.4606
-     }
-    },
-    {
-     "key": "6235",
-     "name": "オプトラン",
-     "fields": {
-      "sector": "機械",
-      "nc": 0.65,
-      "pbr": 0.96,
-      "mcap_oku": 849.86,
-      "price": 2130.0,
-      "turnover_oku": 12.64,
-      "bs_date": "2026-11-10",
-      "ma200_slope_improvement": -19.0764
-     }
-    },
-    {
-     "key": "3302",
-     "name": "帝国繊維",
-     "fields": {
-      "sector": "輸送用機器",
-      "nc": 0.62,
-      "pbr": 0.99,
-      "mcap_oku": 735.58,
-      "price": 2878.0,
-      "turnover_oku": 1.83,
-      "bs_date": "2026-11-06",
-      "ma200_slope_improvement": -5.5347
      }
     },
     {
@@ -358,106 +80,6 @@
       "bs_date": "2026-11-05",
       "ma200_slope_improvement": 1.6592
      }
-    },
-    {
-     "key": "6730",
-     "name": "アクセル",
-     "fields": {
-      "sector": "電気機器",
-      "nc": 0.62,
-      "pbr": 1.06,
-      "mcap_oku": 166.26,
-      "price": 1541.0,
-      "turnover_oku": 1.63,
-      "bs_date": "2026-11-06",
-      "ma200_slope_improvement": 7.567
-     }
-    },
-    {
-     "key": "4973",
-     "name": "日本高純度化学",
-     "fields": {
-      "sector": "化学",
-      "nc": 0.75,
-      "pbr": 1.12,
-      "mcap_oku": 232.77,
-      "price": 4000.0,
-      "turnover_oku": 2.42,
-      "bs_date": "2026-10-27",
-      "ma200_slope_improvement": -9.7291
-     }
-    },
-    {
-     "key": "6630",
-     "name": "ヤーマン",
-     "fields": {
-      "sector": "電気機器",
-      "nc": 0.51,
-      "pbr": 1.13,
-      "mcap_oku": 278.41,
-      "price": 506.0,
-      "turnover_oku": 1.27,
-      "bs_date": "2026-11-13",
-      "ma200_slope_improvement": 0.1211
-     }
-    },
-    {
-     "key": "2325",
-     "name": "ＮＪＳ",
-     "fields": {
-      "sector": "サービス業",
-      "nc": 0.58,
-      "pbr": 1.27,
-      "mcap_oku": 380.45,
-      "price": 3995.0,
-      "turnover_oku": 1.21,
-      "bs_date": "2026-11-10",
-      "ma200_slope_improvement": 1.5098
-     }
-    },
-    {
-     "key": "4667",
-     "name": "アイサンテクノロジー",
-     "fields": {
-      "sector": "情報･通信業",
-      "nc": 0.59,
-      "pbr": 1.29,
-      "mcap_oku": 107.6,
-      "price": 678.0,
-      "turnover_oku": 1.1,
-      "bs_date": "2026-11-11",
-      "ma200_slope_improvement": 5.2244
-     }
-    },
-    {
-     "key": "3416",
-     "name": "ピクスタ",
-     "fields": {
-      "sector": "小売業",
-      "nc": 0.99,
-      "pbr": 1.38,
-      "mcap_oku": 15.68,
-      "price": 904.0,
-      "turnover_oku": 1.01,
-      "bs_date": "2026-11-13",
-      "ma200_slope_improvement": null
-     }
-    }
-   ],
-   "removed": [
-    {
-     "key": "4813",
-     "name": "ＡＣＣＥＳＳ",
-     "fields": {
-      "sector": "情報･通信業",
-      "nc": 0.62,
-      "pbr": 1.56,
-      "mcap_oku": 105.79,
-      "price": 282.0,
-      "turnover_oku": 1.09,
-      "bs_date": "2026-06-12",
-      "ma200_slope_improvement": 1.7003
-     }
     }
    ],
    "changed": [
@@ -466,9 +88,60 @@
      "name": "ダブル・スコープ",
      "changes": [
       {
+       "field": "時価総額（億円）",
+       "before": 56.1,
+       "after": 50.67
+      },
+      {
        "field": "NC比率",
-       "before": 3.0,
-       "after": 2.85
+       "before": 2.85,
+       "after": 3.15
+      },
+      {
+       "field": "PBR",
+       "before": 0.14,
+       "after": 0.13
+      },
+      {
+       "field": "株価",
+       "before": 93.0,
+       "after": 84.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.75,
+       "after": 1.7
+      }
+     ]
+    },
+    {
+     "key": "6986",
+     "name": "双葉電子工業",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 243.04,
+       "after": 246.01
+      },
+      {
+       "field": "NC比率",
+       "before": 1.85,
+       "after": 1.82
+      },
+      {
+       "field": "PBR",
+       "before": 0.28,
+       "after": 0.29
+      },
+      {
+       "field": "株価",
+       "before": 573.0,
+       "after": 580.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.71,
+       "after": 1.61
       }
      ]
     },
@@ -477,9 +150,775 @@
      "name": "ハイレックスコーポレーション",
      "changes": [
       {
+       "field": "時価総額（億円）",
+       "before": 736.66,
+       "after": 753.97
+      },
+      {
        "field": "NC比率",
-       "before": 1.08,
+       "before": 0.69,
+       "after": 0.67
+      },
+      {
+       "field": "PBR",
+       "before": 0.34,
+       "after": 0.35
+      },
+      {
+       "field": "株価",
+       "before": 2000.0,
+       "after": 2047.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 2.54,
+       "after": 2.32
+      }
+     ]
+    },
+    {
+     "key": "4548",
+     "name": "生化学工業",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 286.24,
+       "after": 282.41
+      },
+      {
+       "field": "株価",
+       "before": 524.0,
+       "after": 517.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.45,
+       "after": 1.29
+      }
+     ]
+    },
+    {
+     "key": "9867",
+     "name": "ソレキア",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 67.46,
+       "after": 66.17
+      },
+      {
+       "field": "NC比率",
+       "before": 1.11,
+       "after": 1.13
+      },
+      {
+       "field": "PBR",
+       "before": 0.5,
+       "after": 0.49
+      },
+      {
+       "field": "株価",
+       "before": 7810.0,
+       "after": 7660.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.06,
+       "after": 1.05
+      }
+     ]
+    },
+    {
+     "key": "5946",
+     "name": "長府製作所",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 697.02,
+       "after": 693.28
+      },
+      {
+       "field": "NC比率",
+       "before": 1.04,
+       "after": 1.05
+      },
+      {
+       "field": "PBR",
+       "before": 0.5,
+       "after": 0.49
+      },
+      {
+       "field": "株価",
+       "before": 2050.0,
+       "after": 2039.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.34,
+       "after": 1.25
+      }
+     ]
+    },
+    {
+     "key": "5541",
+     "name": "大平洋金属",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 370.87,
+       "after": 384.44
+      },
+      {
+       "field": "NC比率",
+       "before": 0.95,
+       "after": 0.91
+      },
+      {
+       "field": "PBR",
+       "before": 0.6,
+       "after": 0.62
+      },
+      {
+       "field": "株価",
+       "before": 2132.0,
+       "after": 2210.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 4.67,
+       "after": 4.48
+      }
+     ]
+    },
+    {
+     "key": "6118",
+     "name": "アイダエンジニアリング",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 519.47,
+       "after": 528.55
+      },
+      {
+       "field": "NC比率",
+       "before": 0.64,
+       "after": 0.63
+      },
+      {
+       "field": "PBR",
+       "before": 0.61,
+       "after": 0.63
+      },
+      {
+       "field": "株価",
+       "before": 973.0,
+       "after": 990.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.66,
+       "after": 1.56
+      }
+     ]
+    },
+    {
+     "key": "6718",
+     "name": "アイホン",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 451.54,
+       "after": 457.44
+      },
+      {
+       "field": "NC比率",
+       "before": 0.62,
+       "after": 0.61
+      },
+      {
+       "field": "PBR",
+       "before": 0.64,
+       "after": 0.65
+      },
+      {
+       "field": "株価",
+       "before": 2759.0,
+       "after": 2795.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.09,
+       "after": 1.05
+      }
+     ]
+    },
+    {
+     "key": "6675",
+     "name": "サクサ",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 303.65,
+       "after": 310.82
+      },
+      {
+       "field": "NC比率",
+       "before": 0.77,
+       "after": 0.75
+      },
+      {
+       "field": "PBR",
+       "before": 0.63,
+       "after": 0.65
+      },
+      {
+       "field": "株価",
+       "before": 1736.0,
+       "after": 1777.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.92,
+       "after": 1.75
+      }
+     ]
+    },
+    {
+     "key": "6419",
+     "name": "マースグループホールディングス",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 575.66,
+       "after": 576.53
+      },
+      {
+       "field": "株価",
+       "before": 3335.0,
+       "after": 3340.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.67,
+       "after": 1.55
+      }
+     ]
+    },
+    {
+     "key": "6918",
+     "name": "アバールデータ",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 169.53,
+       "after": 173.27
+      },
+      {
+       "field": "NC比率",
+       "before": 0.74,
+       "after": 0.72
+      },
+      {
+       "field": "PBR",
+       "before": 0.76,
+       "after": 0.78
+      },
+      {
+       "field": "株価",
+       "before": 2904.0,
+       "after": 2968.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 2.47,
+       "after": 2.45
+      }
+     ]
+    },
+    {
+     "key": "4301",
+     "name": "アミューズ",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 300.31,
+       "after": 299.5
+      },
+      {
+       "field": "株価",
+       "before": 1852.0,
+       "after": 1847.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.24,
+       "after": 1.19
+      }
+     ]
+    },
+    {
+     "key": "5262",
+     "name": "日本ヒューム",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 458.77,
+       "after": 453.65
+      },
+      {
+       "field": "PBR",
+       "before": 0.84,
+       "after": 0.83
+      },
+      {
+       "field": "株価",
+       "before": 896.0,
+       "after": 886.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 3.14,
+       "after": 2.96
+      }
+     ]
+    },
+    {
+     "key": "4619",
+     "name": "日本特殊塗料",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 521.79,
+       "after": 525.2
+      },
+      {
+       "field": "NC比率",
+       "before": 0.51,
+       "after": 0.5
+      },
+      {
+       "field": "株価",
+       "before": 2450.0,
+       "after": 2466.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.52,
+       "after": 1.43
+      }
+     ]
+    },
+    {
+     "key": "3668",
+     "name": "コロプラ",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 572.13,
+       "after": 573.41
+      },
+      {
+       "field": "株価",
+       "before": 445.0,
+       "after": 446.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 2.47,
+       "after": 2.07
+      }
+     ]
+    },
+    {
+     "key": "6337",
+     "name": "テセック",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 123.91,
+       "after": 129.23
+      },
+      {
+       "field": "NC比率",
+       "before": 0.63,
+       "after": 0.61
+      },
+      {
+       "field": "PBR",
+       "before": 0.87,
+       "after": 0.91
+      },
+      {
+       "field": "株価",
+       "before": 2445.0,
+       "after": 2550.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.67,
+       "after": 1.51
+      }
+     ]
+    },
+    {
+     "key": "3374",
+     "name": "内外テック",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 123.76,
+       "after": 127.33
+      },
+      {
+       "field": "NC比率",
+       "before": 0.71,
        "after": 0.69
+      },
+      {
+       "field": "PBR",
+       "before": 0.92,
+       "after": 0.94
+      },
+      {
+       "field": "株価",
+       "before": 1766.0,
+       "after": 1817.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 2.58,
+       "after": 2.37
+      }
+     ]
+    },
+    {
+     "key": "3302",
+     "name": "帝国繊維",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 735.58,
+       "after": 720.76
+      },
+      {
+       "field": "NC比率",
+       "before": 0.62,
+       "after": 0.63
+      },
+      {
+       "field": "PBR",
+       "before": 0.99,
+       "after": 0.97
+      },
+      {
+       "field": "株価",
+       "before": 2878.0,
+       "after": 2820.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.83,
+       "after": 1.7
+      }
+     ]
+    },
+    {
+     "key": "7018",
+     "name": "内海造船",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 140.32,
+       "after": 144.05
+      },
+      {
+       "field": "NC比率",
+       "before": 0.82,
+       "after": 0.8
+      },
+      {
+       "field": "PBR",
+       "before": 0.95,
+       "after": 0.98
+      },
+      {
+       "field": "株価",
+       "before": 8280.0,
+       "after": 8500.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.91,
+       "after": 1.54
+      }
+     ]
+    },
+    {
+     "key": "8158",
+     "name": "ソーダニッカ",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 357.98,
+       "after": 366.21
+      },
+      {
+       "field": "NC比率",
+       "before": 0.54,
+       "after": 0.53
+      },
+      {
+       "field": "PBR",
+       "before": 0.96,
+       "after": 0.98
+      },
+      {
+       "field": "株価",
+       "before": 1566.0,
+       "after": 1602.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.42,
+       "after": 1.23
+      }
+     ]
+    },
+    {
+     "key": "6235",
+     "name": "オプトラン",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 849.86,
+       "after": 874.6
+      },
+      {
+       "field": "NC比率",
+       "before": 0.65,
+       "after": 0.63
+      },
+      {
+       "field": "PBR",
+       "before": 0.96,
+       "after": 0.99
+      },
+      {
+       "field": "株価",
+       "before": 2130.0,
+       "after": 2192.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 12.64,
+       "after": 11.94
+      }
+     ]
+    },
+    {
+     "key": "3632",
+     "name": "グリーホールディングス",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 865.18,
+       "after": 923.66
+      },
+      {
+       "field": "NC比率",
+       "before": 0.61,
+       "after": 0.57
+      },
+      {
+       "field": "PBR",
+       "before": 0.94,
+       "after": 1.01
+      },
+      {
+       "field": "株価",
+       "before": 503.0,
+       "after": 537.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 5.12,
+       "after": 5.27
+      }
+     ]
+    },
+    {
+     "key": "6730",
+     "name": "アクセル",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 166.26,
+       "after": 165.39
+      },
+      {
+       "field": "PBR",
+       "before": 1.06,
+       "after": 1.05
+      },
+      {
+       "field": "株価",
+       "before": 1541.0,
+       "after": 1533.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.63,
+       "after": 1.53
+      }
+     ]
+    },
+    {
+     "key": "6630",
+     "name": "ヤーマン",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 278.41,
+       "after": 276.76
+      },
+      {
+       "field": "PBR",
+       "before": 1.13,
+       "after": 1.12
+      },
+      {
+       "field": "株価",
+       "before": 506.0,
+       "after": 503.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.27,
+       "after": 1.29
+      }
+     ]
+    },
+    {
+     "key": "4973",
+     "name": "日本高純度化学",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 232.77,
+       "after": 236.26
+      },
+      {
+       "field": "NC比率",
+       "before": 0.75,
+       "after": 0.74
+      },
+      {
+       "field": "PBR",
+       "before": 1.12,
+       "after": 1.13
+      },
+      {
+       "field": "株価",
+       "before": 4000.0,
+       "after": 4060.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 2.42,
+       "after": 2.24
+      }
+     ]
+    },
+    {
+     "key": "2325",
+     "name": "ＮＪＳ",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 380.45,
+       "after": 376.16
+      },
+      {
+       "field": "NC比率",
+       "before": 0.58,
+       "after": 0.59
+      },
+      {
+       "field": "PBR",
+       "before": 1.27,
+       "after": 1.26
+      },
+      {
+       "field": "株価",
+       "before": 3995.0,
+       "after": 3950.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.21,
+       "after": 1.17
+      }
+     ]
+    },
+    {
+     "key": "4667",
+     "name": "アイサンテクノロジー",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 107.6,
+       "after": 110.93
+      },
+      {
+       "field": "NC比率",
+       "before": 0.59,
+       "after": 0.57
+      },
+      {
+       "field": "PBR",
+       "before": 1.29,
+       "after": 1.33
+      },
+      {
+       "field": "株価",
+       "before": 678.0,
+       "after": 699.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.1,
+       "after": 1.06
+      }
+     ]
+    },
+    {
+     "key": "3416",
+     "name": "ピクスタ",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 15.68,
+       "after": 16.33
+      },
+      {
+       "field": "NC比率",
+       "before": 0.99,
+       "after": 0.95
+      },
+      {
+       "field": "PBR",
+       "before": 1.38,
+       "after": 1.44
+      },
+      {
+       "field": "株価",
+       "before": 904.0,
+       "after": 942.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.01,
+       "after": 1.02
       }
      ]
     }
