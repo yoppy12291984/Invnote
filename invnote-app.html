@@ -371,34 +371,39 @@ textarea.aiin{width:100%;min-height:90px;border:1px solid var(--line);background
 .investment-date{flex:none;color:var(--mut);font-size:12px}
 .investment-title{flex:1;overflow-wrap:anywhere;min-width:0}
 .investment-when{color:#5fb3a3;font-size:12px;white-space:nowrap}
-</style><link rel="stylesheet" href="workspace.css?v=21b38d2315ca"><script src="workspace-frame.js?v=21b38d2315ca"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
+</style><link rel="stylesheet" href="workspace.css?v=b1cca9c79763"><script src="workspace-frame.js?v=b1cca9c79763"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
 (function(root){
 'use strict';
 const FORMAT='invnote-research-objects-v1',MAX=32000000,HASH=/^[a-f0-9]{64}$/;
 const sha=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
-function cache(indexedDB){let opening;async function db(){if(!opening)opening=new Promise((resolve,reject)=>{const q=indexedDB.open('invnote-research-objects-v1',1);q.onupgradeneeded=()=>q.result.createObjectStore('objects');q.onsuccess=()=>resolve(q.result);q.onerror=()=>{opening=null;reject(Error('資料の保存領域を開けません。'));};});return opening;}
- async function run(mode,fn){const d=await db();return new Promise((resolve,reject)=>{const tx=d.transaction('objects',mode);let value;tx.oncomplete=()=>resolve(value);tx.onabort=tx.onerror=()=>reject(Error('資料の端末保存に失敗しました。以前の版を保持します。'));fn(tx.objectStore('objects'),x=>value=x);});}
+function cache(indexedDB){let opening;async function db(){if(!opening)opening=new Promise((resolve,reject)=>{const q=indexedDB.open('invnote-research-objects-v1',1);let settled=false;const fail=()=>{if(settled)return;settled=true;clearTimeout(timer);opening=null;reject(Error('資料の保存領域を開けません。画面を開き直して再試行してください。'));};const timer=setTimeout(fail,15000);q.onupgradeneeded=()=>q.result.createObjectStore('objects');q.onsuccess=()=>{clearTimeout(timer);if(settled){q.result.close();return;}settled=true;q.result.onversionchange=()=>{q.result.close();opening=null;};resolve(q.result);};q.onerror=q.onblocked=fail;});return opening;}
+ async function run(mode,fn){const d=await db();return new Promise((resolve,reject)=>{const tx=d.transaction('objects',mode);let value,settled=false;const fail=()=>{if(settled)return;settled=true;clearTimeout(timer);reject(Error('資料の端末保存に失敗しました。以前の版を保持します。画面を開き直して再試行してください。'));};const timer=setTimeout(()=>{fail();try{tx.abort();}catch{}d.close();opening=null;},30000);tx.oncomplete=()=>{if(settled)return;settled=true;clearTimeout(timer);resolve(value);};tx.onabort=tx.onerror=fail;try{fn(tx.objectStore('objects'),x=>value=x);}catch(e){fail();try{tx.abort();}catch{}}});}
  return {get:id=>run('readonly',(s,done)=>{const q=s.get(id);q.onsuccess=()=>done(q.result);}),put:(id,value)=>run('readwrite',s=>s.put(value,id))};}
-function create({call,indexedDB,store=cache(indexedDB),now=()=>new Date(),wait=ms=>new Promise(r=>setTimeout(r,ms))}){
+function create({call,indexedDB,store=cache(indexedDB),now=()=>new Date(),wait=ms=>new Promise(r=>setTimeout(r,ms)),onProgress=()=>{},requestTimeoutMs=60000}){
  const manifests=new Map(),decoded=new Map();
+ const report=(phase,done=0,total=0)=>onProgress({phase,done,total});
  async function readCall(payload){
-  for(let attempt=0;;attempt++)try{return await call(payload);}catch(e){
-   if(attempt>=2||!(e instanceof TypeError||e?.name==='AbortError'||e?.message==='network_error'))throw e;
-   await wait(1000*(attempt+1));
+  for(let attempt=0;;attempt++){
+   const controller=new AbortController();let timer;
+   try{return await Promise.race([Promise.resolve().then(()=>call(payload,{signal:controller.signal})),new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();const e=Error('資料の受信が時間切れになりました。同期を押すと受信済みの続きから再開します。');e.name='TimeoutError';reject(e);},requestTimeoutMs);})]);}catch(e){
+    if(attempt>=2||!(e instanceof TypeError||['AbortError','TimeoutError'].includes(e?.name)||e?.message==='network_error'))throw e;
+    report('retry',attempt+1,2);await wait(1000*(attempt+1));
+   }finally{clearTimeout(timer);}
   }
  }
  async function remote(payload){const r=await readCall(payload);if(r?.ok!==true||r.protocol!==FORMAT)throw Error('資料の保存先を確認できません。以前の版を保持します。');return r;}
  async function check(item){if(!item||!HASH.test(item.id)||typeof item.body!=='string'||item.body.length>44000000)throw Error('資料データの形式が不正です。');const bytes=Uint8Array.from(atob(item.body),x=>x.charCodeAt(0));if(await sha(bytes)!==item.id)throw Error('資料データが一致しません。');return bytes;}
- async function fetchItems(refs){const unique=[...new Map(refs.map(r=>[r.id,r])).values()],missing=[];for(const ref of unique){if(!HASH.test(ref.id))throw Error('資料参照が不正です。');if(!await store.get(ref.id))missing.push(ref);}
+ async function fetchItems(refs,phase='download'){const unique=[...new Map(refs.map(r=>[r.id,r])).values()],missing=[];for(const ref of unique){if(!HASH.test(ref.id))throw Error('資料参照が不正です。');if(!await store.get(ref.id))missing.push(ref);}let done=unique.length-missing.length;report(phase,done,unique.length);
   const batches=[];let batch=[],size=0;
-  for(const ref of missing){const bytes=ref.packedBytes||0;if(batch.length&&(batch.length>=10||size+bytes>750000)){batches.push(batch);batch=[];size=0;}batch.push(ref);size+=bytes;}if(batch.length)batches.push(batch);
+  for(const ref of missing){const bytes=ref.packedBytes||0;if(batch.length&&(batch.length>=40||size+bytes>750000)){batches.push(batch);batch=[];size=0;}batch.push(ref);size+=bytes;}if(batch.length)batches.push(batch);
   let next=0,failed;
-  async function worker(){while(!failed&&next<batches.length){const ids=batches[next++].map(r=>r.id);try{const r=await remote({action:'researchV2Read',ids});if(!Array.isArray(r.objects)||r.objects.length!==ids.length||new Set(r.objects.map(o=>o.id)).size!==ids.length)throw Error('資料の取得件数が一致しません。');for(const item of r.objects){if(!ids.includes(item.id))throw Error('未指定の資料を受信しました。');await check(item);await store.put(item.id,item);}}catch(e){failed=e;}}}
+  async function worker(){while(!failed&&next<batches.length){const ids=batches[next++].map(r=>r.id);try{const r=await remote({action:'researchV2Read',ids});if(!Array.isArray(r.objects)||r.objects.length!==ids.length||new Set(r.objects.map(o=>o.id)).size!==ids.length)throw Error('資料の取得件数が一致しません。');for(const item of r.objects){if(!ids.includes(item.id))throw Error('未指定の資料を受信しました。');await check(item);await store.put(item.id,item);done++;report(phase,done,unique.length);}}catch(e){failed=e;}}}
   await Promise.all([worker(),worker()]);if(failed)throw failed;
  }
- async function value(ref){if(decoded.has(ref.id))return structuredClone(decoded.get(ref.id));const item=await store.get(ref.id);const bytes=await check(item);if(item.kind!=='gzip-json'||!Number.isInteger(ref.bytes)||ref.bytes<0||ref.bytes>MAX||bytes.length!==ref.packedBytes||item.ref.rawSha256!==ref.rawSha256)throw Error('資料の参照が一致しません。');
+ function selected(value,selector){if(selector!==undefined){if(!Object.hasOwn(value,selector))throw Error('銘柄の項目が不足しています。');value=value[selector];}return structuredClone(value);}
+ async function value(ref,selector){if(decoded.has(ref.id))return selected(decoded.get(ref.id),selector);const item=await store.get(ref.id);const bytes=await check(item);if(item.kind!=='gzip-json'||!Number.isInteger(ref.bytes)||ref.bytes<0||ref.bytes>MAX||bytes.length!==ref.packedBytes||item.ref.rawSha256!==ref.rawSha256)throw Error('資料の参照が一致しません。');
   const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();const chunks=[];let size=0;try{while(true){const {value,done}=await reader.read();if(done)break;size+=value.length;if(size>ref.bytes||size>MAX){await reader.cancel();throw Error('資料の展開量が上限を超えました。');}chunks.push(value);}}finally{reader.releaseLock();}
-  const raw=new Uint8Array(size);let at=0;for(const part of chunks){raw.set(part,at);at+=part.length;}if(size!==ref.bytes||await sha(raw)!==ref.rawSha256)throw Error('資料本文の照合に失敗しました。');const result=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));decoded.set(ref.id,result);return structuredClone(result);
+  const raw=new Uint8Array(size);let at=0;for(const part of chunks){raw.set(part,at);at+=part.length;}if(size!==ref.bytes||await sha(raw)!==ref.rawSha256)throw Error('資料本文の照合に失敗しました。');const result=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));decoded.set(ref.id,result);return selected(result,selector);
  }
  async function manifest(revision){if(manifests.has(revision))return manifests.get(revision);if(!HASH.test(revision))throw Error('資料版が不正です。');await fetchItems([{id:revision}]);const item=await store.get(revision),raw=await check(item);if(item.kind!=='manifest'||raw.length>3000000)throw Error('資料索引が不正です。');const m=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));if(m.format!==FORMAT||!Array.isArray(m.parts)||m.parts.length>12000||m.record?.id!=='investment-research-bundle-v1'||!HASH.test(m.logicalHash)||!HASH.test(m.record.researchHash))throw Error('資料索引の形式が不正です。');const paths=new Set(),refs=new Map();for(const p of m.parts){if(!Array.isArray(p.path)||!p.path.length||p.path.some(x=>!(typeof x==='string'||Number.isInteger(x)&&x>=0)||['__proto__','prototype','constructor'].includes(x))||!HASH.test(p.ref?.id)||!HASH.test(p.ref.rawSha256)||!Number.isInteger(p.ref.bytes)||p.ref.bytes<0||p.ref.bytes>MAX)throw Error('資料の経路が不正です。');const key=JSON.stringify(p.path);if(paths.has(key))throw Error('資料の経路が重複しています。');paths.add(key);refs.set(p.ref.id,p.ref.bytes);}if([...refs.values()].reduce((a,b)=>a+b,0)>150000000)throw Error('資料総量が上限を超えました。');manifests.set(revision,m);return m;}
  const isText=p=>p.path.length===4&&p.path[0]==='researchLibrary'&&p.path[1]==='archive'&&p.path[2]==='texts';
@@ -406,20 +411,21 @@ function create({call,indexedDB,store=cache(indexedDB),now=()=>new Date(),wait=m
  const indexedNews=m=>m.newsIndexVersion===1&&m.parts.filter(isNews).every(p=>/^\d{4}-\d{2}-\d{2}$/.test(p.newsDate));
  const currentDay=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(now());
  function recentDate(date){const age=Date.parse(currentDay()+'T00:00:00Z')-Date.parse(date+'T00:00:00Z');return age<30*86400000;}
- async function news(revision,month){if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))throw Error('記事の月が不正です。');const m=await manifest(revision);if(!indexedNews(m))throw Error('履歴索引が未更新です。同期を確認してください。');const parts=m.parts.filter(p=>isNews(p)&&p.newsDate.slice(0,7)===month);await fetchItems(parts.map(p=>p.ref));const rows=[];for(const p of parts){const group=await value(p.ref),n=group[p.selector];if(!n||n.id!==p.selector||n.date!==p.newsDate)throw Error('記事索引と本文が一致しません。');rows.push(n);}return rows;}
- async function assemble(m,revision){const lazy=indexedNews(m),parts=m.parts.filter(p=>!isText(p)&&(!lazy||!isNews(p)||recentDate(p.newsDate))),data={};await fetchItems(parts.map(p=>p.ref));for(const p of [...parts].sort((a,b)=>a.path.length-b.path.length)){let v=await value(p.ref);if(p.selector!==undefined){if(!Object.hasOwn(v,p.selector))throw Error('銘柄の項目が不足しています。');v=v[p.selector];}let target=data;for(const key of p.path.slice(0,-1)){target=target[key];if(!target||typeof target!=='object')throw Error('資料の構造が不正です。');}target[p.path.at(-1)]=v;}
+ async function news(revision,month){if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))throw Error('記事の月が不正です。');const m=await manifest(revision);if(!indexedNews(m))throw Error('履歴索引が未更新です。同期を確認してください。');const parts=m.parts.filter(p=>isNews(p)&&p.newsDate.slice(0,7)===month);await fetchItems(parts.map(p=>p.ref));const rows=[];for(const p of parts){const n=await value(p.ref,p.selector);if(!n||n.id!==p.selector||n.date!==p.newsDate)throw Error('記事索引と本文が一致しません。');rows.push(n);}return rows;}
+ async function assemble(m,revision){const lazy=indexedNews(m),parts=m.parts.filter(p=>!isText(p)&&(!lazy||!isNews(p)||recentDate(p.newsDate))),data={};await fetchItems(parts.map(p=>p.ref));report('assemble',0,parts.length);let assembled=0;for(const p of [...parts].sort((a,b)=>a.path.length-b.path.length)){const v=await value(p.ref,p.selector);let target=data;for(const key of p.path.slice(0,-1)){target=target[key];if(!target||typeof target!=='object')throw Error('資料の構造が不正です。');}target[p.path.at(-1)]=v;assembled++;if(assembled%32===0){report('assemble',assembled,parts.length);await wait(0);}}report('assemble',parts.length,parts.length);
   if(lazy&&data.news){const months=new Map();for(const p of m.parts.filter(isNews)){const month=p.newsDate.slice(0,7);months.set(month,(months.get(month)||0)+1);}data.news.entries=data.news.entries.filter(Boolean);data.news.archive={revision,months:[...months].sort((a,b)=>b[0].localeCompare(a[0])).map(([month,count])=>({month,count}))};}
   if(data.researchLibrary){const entries=Object.fromEntries(m.parts.filter(isText).map(p=>[p.path[3],p.ref]));data.researchLibrary.archive={encoding:'objects-v1',revision,entries};}
   return {...m.record,researchBundle:data,researchHash:m.logicalHash,researchSourceHash:m.record.researchHash,researchRevision:revision,researchTransport:'objects-v1'};
  }
- async function latest({onBriefings}={}){const r=await readCall({action:'researchV2Head'});if(r?.protocol!==FORMAT||!r.head)return null;if(!r.ok)throw Error('資料版を取得できません。');const m=await manifest(r.head.revision);if(m.record.researchHash!==r.head.sourceResearchHash||m.record.edited!==r.head.edited)throw Error('最新資料版の照合に失敗しました。');
+ async function latest({onBriefings}={}){report('head');try{const r=await readCall({action:'researchV2Head'});if(r?.protocol!==FORMAT||!r.head)return null;if(!r.ok)throw Error('資料版を取得できません。');const m=await manifest(r.head.revision);if(m.record.researchHash!==r.head.sourceResearchHash||m.record.edited!==r.head.edited)throw Error('最新資料版の照合に失敗しました。');
   if(onBriefings){
    const parts=m.parts.filter(p=>isNews(p)&&/^market-briefing-\d{4}-\d{2}-\d{2}-/.test(p.selector||'')&&p.selector.slice(16,26)<=currentDay()&&Date.parse(currentDay())-Date.parse(p.selector.slice(16,26))<7*86400000);
-   await fetchItems(parts.map(p=>p.ref));const entries=[];
-   for(const p of parts){const group=await value(p.ref),n=group[p.selector];if(!n||n.id!==p.selector||n.category!=='MARKET BRIEFING'||n.date!==p.selector.slice(16,26)||!Array.isArray(n.body)||!n.body.every(x=>typeof x==='string'))throw Error('朝刊の索引と本文が一致しません。');entries.push(n);}
+   await fetchItems(parts.map(p=>p.ref),'briefings');const entries=[];
+   for(const p of parts){const n=await value(p.ref,p.selector);if(!n||n.id!==p.selector||n.category!=='MARKET BRIEFING'||n.date!==p.selector.slice(16,26)||!Array.isArray(n.body)||!n.body.every(x=>typeof x==='string'))throw Error('朝刊の索引と本文が一致しません。');entries.push(n);}
    await onBriefings({entries,revision:r.head.revision,edited:m.record.edited,receivedAt:now().toISOString()});
   }
-  return assemble(m,r.head.revision);
+  return await assemble(m,r.head.revision);
+ }finally{decoded.clear();}
  }
  async function text(revision,id){const m=await manifest(revision),part=m.parts.find(p=>isText(p)&&p.path[3]===id);if(!part)throw Error('資料本文が見つかりません。');await fetchItems([part.ref]);const result=await value(part.ref);if(typeof result!=='string')throw Error('資料本文の形式が不正です。');return result;}
  return {latest,text,news,manifest,assemble};
@@ -723,7 +729,7 @@ function create({indexedDB,localStorage,codec,crypto,key='invnote_v1',dbName='in
    q.onsuccess=()=>{clearTimeout(timer);if(settled){q.result.close();return;}settled=true;connection=q.result;connection.onversionchange=()=>{connection.close();connection=null;opening=null;};resolve(connection);};
   });return opening;
  }
- async function transaction(mode,work){const db=await open();return new Promise((resolve,reject)=>{let result;const tx=db.transaction('bundles',mode);tx.oncomplete=()=>resolve(result);tx.onabort=tx.onerror=()=>reject(Error('研究データを保存・取得できません。以前の保存データは残しています。'));try{work(tx.objectStore('bundles'),v=>result=v);}catch(e){tx.abort();reject(e);}});}
+ async function transaction(mode,work){const db=await open();return new Promise((resolve,reject)=>{let result,settled=false;const tx=db.transaction('bundles',mode);const fail=()=>{if(settled)return;settled=true;clearTimeout(timer);reject(Error('研究データを保存・取得できません。以前の保存データは残しています。画面を開き直して再試行してください。'));};const timer=setTimeout(()=>{fail();try{tx.abort();}catch{}db.close();connection=null;opening=null;},30000);tx.oncomplete=()=>{if(settled)return;settled=true;clearTimeout(timer);resolve(result);};tx.onabort=tx.onerror=fail;try{work(tx.objectStore('bundles'),v=>result=v);}catch(e){fail();try{tx.abort();}catch{}}});}
  const read=id=>transaction('readonly',(s,done)=>{const q=s.get(id);q.onsuccess=()=>done(q.result);});
  async function hash(text){const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return [...new Uint8Array(bytes)].map(b=>b.toString(16).padStart(2,'0')).join('');}
  async function prepare(state){for(const n of state.notes||[]){const b=n.researchBundle;if(!b)continue;if(b._invnoteResearchRef)throw Error('未復元の研究データは保存できません。');if(prepared.has(b))continue;
@@ -1866,6 +1872,7 @@ function restoreNotice(message,failed=false){
   if(parent!==window)parent.postMessage({type:'workspace:restore-status',message,failed},location.origin);
 }
 function reportFreshness(state){if(window.parent!==window)parent.postMessage({type:'workspace:freshness',state,at:state==='success'?S.lastSync:Date.now()},location.origin);}
+function reportSyncProgress(phase){if(window.parent!==window)parent.postMessage({type:'workspace:sync-progress',phase,done:0,total:0,at:Date.now()},location.origin);}
 async function syncNow(quiet){
   if(!storageReady)return;
   if(!S.gas||syncing)return;syncing=true;const first=!S.lastSync,st=$("#syncStat");let downloaded=false;reportFreshness('loading');
@@ -1873,12 +1880,15 @@ async function syncNow(quiet){
   if(!quiet)st.textContent="同期中…";$("#syncBtn").classList.add("busy");
   try{
     const research=typeof workspaceResearchLatest==='function'?await workspaceResearchLatest():null;
+    reportSyncProgress('personal');
     const r=await fetch(S.gas+"?action=load&sess="+Date.now());if(!r.ok)throw Error('保存先のデータを取得できませんでした');const d=await r.json();
     if(!validSyncData(d))throw Error('保存先のデータ形式を確認できません。送信せずに停止しました');
     mergeIn(d);if(research)S.notes=[...S.notes.filter(n=>n.id!==research.id),research];downloaded=true;S.restorePending=false;
     // Persist the fetched records before any upload. A failed upload must not discard restoration.
+    reportSyncProgress('save');
     editingSync=true;try{await saveResearch();}finally{editingSync=false;}
     document.dispatchEvent(new Event('invnote:sync-persisted'));
+    reportSyncProgress('upload');
     const p=await fetch(S.gas,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:typeof workspacePersonalPayload==='function'?workspacePersonalPayload(payload()):payload()});if(!p.ok)throw Error('同期先への保存に失敗しました');
     const res=await p.json();if(!res.ok)throw new Error(res.error||"save failed");
     S.lastSync=Date.now();editingSync=true;try{await saveResearch();}finally{editingSync=false;}
@@ -1989,8 +1999,10 @@ function initTodos(){
  if(!S.todoTabAdded){if(Array.isArray(S.tabOrder)&&S.tabOrder.length&&!S.tabOrder.includes('vTodos'))S.tabOrder.push('vTodos');S.todoTabAdded=true;if(!S.restorePending)S.listsUpd=Date.now();save();}
 }
 
-const researchObjects=InvnoteObjects.create({indexedDB:window.indexedDB,call:async operation=>{
- const response=operation.action==='researchV2Head'?await fetch(S.gas+'?action=researchV2Head'):await fetch(S.gas,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(operation)});
+const researchObjects=InvnoteObjects.create({indexedDB:window.indexedDB,onProgress:progress=>{
+ if(workspaceMode)parent.postMessage({type:'workspace:sync-progress',...progress,at:Date.now()},location.origin);
+},call:async (operation,{signal}={})=>{
+ const response=operation.action==='researchV2Head'?await fetch(S.gas+'?action=researchV2Head',{signal}):await fetch(S.gas,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(operation),signal});
  if(!response.ok)throw Error('資料の保存先に接続できません。');return response.json();
 }});
 async function workspaceResearchLatest(){
@@ -2207,12 +2219,14 @@ startStoredApp();
  let apiUrl;try{apiUrl=readEndpoint();}catch(_){apiUrl=endpoint(cfg.url);}
  function save(d){try{localStorage.setItem(key,JSON.stringify(d));}catch(_){throw Error('storage_error');}device=d;}
  function revoke(){device=null;localStorage.removeItem(key);lock('この端末の登録が解除されました。新しいコードで登録してください。');}
- async function rpc(op,data={},token=device&&device.token){
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),90000);
-  try{const r=await nativeFetch(apiUrl.origin+apiUrl.pathname,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',referrerPolicy:'no-referrer',redirect:'follow',body:JSON.stringify(Object.assign({},data,{suite:1,op,token})),signal:controller.signal});
+ async function rpc(op,data={},token=device&&device.token,signal){
+  const controller=new AbortController();let timer,abort;
+  const stopped=new Promise((_,reject)=>{abort=()=>{controller.abort();reject(new DOMException('通信が中断されました。同期を押して再開してください。','AbortError'));};timer=setTimeout(abort,90000);if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});});
+  const request=(async()=>{const r=await nativeFetch(apiUrl.origin+apiUrl.pathname,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',referrerPolicy:'no-referrer',redirect:'follow',body:JSON.stringify(Object.assign({},data,{suite:1,op,token})),signal:controller.signal});
    if(!r.ok)throw Error('network_error');const j=await r.json();if(j.suite!==1)throw Error('server_update_required');
    if(!j.ok){if(j.error==='device_revoked'&&token===(device&&device.token))revoke();throw Error(j.error||'server_error');}return j.result;
-  }finally{clearTimeout(timer);}
+  })();
+  try{return await Promise.race([request,stopped]);}finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
  }
  // 既存のGET/POSTを本文内へ包む。認証失敗を保存成功として扱わない。
  window.fetch=async function(input,init={}){
@@ -2220,7 +2234,7 @@ startStoredApp();
   if(u.hostname!=='script.google.com')return nativeFetch(input,init);
   if(u.origin+u.pathname!==apiUrl.origin+apiUrl.pathname)throw Error('別の接続先です。設定を保存してからアプリを開き直してください。');
   if(locked||!device)throw Error('registration_required');
-  const query=Object.fromEntries(u.searchParams);const result=await rpc('call',{method:(init.method||'GET').toUpperCase(),query,body:init.body||''});
+  const query=Object.fromEntries(u.searchParams);const result=await rpc('call',{method:(init.method||'GET').toUpperCase(),query,body:init.body||''},undefined,init.signal);
   let j;try{j=JSON.parse(result.body);}catch(_){}
   if(j&&(j.ok===false||j.error))throw Error(j.error||'server_error');
   return new Response(result.body,{status:200,headers:{'Content-Type':'application/json'}});

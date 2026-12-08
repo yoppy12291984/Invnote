@@ -17,6 +17,12 @@ function receivePriorityBriefings(packet){
 
 // Arrival time and content time are deliberately separate; cached data is not a live success.
 let newsArrival='unconfirmed',newsUpdated=0,newsDate='',marketArrival=null,briefingDate='',briefingUpdated=0;
+let researchSyncProgress=null;
+function syncProgressLabel(){
+ const p=researchSyncProgress;if(!p||newsArrival!=='loading')return '';
+ const phase={head:'最新版を確認中',briefings:'朝刊を受信中',download:'研究資料を受信中',assemble:'受信データを確認中',personal:'メモ・保有を照合中',save:'端末へ保存中',upload:'変更を保存先と照合中',retry:'通信を再試行中'}[p.phase];
+ return phase+(p.total?' '+p.done+'/'+p.total:'')+(Date.now()-p.at>60000?' · 応答待ち':'');
+}
 function freshnessTime(value){if(!value)return '未確認';const d=new Date(value);return Number.isFinite(+d)?d.toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):'未確認';}
 function renderFreshness(){
  const box=document.getElementById('data-freshness');if(!box)return;
@@ -27,6 +33,7 @@ function renderFreshness(){
  box.innerHTML=`<div><b>News：${esc(newsLabel)}</b><span>最新記事 ${esc(newsDate||'未確認')} · データ更新 ${esc(freshnessTime(newsUpdated))}</span></div><div><b>市場解説：${esc(briefingDate||'未受信')}</b><span>記事作成 ${esc(freshnessTime(briefingUpdated))} · 指標更新とは別</span></div><div><b>Market指標：${esc(marketLabel)}</b><span>データ更新 ${esc(freshnessTime(marketArrival?.updated))}</span></div><details><summary>反映日時の詳細（日本時間）</summary><p>News 最終同期成功：${esc(freshnessTime(syncTime))}<br>Market この端末での読込：${esc(freshnessTime(marketArrival?.received))}</p><p>更新日時は配信データの作成時刻です。各指標の観測日はMarket内に表示します。同期成功だけでは新しい記事の作成や全指標の最新値を保証しません。</p></details>`;
  box.insertAdjacentHTML('beforeend',`<div class="freshness-operations"><b>${esc(morningEditionState().label)}</b><a href="#today/update-status">更新状況・予定を見る →</a></div>`);
  if(priorityBriefings?.entries.length)box.insertAdjacentHTML('beforeend',`<p class="muted">市場記事の受信確認 ${esc(freshnessTime(priorityBriefings.receivedAt))} · 研究全体の同期とは別に確認</p>`);
+ if(syncProgressLabel())box.insertAdjacentHTML('beforeend',`<p role="status">${esc(syncProgressLabel())}<br><small>受信済みの資料は保存され、再試行時に再利用されます。</small></p>`);
 }
 const updatePanel=document.createElement('section');updatePanel.id='workspace-update-panel';updatePanel.hidden=true;updatePanel.setAttribute('aria-label','更新状況');document.querySelector('header').after(updatePanel);
 const freshnessBox=document.createElement('section');freshnessBox.id='data-freshness';freshnessBox.setAttribute('aria-label','情報の更新・同期状況');updatePanel.append(freshnessBox,status);renderFreshness();
@@ -650,7 +657,11 @@ window.addEventListener('message',e=>{
  if(kind==='inv'&&e.data?.type==='workspace:registration-open'){frames.inv.dataset.registering='true';frames.inv.style.height=Math.max(380,window.innerHeight-90)+'px';frames.inv.style.minHeight='380px';frameHost.scrollIntoView({block:'start'});return;}
  if(kind==='inv'&&e.data?.type==='workspace:registration-close'){delete frames.inv.dataset.registering;frames.inv.style.minHeight='540px';frames.inv.contentWindow.postMessage({type:'workspace:measure'},location.origin);return;}
  if(kind==='inv'&&e.data?.type==='workspace:restore-status'){status.textContent=typeof e.data.message==='string'?e.data.message:'';return;}
- if(kind==='inv'&&e.data?.type==='workspace:freshness'){newsArrival=e.data.state;if(e.data.state==='success')syncTime=e.data.at;renderFreshness();return;}
+ if(kind==='inv'&&e.data?.type==='workspace:freshness'){newsArrival=e.data.state;researchSyncProgress=null;if(e.data.state==='success')syncTime=e.data.at;renderFreshness();return;}
+ if(kind==='inv'&&e.data?.type==='workspace:sync-progress'){
+  const p=e.data;if(!['head','briefings','download','assemble','personal','save','upload','retry'].includes(p.phase)||!Number.isInteger(p.done)||!Number.isInteger(p.total)||p.done<0||p.total<p.done||!Number.isFinite(p.at))return;
+  researchSyncProgress=p;renderFreshness();return;
+ }
  if(kind==='inv'&&e.data?.type==='workspace:sync-result'){clearTimeout(syncTimer);document.getElementById('workspace-sync').disabled=false;status.textContent=String(e.data.message||'同期を確認してください。');return;}
  if(kind==='inv'&&e.data?.type==='invnote:navigate'&&e.data.route==='notebook/inv:vStocks'){location.hash=e.data.route;return;}
  if(e.origin===location.origin&&e.source===frames.scr?.contentWindow&&e.data?.type==='screener:company'&&/^[0-9A-Z]{4,5}$/.test(e.data.code)){location.hash='company/'+e.data.code;return;}
