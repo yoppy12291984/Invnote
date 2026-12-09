@@ -919,6 +919,7 @@ function candidateHistorySummary(data){
  const FIELDS={code:'コード',name:'銘柄名',sector:'セクター',close:'終値',ppp:'PPP',signal:'シグナル',signalDate:'点灯日',age:'経過営業日',score:'達成数',maturity:'底練り',devATR:'乖離ATR',riskATR:'損切幅ATR',stopPrice:'損切基準',pbState:'PB状態'};
  const PB={idle:'監視なし',waiting_pullback:'押し待ち',waiting_bullish:'陽線待ち',entry:'エントリー'};
  const numeric=new Set(['close','age','score','maturity','devATR','riskATR','stopPrice']);
+ let frameReady=false;
  let latest=null, error='', pending=null, mode='new', sort='age', direction=1, query='', field='code', operator='contains', filter='';
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const num=(v,d=2)=>Number.isFinite(v)?v.toLocaleString('ja-JP',{maximumFractionDigits:d}):'—';
@@ -951,8 +952,9 @@ function candidateHistorySummary(data){
   document.getElementById('scanner-direction').onclick=e=>{direction*=-1;e.target.textContent=direction===1?'昇順 ↑':'降順 ↓';renderRows();};renderRows();
  }
  function renderRows(){const el=document.getElementById('scanner-rows');if(!el)return;const rows=select(latest?.items||[]);el.innerHTML=rows.map(row).join('')||'<p class="muted">この条件に該当する銘柄はありません。</p>';document.getElementById('scanner-count').textContent=rows.length+'社';}
- function load(){if(pending)return;const frame=typeof frames==='object'?frames.inv:null;if(!frame?.contentWindow){error='認証付き画面の準備を待って、再取得してください。';draw();return;}const request=global.crypto.randomUUID();pending={request,timer:setTimeout(()=>{pending=null;error='保存先からの取得が完了しませんでした。';draw();},65000)};error='';frame.contentWindow.postMessage({type:'workspace:scanner-load',request},location.origin);draw();}
- global.addEventListener('message',e=>{if(e.origin!==location.origin||typeof frames!=='object'||e.source!==frames.inv?.contentWindow)return;if(e.data?.type==='invnote:locked'){latest=null;error='端末の認証を確認してください。';draw();return;}if(e.data?.type!=='workspace:scanner-result'||e.data.request!==pending?.request)return;clearTimeout(pending.timer);pending=null;if(e.data.ok&&valid(e.data.data)){latest=e.data.data;error='';}else error=e.data.message||'結果の形式を確認できません。';draw();});
+ function sendPending(){const frame=typeof frames==='object'?frames.inv:null;if(!frameReady||!pending||pending.sent||!frame?.contentWindow)return;pending.sent=true;frame.contentWindow.postMessage({type:'workspace:scanner-load',request:pending.request},location.origin);}
+ function load(){if(pending)return;const frame=typeof frames==='object'?frames.inv:null;if(!frame?.contentWindow){error='認証付き画面の準備を待って、再取得してください。';draw();return;}const request=global.crypto.randomUUID();pending={request,timer:setTimeout(()=>{pending=null;error='保存先からの取得が完了しませんでした。';draw();},65000)};error='';sendPending();draw();}
+ global.addEventListener('message',e=>{if(e.origin!==location.origin||typeof frames!=='object'||e.source!==frames.inv?.contentWindow)return;if(e.data?.type==='invnote:state'){const becameReady=!frameReady;frameReady=true;if(pending)sendPending();else if(becameReady&&!latest&&document.getElementById('scanner-view'))load();return;}if(e.data?.type==='invnote:locked'){frameReady=false;if(pending)clearTimeout(pending.timer);pending=null;latest=null;error='端末の認証を確認してください。';draw();return;}if(e.data?.type!=='workspace:scanner-result'||e.data.request!==pending?.request)return;clearTimeout(pending.timer);pending=null;if(e.data.ok&&valid(e.data.data)){latest=e.data.data;error='';}else error=e.data.message||'結果の形式を確認できません。';draw();});
  function page(){app.innerHTML='<section id="scanner-view"></section>';draw();if(!latest)queueMicrotask(load);}
  global.InvnoteScanner={page,valid,select,stale,setPreview:d=>{if(!valid(d))throw Error('invalid_scanner_preview');latest=d;draw();}};
  if(typeof module!=='undefined')module.exports={valid,select,stale};
