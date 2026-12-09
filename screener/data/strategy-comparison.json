@@ -11,7 +11,7 @@
   "version": 1
  },
  "recorded_at": "2026-09-19T09:39:39+09:00",
- "snapshot_count": 59,
+ "snapshot_count": 60,
  "started": "2026-09-24",
  "last_date": "2026-12-09",
  "status": "active",
@@ -10770,7 +10770,7 @@
   {
    "source": "rebound",
    "name": "反転",
-   "date": "2026-12-04",
+   "date": "2026-12-09",
    "count": 18,
    "members": [
     {
@@ -11268,8 +11268,8 @@
    ]
   }
  ],
- "generated_at": "2026-12-09T19:06:31.965133+09:00",
- "latest_snapshot_at": "2026-12-09T19:06:21+09:00",
+ "generated_at": "2026-12-09T19:09:51.877898+09:00",
+ "latest_snapshot_at": "2026-12-09T19:09:45+09:00",
  "expected_date": "2026-12-09",
  "provenance": "retrospective_lowpbr_plus_archived_public_lists",
  "notes": [
