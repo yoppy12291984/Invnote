@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "asOf": "2026-12-09T19:03:48.384133+09:00",
+  "asOf": "2026-12-09T19:06:12.537485+09:00",
   "jobs": {
     "weekly": {
       "label": "週次スクリーニング",
@@ -39,12 +39,12 @@
     },
     "financials": {
       "label": "清原式・短信財務補完",
-      "period": "2026-12-08",
+      "period": "2026-12-09",
       "status": "partial",
-      "updatedAt": "2026-12-08T21:47:10.102818+09:00",
-      "priceDate": "2026-12-08",
-      "verified": 557,
-      "pending": 88,
+      "updatedAt": "2026-12-09T19:05:26.698129+09:00",
+      "priceDate": "2026-12-09",
+      "verified": 552,
+      "pending": 85,
       "step": null
     },
     "daily": {
