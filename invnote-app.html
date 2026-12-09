@@ -371,7 +371,7 @@ textarea.aiin{width:100%;min-height:90px;border:1px solid var(--line);background
 .investment-date{flex:none;color:var(--mut);font-size:12px}
 .investment-title{flex:1;overflow-wrap:anywhere;min-width:0}
 .investment-when{color:#5fb3a3;font-size:12px;white-space:nowrap}
-</style><link rel="stylesheet" href="workspace.css?v=2e46e12ab781"><script src="workspace-frame.js?v=2e46e12ab781"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
+</style><link rel="stylesheet" href="workspace.css?v=aac8dc1f952d"><script src="workspace-frame.js?v=aac8dc1f952d"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
 (function(root){
 'use strict';
 const FORMAT='invnote-research-objects-v1',MAX=32000000,HASH=/^[a-f0-9]{64}$/;
@@ -2174,6 +2174,33 @@ function workspacePublish(){
  positions:(!S.restorePending&&!document.documentElement.classList.contains('suite-locked'))?Object.entries(S.holdings||{}).map(([key,h])=>({code:InvnoteHistory.ticker(key),shares:h.shares,price:h.price,priceDate:h.pdate||'',acct:h.acct||'',observedDate:h.observedDate||''})):[],holdingsAsOf:S.holdingsAsOf||'',holdingsComplete:S.holdingsComplete===true,
  stocks:Object.entries(S.stocks).map(([code,s])=>({code,name:s.name||code,status:s.status||''})),companyMemos:S.notes.filter(n=>n.kind==='company-memo-v1'),lastSync:S.lastSync||0,theme:S.theme},location.origin);
 }
+async function workspaceScannerLoad(m){
+ const authorized=()=>!S.restorePending&&!document.documentElement.classList.contains('suite-locked');
+ try{
+  if(typeof m.request!=='string'||m.request.length>80)throw Error('取得要求が不正です。');
+  for(let attempt=0;attempt<2;attempt++){
+   if(!authorized())throw Error('端末の認証・復元の完了を待ってください。');
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),60000);
+   try{
+    const response=await fetch(S.gas,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'scannerV1Get'}),signal:controller.signal});
+    if(!response.ok)throw Error('network_error');
+    const result=await response.json();
+    if(!result.ok||result.protocol!=='invnote-scanner-v1'||!result.id||typeof result.text!=='string')throw Error('Scannerの保存先が未稼働、または結果が未登録です。');
+    const bytes=new TextEncoder().encode(result.text);
+    const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(b=>b.toString(16).padStart(2,'0')).join('');
+    if(digest!==result.id)throw Error('結果の完全性を確認できません。');
+    if(!authorized())throw Error('端末の認証を確認してください。');
+    parent.postMessage({type:'workspace:scanner-result',request:m.request,ok:true,data:JSON.parse(result.text)},location.origin);
+    return;
+   }catch(error){
+    const transient=['server_error','network_error','network_or_response_error'].includes(error.message)||['AbortError','TypeError'].includes(error.name);
+    if(attempt!==0||!transient||!authorized())throw error;
+    parent.postMessage({type:'workspace:scanner-progress',request:m.request,message:'保存先への接続を再試行しています。保存済みの結果は保持されています。'},location.origin);
+   }finally{clearTimeout(timer);}
+   await new Promise(resolve=>setTimeout(resolve,5000));
+  }
+ }catch(error){parent.postMessage({type:'workspace:scanner-result',request:m.request,ok:false,message:error.name==='AbortError'?'取得が時間切れになりました。結果を再取得してください。':error.message},location.origin);}
+}
 function workspaceGo(){
  if(!workspaceMode)return;
  const h=location.hash.slice(1),allowed=['vPf','vCal','vTodos','vDiary','vNotes','vStocks','vHot','vRules','vSet','vImport'];
@@ -2188,22 +2215,7 @@ if(workspaceMode){
  window.addEventListener('message',async e=>{
   if(e.origin!==location.origin||e.source!==parent||!storageReady)return;
   if(e.data?.type==='workspace:scanner-load'){
-   const m=e.data;let timer;
-   try{
-    if(S.restorePending||document.documentElement.classList.contains('suite-locked'))throw Error('登録・復元の完了を待ってください。');
-    if(typeof m.request!=='string'||m.request.length>80)throw Error('取得要求が不正です。');
-    const controller=new AbortController();timer=setTimeout(()=>controller.abort(),60000);
-    const response=await fetch(S.gas,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'scannerV1Get'}),signal:controller.signal});
-    const result=await response.json();
-    if(!result.ok||result.protocol!=='invnote-scanner-v1'||!result.id||typeof result.text!=='string')throw Error('Scannerの保存先が未稼働、または結果が未登録です。');
-    const bytes=new TextEncoder().encode(result.text);
-    const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(b=>b.toString(16).padStart(2,'0')).join('');
-    if(digest!==result.id)throw Error('結果の完全性を確認できません。');
-    // Re-check authorization after the asynchronous fetch before releasing data.
-    if(S.restorePending||document.documentElement.classList.contains('suite-locked'))throw Error('端末の認証を確認してください。');
-    parent.postMessage({type:'workspace:scanner-result',request:m.request,ok:true,data:JSON.parse(result.text)},location.origin);
-   }catch(error){parent.postMessage({type:'workspace:scanner-result',request:m.request,ok:false,message:error.name==='AbortError'?'取得が時間切れになりました。':error.message},location.origin);}
-   finally{clearTimeout(timer);}
+   await workspaceScannerLoad(e.data);
   }
   if(e.data?.type==='workspace:refresh')workspacePublish();
   if(e.data?.type==='workspace:news-month'){
