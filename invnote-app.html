@@ -371,7 +371,7 @@ textarea.aiin{width:100%;min-height:90px;border:1px solid var(--line);background
 .investment-date{flex:none;color:var(--mut);font-size:12px}
 .investment-title{flex:1;overflow-wrap:anywhere;min-width:0}
 .investment-when{color:#5fb3a3;font-size:12px;white-space:nowrap}
-</style><link rel="stylesheet" href="workspace.css?v=5156a9993022"><script src="workspace-frame.js?v=5156a9993022"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
+</style><link rel="stylesheet" href="workspace.css?v=3b098143e19b"><script src="workspace-frame.js?v=3b098143e19b"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
 (function(root){
 'use strict';
 const FORMAT='invnote-research-objects-v1',MAX=32000000,HASH=/^[a-f0-9]{64}$/;
@@ -2187,6 +2187,24 @@ if(workspaceMode){
  window.addEventListener('hashchange',workspaceGo);
  window.addEventListener('message',async e=>{
   if(e.origin!==location.origin||e.source!==parent||!storageReady)return;
+  if(e.data?.type==='workspace:scanner-load'){
+   const m=e.data;let timer;
+   try{
+    if(S.restorePending||document.documentElement.classList.contains('suite-locked'))throw Error('登録・復元の完了を待ってください。');
+    if(typeof m.request!=='string'||m.request.length>80)throw Error('取得要求が不正です。');
+    const controller=new AbortController();timer=setTimeout(()=>controller.abort(),60000);
+    const response=await fetch(S.gas,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'scannerV1Get'}),signal:controller.signal});
+    const result=await response.json();
+    if(!result.ok||result.protocol!=='invnote-scanner-v1'||!result.id||typeof result.text!=='string')throw Error('Scannerの保存先が未稼働、または結果が未登録です。');
+    const bytes=new TextEncoder().encode(result.text);
+    const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(b=>b.toString(16).padStart(2,'0')).join('');
+    if(digest!==result.id)throw Error('結果の完全性を確認できません。');
+    // Re-check authorization after the asynchronous fetch before releasing data.
+    if(S.restorePending||document.documentElement.classList.contains('suite-locked'))throw Error('端末の認証を確認してください。');
+    parent.postMessage({type:'workspace:scanner-result',request:m.request,ok:true,data:JSON.parse(result.text)},location.origin);
+   }catch(error){parent.postMessage({type:'workspace:scanner-result',request:m.request,ok:false,message:error.name==='AbortError'?'取得が時間切れになりました。':error.message},location.origin);}
+   finally{clearTimeout(timer);}
+  }
   if(e.data?.type==='workspace:refresh')workspacePublish();
   if(e.data?.type==='workspace:news-month'){
     const m=e.data;
