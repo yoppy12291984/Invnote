@@ -11,7 +11,7 @@
   "version": 1
  },
  "recorded_at": "2026-09-19T09:39:39+09:00",
- "snapshot_count": 61,
+ "snapshot_count": 62,
  "started": "2026-09-24",
  "last_date": "2026-12-10",
  "status": "active",
@@ -10822,7 +10822,7 @@
   {
    "source": "rebound",
    "name": "反転",
-   "date": "2026-12-09",
+   "date": "2026-12-10",
    "count": 18,
    "members": [
     {
@@ -10844,6 +10844,10 @@
     {
      "code": "7013",
      "name": "ＩＨＩ"
+    },
+    {
+     "code": "7012",
+     "name": "川崎重工業"
     },
     {
      "code": "4568",
@@ -10872,10 +10876,6 @@
     {
      "code": "6594",
      "name": "ニデック"
-    },
-    {
-     "code": "7012",
-     "name": "川崎重工業"
     },
     {
      "code": "7201",
@@ -11320,8 +11320,8 @@
    ]
   }
  ],
- "generated_at": "2026-12-10T19:06:50.085743+09:00",
- "latest_snapshot_at": "2026-12-10T19:06:39+09:00",
+ "generated_at": "2026-12-10T19:10:16.505806+09:00",
+ "latest_snapshot_at": "2026-12-10T19:10:07+09:00",
  "expected_date": "2026-12-10",
  "provenance": "retrospective_lowpbr_plus_archived_public_lists",
  "notes": [
