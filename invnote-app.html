@@ -371,7 +371,7 @@ textarea.aiin{width:100%;min-height:90px;border:1px solid var(--line);background
 .investment-date{flex:none;color:var(--mut);font-size:12px}
 .investment-title{flex:1;overflow-wrap:anywhere;min-width:0}
 .investment-when{color:#5fb3a3;font-size:12px;white-space:nowrap}
-</style><link rel="stylesheet" href="workspace.css?v=a023b54ba54f"><script src="workspace-frame.js?v=a023b54ba54f"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
+</style><link rel="stylesheet" href="workspace.css?v=2e10bf0b7159"><script src="workspace-frame.js?v=2e10bf0b7159"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
 (function(root){
 'use strict';
 const FORMAT='invnote-research-objects-v1',MAX=32000000,HASH=/^[a-f0-9]{64}$/;
@@ -2042,6 +2042,43 @@ function initTodos(){
  if(!S.todoTabAdded){if(Array.isArray(S.tabOrder)&&S.tabOrder.length&&!S.tabOrder.includes('vTodos'))S.tabOrder.push('vTodos');S.todoTabAdded=true;if(!S.restorePending)S.listsUpd=Date.now();save();}
 }
 
+/* Device-local scanner snapshots; accessed only by the authenticated frame. */
+(function(root){
+ 'use strict';
+ function nextCheck(data,now=Date.now()){
+  const at=(day,time)=>Date.parse(day+'T'+time+':00+09:00');
+  const retry=now+30*60*1000;
+  const second=at(data.asOf,'20:45');
+  if(now<second)return second;
+  // A failed second job must not freeze the earlier day's result indefinitely.
+  if(Date.parse(data.updatedAt)<at(data.asOf,'20:15')&&now<at(data.asOf,'23:59'))return retry;
+  const next=at(data.nextExpectedSession,'18:30');
+  return Number.isFinite(next)&&next>now?next:retry;
+ }
+ function create(indexedDB){
+  async function transaction(mode,scope,record){
+   return new Promise((resolve,reject)=>{
+    let db,tx,done=false,result;
+    const finish=(error)=>{if(done)return;done=true;clearTimeout(timer);if(db)db.close();error?reject(error):resolve(result);};
+    const timer=setTimeout(()=>{try{tx?.abort();}catch{}finish(Error('cache_timeout'));},2500);
+    try{
+     const q=indexedDB.open('invnote-scanner-cache-v1',1);
+     q.onupgradeneeded=()=>q.result.createObjectStore('snapshots');
+     q.onerror=q.onblocked=()=>finish(Error('cache_unavailable'));
+     q.onsuccess=()=>{db=q.result;if(done){db.close();return;}try{
+      tx=db.transaction('snapshots',mode);const store=tx.objectStore('snapshots');
+      const request=mode==='readonly'?store.get(scope):record===null?store.delete(scope):store.put(record,scope);
+      request.onsuccess=()=>{result=request.result;};tx.oncomplete=()=>finish();tx.onerror=tx.onabort=()=>finish(Error('cache_failed'));
+     }catch(e){finish(e);}};
+    }catch(e){finish(e);}
+   });
+  }
+  return {read:scope=>transaction('readonly',scope),write:(scope,record)=>transaction('readwrite',scope,record),remove:scope=>transaction('readwrite',scope,null)};
+ }
+ root.InvnoteScannerCache={create,nextCheck};
+ if(typeof module!=='undefined')module.exports={create,nextCheck};
+})(globalThis);
+
 const researchObjects=InvnoteObjects.create({indexedDB:window.indexedDB,onProgress:progress=>{
  if(workspaceMode)parent.postMessage({type:'workspace:sync-progress',...progress,at:Date.now()},location.origin);
 },call:async (operation,{signal}={})=>{
@@ -2174,10 +2211,23 @@ function workspacePublish(){
  positions:(!S.restorePending&&!document.documentElement.classList.contains('suite-locked'))?Object.entries(S.holdings||{}).map(([key,h])=>({code:InvnoteHistory.ticker(key),shares:h.shares,price:h.price,priceDate:h.pdate||'',acct:h.acct||'',observedDate:h.observedDate||''})):[],holdingsAsOf:S.holdingsAsOf||'',holdingsComplete:S.holdingsComplete===true,
  stocks:Object.entries(S.stocks).map(([code,s])=>({code,name:s.name||code,status:s.status||''})),companyMemos:S.notes.filter(n=>n.kind==='company-memo-v1'),lastSync:S.lastSync||0,theme:S.theme},location.origin);
 }
+const scannerDeviceCache=InvnoteScannerCache.create(window.indexedDB);
+let scannerCacheEpoch=0;
 async function workspaceScannerLoad(m){
- const authorized=()=>!S.restorePending&&!document.documentElement.classList.contains('suite-locked');
+ const epoch=scannerCacheEpoch,scope=S.gas;
+ const current=()=>epoch===scannerCacheEpoch&&scope===S.gas;
+ const authorized=()=>current()&&!S.restorePending&&!document.documentElement.classList.contains('suite-locked');
  try{
   if(typeof m.request!=='string'||m.request.length>80)throw Error('取得要求が不正です。');
+  if(!authorized())throw Error('端末の認証・復元の完了を待ってください。');
+  let cached;
+  try{cached=await scannerDeviceCache.read(scope);}catch{}
+  if(!authorized())return;
+  if(cached?.version===1&&parent.InvnoteScanner.valid(cached.data)&&Number.isFinite(cached.nextCheckAt)){
+   const fresh=!m.force&&cached.nextCheckAt>Date.now()&&cached.nextCheckAt<=InvnoteScannerCache.nextCheck(cached.data,Date.now());
+   parent.postMessage({type:fresh?'workspace:scanner-result':'workspace:scanner-cache',request:m.request,ok:true,data:cached.data,cached:true,nextCheckAt:cached.nextCheckAt},location.origin);
+   if(fresh)return;
+  }
   for(let attempt=0;attempt<2;attempt++){
    if(!authorized())throw Error('端末の認証・復元の完了を待ってください。');
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),60000);
@@ -2190,7 +2240,14 @@ async function workspaceScannerLoad(m){
     const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(b=>b.toString(16).padStart(2,'0')).join('');
     if(digest!==result.id)throw Error('結果の完全性を確認できません。');
     if(!authorized())throw Error('端末の認証を確認してください。');
-    parent.postMessage({type:'workspace:scanner-result',request:m.request,ok:true,data:JSON.parse(result.text)},location.origin);
+    const data=JSON.parse(result.text);
+    if(!parent.InvnoteScanner.valid(data))throw Error('結果の形式を確認できません。');
+    if(cached?.data&&Date.parse(cached.data.updatedAt)>Date.parse(data.updatedAt))throw Error('保存先に古い結果が返りました。端末の新しい結果を保持します。');
+    const nextCheckAt=InvnoteScannerCache.nextCheck(data);
+    let saved=true;
+    try{await scannerDeviceCache.write(scope,{version:1,data,nextCheckAt});}catch{saved=false;}
+    if(!authorized()){await scannerDeviceCache.remove(scope).catch(()=>{});return;}
+    parent.postMessage({type:'workspace:scanner-result',request:m.request,ok:true,data,cached:false,nextCheckAt,cacheWarning:saved?'':'端末に保存できませんでした。今回は表示できますが、次回は再取得が必要です。'},location.origin);
     return;
    }catch(error){
     const transient=['server_error','network_error','network_or_response_error'].includes(error.message)||['AbortError','TypeError'].includes(error.name);
@@ -2255,7 +2312,7 @@ if(workspaceMode){
  for(const [selector,label] of [['#gasUrl','接続設定'],['#wipe','データの削除']]){
   const group=document.querySelector(selector)?.closest('.set');if(group){const details=document.createElement('details');details.className='workspace-advanced';const summary=document.createElement('summary');summary.textContent=label;details.append(summary);group.before(details);details.append(group);}
  }
- new MutationObserver(()=>{if(document.documentElement.classList.contains('suite-locked'))parent.postMessage({type:'invnote:locked'},location.origin);}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(()=>{if(document.documentElement.classList.contains('suite-locked')){scannerCacheEpoch++;void scannerDeviceCache.remove(S.gas).catch(()=>{});parent.postMessage({type:'invnote:locked'},location.origin);}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 }
 
 /* ---------- init ---------- */
@@ -2263,7 +2320,7 @@ document.body.inert=true;
 async function startStoredApp(){
 try{
 /* ---------- init ---------- */
-$("#ver").textContent="v"+VER;await load();storageReady=true;document.body.inert=false;initTodos();migrateTabs();STATUS=S.status&&S.status.length?S.status:STATUS_DEFAULT;applyTheme();renderQuick();autoGrow();show(initialView());$("#gasUrl").value=S.gas||"";ledRender($("#quickLed"),quick());ledRender($("#statusLed"),STATUS);ledRender($("#themeLed"),themes());renderTabs();renderTabLed();if(S.lastSync)$("#syncStat").textContent=`最終同期：${dstr(S.lastSync)} ${tstr(S.lastSync)}`;if(S.gas)syncNow(true);
+$("#ver").textContent="v"+VER;await load();storageReady=true;document.body.inert=false;initTodos();migrateTabs();STATUS=S.status&&S.status.length?S.status:STATUS_DEFAULT;applyTheme();renderQuick();autoGrow();show(initialView());$("#gasUrl").value=S.gas||"";ledRender($("#quickLed"),quick());ledRender($("#statusLed"),STATUS);ledRender($("#themeLed"),themes());renderTabs();renderTabLed();if(S.lastSync)$("#syncStat").textContent=`最終同期：${dstr(S.lastSync)} ${tstr(S.lastSync)}`;if(S.gas)setTimeout(()=>syncNow(true),0);
 queueMicrotask(()=>{workspaceGo();workspacePublish();});
 if(mem)toast("この環境では保存できません（GitHub Pagesで開くと保存されます）");
 }catch(e){document.body.inert=true;const box=document.createElement('div');box.style.cssText='position:fixed;inset:20px;z-index:99999;background:#17212b;color:white;padding:24px;overflow:auto';box.setAttribute('role','alert');box.textContent='端末データの読み込みを停止しました。'+(e.message||e)+' 保存データの削除は不要です。';const retry=document.createElement('button');retry.textContent='再読み込み';retry.onclick=()=>location.reload();box.append(document.createElement('br'),retry);document.documentElement.append(box);}

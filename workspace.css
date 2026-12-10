@@ -1334,3 +1334,12 @@ main:has(.company-list) .list-help[open]>summary::before{content:"−"}
 .scanner-assessment{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 0;border-top:1px dotted var(--line)}
 .scanner-assessment>div{min-width:0;font-size:13px}.scanner-assessment>div>small:first-child{display:block;font-size:11px}.scanner-assessment b{font-size:18px}.scanner-assessment>div>span{display:block;font-size:12px;color:var(--mut)}
 .scanner-assessment-note{font-size:11px;line-height:1.7;overflow-wrap:anywhere}
+
+/* Saved scanner results and explicit overlap of existing assessments. */
+.scanner-cache-note{font-size:12px;line-height:1.6}
+.scanner-focus{margin:14px 0;border-top:1px solid var(--line);padding-top:12px}
+.scanner-focus>button{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--green);padding:10px 14px;min-height:44px}
+.scanner-focus details{font-size:12px;line-height:1.6;margin-top:8px}
+.scanner-accent{display:flex;flex-direction:column;gap:3px;padding:10px 12px;margin:0 0 12px;border-left:3px solid var(--green);background:var(--paper);font-size:12px;line-height:1.5}
+.scanner-accent b{font-size:14px}
+.scanner-accent-strong{border-color:#b78c35;background:color-mix(in srgb,#b78c35 12%,var(--paper))}
