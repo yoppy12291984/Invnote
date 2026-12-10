@@ -1,7 +1,7 @@
 {
   "version": 3,
   "model": "credit-bank-v3",
-  "generated_at": "2026-12-09T21:30:30.488Z",
+  "generated_at": "2026-12-10T21:34:21.509Z",
   "current": {
     "model": "credit-bank-v3",
     "score": 1.5,
@@ -13,9 +13,9 @@
         "label": "HY",
         "threshold": 3,
         "speedThreshold": 0.5,
-        "value": 3.6,
-        "change": 0.18,
-        "date": "2026-12-08",
+        "value": 3.65,
+        "change": 0.31,
+        "date": "2026-12-09",
         "levelPoint": 0.5,
         "speedPoint": 0,
         "known": true,
@@ -27,8 +27,8 @@
         "threshold": 1.5,
         "speedThreshold": 0.2,
         "value": 1.2,
-        "change": 0.04,
-        "date": "2026-12-08",
+        "change": 0.07,
+        "date": "2026-12-09",
         "levelPoint": 0,
         "speedPoint": 0,
         "known": true,
@@ -47,18 +47,18 @@
       {
         "label": "KBE",
         "level": 3,
-        "value": -10.367941732107887,
-        "relative": -6.502081615800309,
-        "from": "2026-11-09",
-        "to": "2026-12-09"
+        "value": -12.172482240691116,
+        "relative": -5.865278997034822,
+        "from": "2026-11-10",
+        "to": "2026-12-10"
       },
       {
         "label": "KRE",
         "level": 3,
-        "value": -11.300197882715684,
-        "relative": -7.434337766408106,
-        "from": "2026-11-09",
-        "to": "2026-12-09"
+        "value": -12.77876107261213,
+        "relative": -6.471557828955837,
+        "from": "2026-11-10",
+        "to": "2026-12-10"
       }
     ],
     "confirmation": {
@@ -69,8 +69,8 @@
       "buy": false,
       "ratioJoint": true,
       "buyJoint": false,
-      "vixValue": 20.729999542236328,
-      "vixDate": "2026-12-09",
+      "vixValue": 26.229999542236328,
+      "vixDate": "2026-12-10",
       "ratioValue": 8.554303739259382,
       "buyNormalized": 0.5056388046610371,
       "buyMedian": 0.69843457003673,
@@ -91,9 +91,9 @@
         "label": "HY",
         "threshold": 3,
         "speedThreshold": 0.5,
-        "value": 3.6,
-        "change": 0.18,
-        "date": "2026-12-08",
+        "value": 3.65,
+        "change": 0.31,
+        "date": "2026-12-09",
         "levelPoint": 0.5,
         "speedPoint": 0,
         "known": true,
@@ -105,8 +105,8 @@
         "threshold": 1.5,
         "speedThreshold": 0.2,
         "value": 1.2,
-        "change": 0.04,
-        "date": "2026-12-08",
+        "change": 0.07,
+        "date": "2026-12-09",
         "levelPoint": 0,
         "speedPoint": 0,
         "known": true,
@@ -125,18 +125,18 @@
       {
         "label": "KBE",
         "level": 3,
-        "value": -10.367941732107887,
-        "relative": -6.502081615800309,
-        "from": "2026-11-09",
-        "to": "2026-12-09"
+        "value": -12.172482240691116,
+        "relative": -5.865278997034822,
+        "from": "2026-11-10",
+        "to": "2026-12-10"
       },
       {
         "label": "KRE",
         "level": 3,
-        "value": -11.300197882715684,
-        "relative": -7.434337766408106,
-        "from": "2026-11-09",
-        "to": "2026-12-09"
+        "value": -12.77876107261213,
+        "relative": -6.471557828955837,
+        "from": "2026-11-10",
+        "to": "2026-12-10"
       }
     ],
     "confirmation": {
@@ -147,8 +147,8 @@
       "buy": false,
       "ratioJoint": true,
       "buyJoint": false,
-      "vixValue": 20.729999542236328,
-      "vixDate": "2026-12-09",
+      "vixValue": 26.229999542236328,
+      "vixDate": "2026-12-10",
       "ratioValue": 8.554303739259382,
       "buyNormalized": 0.5056388046610371,
       "buyMedian": 0.69843457003673,
@@ -980,8 +980,8 @@
     "buy": false,
     "ratioJoint": true,
     "buyJoint": false,
-    "vixValue": 20.729999542236328,
-    "vixDate": "2026-12-09",
+    "vixValue": 26.229999542236328,
+    "vixDate": "2026-12-10",
     "ratioValue": 8.554303739259382,
     "buyNormalized": 0.5056388046610371,
     "buyMedian": 0.69843457003673,
