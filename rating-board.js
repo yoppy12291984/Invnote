@@ -843,10 +843,21 @@ function commonCandidateEvidence(row){
  ${!c.eligible?`<p class="purchase-warning">順位保留：${esc(c.excludeReason)}</p>`:''}
  <details class="purchase-sources"><summary>根拠資料を確認</summary><p>利益モデル：${esc(c.earningsSource)}</p><ul>${sources}</ul></details>`;
 }
+function savedCandidateSnapshot(){
+ const h=D.purchaseCompanyHistory?.current;
+ if(h?.method!=='calendar-upside-v1'||h.available!==true||!/^\d{4}-\d{2}-\d{2}$/.test(h.date||'')||!Array.isArray(h.rows))return null;
+ const rows=h.rows.filter(r=>/^[0-9A-Z]{4}$/.test(r.code||'')&&Number.isInteger(r.rank)&&r.rank>0&&Number.isFinite(r.price)&&r.price>0&&r.priceDate===h.date);
+ return rows.length?{date:h.date,rows:rows.slice().sort((a,b)=>a.rank-b.rank||a.code.localeCompare(b.code))}:null;
+}
+function savedCandidateHTML(saved,match){
+ if(!saved)return '';
+ const rows=saved.rows.filter(match);
+ return `<section class="purchase-saved" aria-label="前回保存の購入順位"><p><b>前回保存の順位 · 株価 ${esc(saved.date)}</b><br><small>最新価格の確認待ちです。この日付の順位を表示しています。</small></p><div class="purchase-saved-list">${rows.map(r=>`<a href="#company/${esc(r.code)}"><b>${r.rank}位</b><span>${esc(r.name||r.code)}<small> ${esc(r.code)}</small></span><small>${candidateNumber(r.price)}円</small></a>`).join('')||'<p>この条件に該当する保存順位はありません。</p>'}</div></section>`;
+}
 function rankedCandidatesPage(){
- const data=currentCandidateData();
+ const data=currentCandidateData(),saved=!data.available?savedCandidateSnapshot():null;
  app.innerHTML=`<section class="candidate-board purchase-board compact-candidates">
- ${!data.available?'<p class="purchase-warning">終値または取引日カレンダーの更新待ちです。最新価格による順位は表示していません。</p>':''}
+ ${!data.available&&!saved?'<p class="purchase-warning">終値または取引日カレンダーの更新待ちです。最新価格による順位は表示していません。</p>':''}
  <details class="ranking-options"><summary>Filter & Info <small id="candidate-options-state"></small></summary>
  <p>企業上位50位・同点を含む${data.total}社 · 共通利益期間の中心価値に対する価格余地順</p>
  <div class="purchase-status"><span><i></i>株価基準 <b>${esc(data.date||'未取得')}</b> 終値</span><span>順位算定 <b>${data.ranked.length}</b>社 · 未算定 <b>${data.pending.length}</b>社</span></div>
@@ -855,7 +866,7 @@ function rankedCandidatesPage(){
  ${candidateDemandControls(data.rows)}
  <label class="purchase-search">Search<input id="current-candidate-query" type="search" placeholder="会社名・コード・需要" value="${esc(candidateQuery)}"></label>
  <p id="candidate-demand-count" class="purchase-filter-count" aria-live="polite"></p></details>
- <div class="purchase-list-heading"><span>Rank · Company</span><span>Upside</span></div><div id="current-candidate-results"></div>
+ <div id="candidate-saved-results"></div><div class="purchase-list-heading"><span>Rank · Company</span><span>Upside</span></div><div id="current-candidate-results"></div>
  <details class="purchase-method"><summary>順位の決め方と更新</summary><p>共通期間のEPS中点×PER中点を中心価値とし、中心価値÷終値−1の大きい順です。丸めるのは表示だけ。同値は同順位で、同順位内のコード順に優劣はありません。総合的な安全性や買付数量の順位ではありません。</p><p>順位幅は全算定銘柄の通常EPS・PERレンジ端から計算する可能範囲で、確率や信頼区間ではありません。共通ストレスはEPS20%減・PER20%低下の比較条件で、実際の下値予想ではなく順位にも加算しません。</p><p>価格は既存の日次取得・私用同期に従い、順位と幅を受信した終値で再計算します。企業30点と保存済み10点は値動きだけで変更しません。価格余地が負の銘柄も表示します。45日超のモデル、価格未着、分割等の照合待ち、正常利益の未確認は保留です。利益対象年を自動で翌年へ読み替えません。</p><p>未公表期の横ばい延長や独自予想は個別に表示します。PERは根拠のある判断幅で、将来利益・投資リターンの精度を検証済みという意味ではありません。反証・未確認の前提を合わせて確認してください。</p><a href="#review/comparisons">過去の購入順位・比較履歴を見る</a></details></section>`;
  const render=()=>{const q=candidateQuery.normalize('NFKC').toLowerCase().trim(),match=r=>candidateDemandMatches(r,q),active=data.ranked.filter(match),pending=data.pending.filter(match);
  document.getElementById('candidate-demand-count').textContent=`表示 ${active.length+pending.length} / ${data.total}社 · 順位は全体のまま`;

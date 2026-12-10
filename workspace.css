@@ -1343,3 +1343,5 @@ main:has(.company-list) .list-help[open]>summary::before{content:"−"}
 .scanner-accent{display:flex;flex-direction:column;gap:3px;padding:10px 12px;margin:0 0 12px;border-left:3px solid var(--green);background:var(--paper);font-size:12px;line-height:1.5}
 .scanner-accent b{font-size:14px}
 .scanner-accent-strong{border-color:#b78c35;background:color-mix(in srgb,#b78c35 12%,var(--paper))}
+
+.purchase-saved{border-top:2px solid var(--green);margin:12px 0 22px}.purchase-saved p{font-size:14px;line-height:1.6}.purchase-saved-list>a{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:8px;padding:14px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}.purchase-saved-list small{font-size:11px;color:var(--mut)}
