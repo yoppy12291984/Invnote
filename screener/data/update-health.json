@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "asOf": "2026-12-11T19:08:07.034798+09:00",
+  "asOf": "2026-12-12T07:15:49.174720+09:00",
   "jobs": {
     "weekly": {
       "label": "週次スクリーニング",
-      "period": "2026-12-05",
+      "period": "2026-12-12",
       "status": "complete",
-      "updatedAt": "2026-12-05T12:20:56.907963+09:00",
+      "updatedAt": "2026-12-12T07:15:49.107068+09:00",
       "step": null,
       "failedSteps": [],
       "heldFeeds": []
@@ -33,18 +33,18 @@
       "label": "同期間の手法成績",
       "period": "2026-12-11",
       "status": "partial",
-      "updatedAt": "2026-12-11T19:05:12.788576+09:00",
+      "updatedAt": "2026-12-12T07:14:33.691817+09:00",
       "priceDate": "2026-12-11",
       "step": null
     },
     "financials": {
       "label": "清原式・短信財務補完",
-      "period": "2026-12-11",
+      "period": "2026-12-12",
       "status": "partial",
-      "updatedAt": "2026-12-11T19:07:16.166162+09:00",
+      "updatedAt": "2026-12-12T07:03:34.323916+09:00",
       "priceDate": "2026-12-11",
-      "verified": 544,
-      "pending": 97,
+      "verified": 556,
+      "pending": 85,
       "step": null
     },
     "daily": {
