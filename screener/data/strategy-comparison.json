@@ -11,7 +11,7 @@
   "version": 1
  },
  "recorded_at": "2026-09-19T09:39:39+09:00",
- "snapshot_count": 63,
+ "snapshot_count": 64,
  "started": "2026-09-24",
  "last_date": "2026-12-11",
  "status": "active",
@@ -10890,7 +10890,7 @@
   {
    "source": "rebound",
    "name": "反転",
-   "date": "2026-12-10",
+   "date": "2026-12-11",
    "count": 18,
    "members": [
     {
@@ -10910,12 +10910,12 @@
      "name": "メイコー"
     },
     {
-     "code": "7013",
-     "name": "ＩＨＩ"
-    },
-    {
      "code": "7012",
      "name": "川崎重工業"
+    },
+    {
+     "code": "7013",
+     "name": "ＩＨＩ"
     },
     {
      "code": "4568",
@@ -11388,8 +11388,8 @@
    ]
   }
  ],
- "generated_at": "2026-12-11T19:08:23.191077+09:00",
- "latest_snapshot_at": "2026-12-11T19:08:14+09:00",
+ "generated_at": "2026-12-11T19:11:25.180576+09:00",
+ "latest_snapshot_at": "2026-12-11T19:11:15+09:00",
  "expected_date": "2026-12-11",
  "provenance": "retrospective_lowpbr_plus_archived_public_lists",
  "notes": [
