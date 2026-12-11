@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-11T21:34:35+00:00",
+  "generated_at": "2026-12-11T22:12:35+00:00",
   "items": [
     {
       "id": "DFII10",
@@ -309,7 +309,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-11T21:34:18+00:00",
+      "fetched_at": "2026-12-11T22:12:16+00:00",
       "percentile": 97.8,
       "sample_count": 1248,
       "sample_start": "2021-12-13"
@@ -621,7 +621,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-11T21:34:16+00:00",
+      "fetched_at": "2026-12-11T22:12:16+00:00",
       "percentile": 95.6,
       "sample_count": 1248,
       "sample_start": "2021-12-13"
@@ -933,7 +933,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-11T21:34:17+00:00",
+      "fetched_at": "2026-12-11T22:12:17+00:00",
       "percentile": 86.3,
       "sample_count": 1248,
       "sample_start": "2021-12-13"
@@ -946,30 +946,26 @@
       "meaning": "市場価格から得られる指標。インフレ予想に加えて流動性などの影響も含む。",
       "source": "https://fred.stlouisfed.org/series/T10YIE",
       "frequency": "daily",
-      "value": 2.13,
-      "date": "2026-12-10",
+      "value": 2.09,
+      "date": "2026-12-11",
       "changes": {
         "1w": {
-          "value": 0.0,
-          "from": "2026-12-03",
-          "to": "2026-12-10"
+          "value": -0.02,
+          "from": "2026-12-04",
+          "to": "2026-12-11"
         },
         "1m": {
-          "value": -0.07,
+          "value": -0.11,
           "from": "2026-11-10",
-          "to": "2026-12-10"
+          "to": "2026-12-11"
         },
         "3m": {
-          "value": -0.23,
+          "value": -0.27,
           "from": "2026-09-11",
-          "to": "2026-12-10"
+          "to": "2026-12-11"
         }
       },
       "history": [
-        {
-          "date": "2026-09-01",
-          "value": 2.35
-        },
         {
           "date": "2026-09-02",
           "value": 2.34
@@ -1241,13 +1237,17 @@
         {
           "date": "2026-12-10",
           "value": 2.13
+        },
+        {
+          "date": "2026-12-11",
+          "value": 2.09
         }
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-11T21:34:15+00:00",
-      "percentile": 3.0,
-      "sample_count": 1248,
+      "fetched_at": "2026-12-11T22:12:15+00:00",
+      "percentile": 1.3,
+      "sample_count": 1249,
       "sample_start": "2021-12-13"
     },
     {
@@ -1258,30 +1258,26 @@
       "meaning": "負の値は逆イールド。差の拡大だけでは景気回復と判断できない。",
       "source": "https://fred.stlouisfed.org/series/T10Y2Y",
       "frequency": "daily",
-      "value": 0.15,
-      "date": "2026-12-10",
+      "value": 0.14,
+      "date": "2026-12-11",
       "changes": {
         "1w": {
-          "value": -0.07,
-          "from": "2026-12-03",
-          "to": "2026-12-10"
+          "value": -0.08,
+          "from": "2026-12-04",
+          "to": "2026-12-11"
         },
         "1m": {
-          "value": -0.1,
+          "value": -0.11,
           "from": "2026-11-10",
-          "to": "2026-12-10"
+          "to": "2026-12-11"
         },
         "3m": {
-          "value": -0.18,
+          "value": -0.19,
           "from": "2026-09-11",
-          "to": "2026-12-10"
+          "to": "2026-12-11"
         }
       },
       "history": [
-        {
-          "date": "2026-09-01",
-          "value": 0.4
-        },
         {
           "date": "2026-09-02",
           "value": 0.4
@@ -1553,13 +1549,17 @@
         {
           "date": "2026-12-10",
           "value": 0.15
+        },
+        {
+          "date": "2026-12-11",
+          "value": 0.14
         }
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-11T21:34:17+00:00",
-      "percentile": 50.0,
-      "sample_count": 1248,
+      "fetched_at": "2026-12-11T22:12:14+00:00",
+      "percentile": 49.3,
+      "sample_count": 1249,
       "sample_start": "2021-12-13"
     },
     {
@@ -1885,7 +1885,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-11T21:34:24+00:00",
+      "fetched_at": "2026-12-11T22:12:25+00:00",
       "percentile": 97.4,
       "sample_count": 786,
       "sample_start": "2023-12-12"
@@ -2213,7 +2213,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-11T21:34:25+00:00",
+      "fetched_at": "2026-12-11T22:12:25+00:00",
       "percentile": 85.6,
       "sample_count": 786,
       "sample_start": "2023-12-12"
@@ -2541,7 +2541,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-11T21:34:27.081161+00:00",
+      "fetched_at": "2026-12-11T22:12:25.561858+00:00",
       "percentile": 80.2,
       "sample_count": 1258,
       "sample_start": "2021-12-13",
@@ -2885,7 +2885,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-11T21:34:27.384002+00:00",
+      "fetched_at": "2026-12-11T22:12:25.560860+00:00",
       "percentile": 87.1,
       "sample_count": 1255,
       "sample_start": "2021-12-13",
@@ -3199,7 +3199,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-11T21:34:28+00:00",
+      "fetched_at": "2026-12-11T22:12:27+00:00",
       "percentile": 96.7,
       "sample_count": 1245,
       "sample_start": "2021-12-13"
@@ -3247,7 +3247,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-11T21:34:35+00:00",
+      "fetched_at": "2026-12-11T22:12:35+00:00",
       "percentile": 39.2,
       "sample_count": 60,
       "sample_start": "2021-12-01"
@@ -3295,7 +3295,7 @@
       ],
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-11T21:34:33+00:00",
+      "fetched_at": "2026-12-11T22:12:33+00:00",
       "percentile": 51.7,
       "sample_count": 59,
       "sample_start": "2021-12-01"
