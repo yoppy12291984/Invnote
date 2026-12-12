@@ -371,7 +371,7 @@ textarea.aiin{width:100%;min-height:90px;border:1px solid var(--line);background
 .investment-date{flex:none;color:var(--mut);font-size:12px}
 .investment-title{flex:1;overflow-wrap:anywhere;min-width:0}
 .investment-when{color:#5fb3a3;font-size:12px;white-space:nowrap}
-</style><link rel="stylesheet" href="workspace.css?v=c738f5bd8f93"><script src="workspace-frame.js?v=c738f5bd8f93"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
+</style><link rel="stylesheet" href="workspace.css?v=8ec15fad54df"><script src="workspace-frame.js?v=8ec15fad54df"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
 (function(root){
 'use strict';
 const FORMAT='invnote-research-objects-v1',MAX=32000000,HASH=/^[a-f0-9]{64}$/;
@@ -417,7 +417,7 @@ function create({call,indexedDB,store=cache(indexedDB),now=()=>new Date(),wait=m
  const isNews=p=>p.path.length===3&&p.path[0]==='news'&&p.path[1]==='entries';
  const indexedNews=m=>m.newsIndexVersion===1&&m.parts.filter(isNews).every(p=>/^\d{4}-\d{2}-\d{2}$/.test(p.newsDate));
  const currentDay=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(now());
- function recentDate(date){const age=Date.parse(currentDay()+'T00:00:00Z')-Date.parse(date+'T00:00:00Z');return age>=0&&age<7*86400000;}
+ function recentDate(date){return date===currentDay();}
  const newsKey=async scope=>'recent-news-head:'+await sha(new TextEncoder().encode(scope));
  async function recentNews(m,revision,localOnly=false){
   if(!indexedNews(m))return null;
@@ -445,9 +445,9 @@ function create({call,indexedDB,store=cache(indexedDB),now=()=>new Date(),wait=m
  async function assemble(m,revision){const lazy=indexedNews(m),parts=m.parts.filter(p=>!isText(p)&&(!lazy||!isNews(p)||recentDate(p.newsDate))),data={};await fetchItems(parts.map(p=>p.ref));report('assemble',0,parts.length);let assembled=0;for(const p of [...parts].sort((a,b)=>a.path.length-b.path.length)){const v=await value(p.ref,p.selector);let target=data;for(const key of p.path.slice(0,-1)){target=target[key];if(!target||typeof target!=='object')throw Error('資料の構造が不正です。');}target[p.path.at(-1)]=v;assembled++;if(assembled%32===0){report('assemble',assembled,parts.length);await wait(0);}}report('assemble',parts.length,parts.length);
   if(lazy&&data.news){const months=new Map();for(const p of m.parts.filter(isNews)){const month=p.newsDate.slice(0,7);months.set(month,(months.get(month)||0)+1);}data.news.entries=data.news.entries.filter(Boolean);data.news.archive={revision,months:[...months].sort((a,b)=>b[0].localeCompare(a[0])).map(([month,count])=>({month,count}))};}
   if(data.researchLibrary){const entries=Object.fromEntries(m.parts.filter(isText).map(p=>[p.path[3],p.ref]));data.researchLibrary.archive={encoding:'objects-v1',revision,entries};}
-  return {...m.record,researchBundle:data,researchHash:m.logicalHash,researchSourceHash:m.record.researchHash,researchRevision:revision,researchTransport:'objects-v1'};
+  return {...m.record,researchBundle:data,researchHash:m.logicalHash,researchSourceHash:m.record.researchHash,researchRevision:revision,researchTransport:'objects-v1',researchNewsDay:currentDay()};
  }
- async function latest({onBriefings,onNews,scope,previous}={}){report('head');try{const r=await readCall({action:'researchV2Head'});if(r?.protocol!==FORMAT||!r.head)return null;if(!r.ok)throw Error('資料版を取得できません。');if(previous?.researchTransport==='objects-v1'&&previous.researchRevision===r.head.revision&&previous.researchSourceHash===r.head.sourceResearchHash&&previous.edited===r.head.edited){
+ async function latest({onBriefings,onNews,scope,previous}={}){report('head');try{const r=await readCall({action:'researchV2Head'});if(r?.protocol!==FORMAT||!r.head)return null;if(!r.ok)throw Error('資料版を取得できません。');if(previous?.researchTransport==='objects-v1'&&previous.researchRevision===r.head.revision&&previous.researchSourceHash===r.head.sourceResearchHash&&previous.edited===r.head.edited&&previous.researchNewsDay===currentDay()){
    if(onNews){let packet=scope?await cachedNews(scope):null;
     if(!packet||packet.revision!==r.head.revision)packet=await recentNews(await manifest(r.head.revision),r.head.revision);
     if(packet){if(scope){const key=await newsKey(scope),old=await store.get(key);if(!old||old.edited<=packet.edited)await store.put(key,{revision:packet.revision,edited:packet.edited,sourceResearchHash:packet.sourceResearchHash,receivedAt:packet.receivedAt});}await onNews({...packet,cached:false,receivedAt:now().toISOString()});}
@@ -462,7 +462,7 @@ function create({call,indexedDB,store=cache(indexedDB),now=()=>new Date(),wait=m
    await onNews({...packet,cached:false});
   }}
   if(onBriefings){
-   const parts=m.parts.filter(p=>isNews(p)&&/^market-briefing-\d{4}-\d{2}-\d{2}-/.test(p.selector||'')&&p.selector.slice(16,26)<=currentDay()&&Date.parse(currentDay())-Date.parse(p.selector.slice(16,26))<7*86400000);
+   const parts=m.parts.filter(p=>isNews(p)&&/^market-briefing-\d{4}-\d{2}-\d{2}-/.test(p.selector||'')&&p.selector.slice(16,26)===currentDay());
    await fetchItems(parts.map(p=>p.ref),'briefings');const entries=[];
    for(const p of parts){const n=await value(p.ref,p.selector);if(!n||n.id!==p.selector||n.category!=='MARKET BRIEFING'||n.date!==p.selector.slice(16,26)||!Array.isArray(n.body)||!n.body.every(x=>typeof x==='string'))throw Error('朝刊の索引と本文が一致しません。');entries.push(n);}
    await onBriefings({entries,revision:r.head.revision,edited:m.record.edited,receivedAt:now().toISOString()});
