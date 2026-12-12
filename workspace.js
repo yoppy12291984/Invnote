@@ -260,6 +260,13 @@ function validBundle(d){
   const s=d.operationsStatus;
   if(!s||s.schema!==1||!Number.isFinite(Date.parse(s.observedAt))||!Array.isArray(s.jobs)||s.jobs.length>50||!s.jobs.every(j=>j&&['frequency','time','label','note','status','engine'].every(k=>typeof j[k]==='string')))return false;
   const r=s.buy50Review;
+  const v=s.volumeDiscovery;
+  if(v!=null){
+   if(v.schema!==1||!/^\d{4}-\d{2}-\d{2}$/.test(v.asOf)||!Number.isFinite(Date.parse(v.generatedAt))||!['complete','partial'].includes(v.status)||!v.quality||!Array.isArray(v.signals)||v.signals.length>6000)return false;
+   if(!['trend20','quiet2'].every(k=>v.quality[k]&&Object.values(v.quality[k]).every(n=>Number.isInteger(n)&&n>=0)))return false;
+   if(!v.signals.every(x=>x&&/^[0-9A-Z]{4}$/.test(x.code)&&typeof x.name==='string'&&Array.isArray(x.labels)&&x.labels.length>0&&x.labels.every(k=>['trend20','quiet2'].includes(k)&&x.metrics?.[k]&&Object.values(x.metrics[k]).every(n=>Array.isArray(n)?n.every(Number.isFinite):Number.isFinite(n)))&&Number.isFinite(x.return2dPct)&&x.event&&['earnings_related','other_event','no_event_found','unchecked'].includes(x.event.kind)&&Array.isArray(x.event.events)&&x.event.events.every(e=>e&&['title','source','published','time','reactionSession'].every(k=>typeof e[k]==='string'))))return false;
+   if(!Array.isArray(v.followups)||!v.followups.every(x=>x&&typeof x.code==='string'&&typeof x.signalDate==='string'&&Number.isInteger(x.observedSessions)&&['sustained','faded','pending'].includes(x.state)&&(x.ratio===null||Number.isFinite(x.ratio))))return false;
+  }
   if(r!=null&&(r.schema!==1||!Number.isInteger(r.total)||r.total<0||!Number.isInteger(r.completed)||r.completed<0||r.completed>r.total||!Array.isArray(r.tasks)||r.tasks.length>20000||!r.tasks.every(t=>t&&typeof t.code==='string'&&typeof t.name==='string'&&['pending','running','deferred','complete'].includes(t.status)&&(t.dueAt===null||Number.isFinite(Date.parse(t.dueAt))))))return false;
  }
  if(d?.companyEvaluations!==undefined){
@@ -1377,14 +1384,32 @@ function operationsDueDay(key,now=new Date()){
  if(key==='monthly'){const last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0));return day===iso(last)&&clock>='21:00:00'?day:iso(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),0)));}
  return typeof pilotExpectedPriceDay==='function'&&D.purchaseCompanyQuotes?.calendarThrough?pilotExpectedPriceDay(D.purchaseCompanyQuotes,now):'';
 }
+function buy50CompanyResearchHTML(code){
+ const r=D.operationsStatus?.buy50Review;
+ const task=r?.tasks?.find(t=>t.code===code&&t.kind==='deep'&&t.status!=='complete');
+ if(!task?.research?.questions?.length)return '';
+ return `<details class="evidence-reasons"><summary>追加調査で確かめること</summary><p>根拠 ${esc(task.research.label)} · 順位幅 ${esc(task.research.rankWidth??'未確認')}。調査期限 ${esc(freshnessTime(task.dueAt))}。研究順の目安で、購入順位は変えません。</p><ul>${task.research.questions.map(q=>`<li><b>${esc(q.question)}</b><p>${esc(q.next)}</p></li>`).join('')}</ul><p>未読・取得失敗・非開示・将来の不確実性・モデル不整合を分け、調査後の変更／据置と再開条件を記録します。</p></details>`;
+}
+function buy50ResearchQueueHTML(r){
+ const queue=r.researchQueue||[];
+ if(!queue.length)return '';
+ return `<details class="operations-schedule"><summary>追加調査の優先順を見る</summary><p>重要開示 → 期限超過 → 根拠の弱さ・順位幅。既存の着手日・期限を維持します。</p><ol>${queue.map(t=>`<li><a href="#company/${esc(t.code)}">${esc(t.code)} ${esc(t.name)}</a> · ${t.kind==='event'?'重要開示':`根拠 ${esc(t.research?.label||'未評価')}`} ${buy50CompanyResearchHTML(t.code)}</li>`).join('')}</ol></details>`;
+}
+function buy50FindingsHTML(task){
+ const rows=task.researchFindings||[];
+ if(!rows.length)return '';
+ const kinds={unread:'未読',fetch_failed:'取得失敗',not_disclosed:'非開示',future_uncertainty:'将来の不確実性',model_inconsistency:'モデル不整合'};
+ const states={resolved:'解決',unresolved:'未解決',waiting_publication:'公表待ち',waiting_event:'観測待ち'};
+ return `<details><summary>追加調査の結果・残る不確実性</summary>${rows.map(r=>`<p><b>${esc(kinds[r.kind]||r.kind)}／${esc(states[r.outcome]||r.outcome)}</b><br>${esc(r.conclusion)}<br>モデルへの影響：${esc(r.modelImpact)}<br>根拠評価：${esc(r.confidenceReason)}<br>次の確認：${esc(r.nextCheck)}${r.reopenCondition?'<br>再開条件：'+esc(r.reopenCondition):''}</p>`).join('')}</details>`;
+}
 function buy50ReviewHTML(r,now=new Date()){
  if(!r)return '<p class="muted">EPS・PERの定期見直し状況は未受信です。</p>';
  const overdue=r.tasks.filter(t=>t.status!=='complete'&&t.dueAt&&Date.parse(t.dueAt)<now.getTime()).length;
  const weekly=r.weekly?.status==='complete'?`全社点検 ${r.weekly.covered}/${r.weekly.total}社確認済み`:r.weekly?.status==='partial'?`全社点検 ${r.weekly.covered}/${r.weekly.total}社・未完あり`:'全社点検の完了記録はまだありません';
  const states={pending:'未着手',running:'確認中',deferred:'保留',complete:'調査済み'};
- const rows=r.tasks.map(t=>`<li><div class="operations-job-title"><b>${esc(t.code)} ${esc(t.name)}</b><span>${t.kind==='event'?'重要開示':`第${esc(t.batch)}週`} · ${esc(states[t.status]||'未確認')}</span></div><p>期限 ${esc(freshnessTime(t.dueAt))}${t.status!=='complete'&&t.dueAt&&Date.parse(t.dueAt)<now.getTime()?' · 期限超過':''}${t.completedAt?'<br>確認 '+esc(freshnessTime(t.completedAt)):''}${t.lastError?'<br>'+esc(t.lastError):''}${t.retryAt?'<br>次の確認 '+esc(freshnessTime(t.retryAt)):''}</p></li>`).join('');
+ const rows=r.tasks.map(t=>`<li><div class="operations-job-title"><b>${esc(t.code)} ${esc(t.name)}</b><span>${t.kind==='event'?'重要開示':`第${esc(t.batch)}週`} · ${esc(states[t.status]||'未確認')}</span></div><p>期限 ${esc(freshnessTime(t.dueAt))}${t.status!=='complete'&&t.dueAt&&Date.parse(t.dueAt)<now.getTime()?' · 期限超過':''}${t.completedAt?'<br>確認 '+esc(freshnessTime(t.completedAt)):''}${t.lastError?'<br>'+esc(t.lastError):''}${t.retryAt?'<br>次の確認 '+esc(freshnessTime(t.retryAt)):''}</p>${buy50FindingsHTML(t)}</li>`).join('');
  const scans=(r.recentScans||[]).filter(x=>x.kind!=='weekly');
- return `<section class="operations-overview"><h2>EPS・PERの見直し</h2><p><b>今周期 ${esc(r.completed)} / ${esc(r.total)}社を再調査</b><br><small>${esc(r.cycle)}から4週間。週約18社を順次確認します。</small></p><p>期限超過 ${overdue}件 · 保留 ${esc(r.deferred)}件<br>登録済み重要開示の未完 ${esc(r.urgent)}件</p><p>${esc(weekly)}<br><small>${r.weeklyGate?.ready?'当週の週次データ更新は完了':'当週の週次データ更新を待っています'}／実確認 ${esc(freshnessTime(r.weekly?.checkedAt))}</small></p><p class="muted">${scans.length?`直近の開示点検：${esc(freshnessTime(scans[0].checkedAt))} · ${esc(scans[0].covered)}/${esc(scans[0].total)}社`:'新運用での開示点検はまだ記録されていません。重要開示の登録0件は、開示なしを意味しません。'}</p><details class="operations-schedule"><summary>銘柄別の期限・未完理由を見る</summary><p class="muted">状態確認 ${esc(freshnessTime(r.observedAt))}。既存の評価モデルと、今周期の再調査完了は別です。株価更新だけでは調査済みになりません。</p><ul class="operations-jobs">${rows}</ul></details></section>`;
+ return `<section class="operations-overview"><h2>EPS・PERの見直し</h2><p><b>今周期 ${esc(r.completed)} / ${esc(r.total)}社を再調査</b><br><small>${esc(r.cycle)}から4週間。週約18社を順次確認します。</small></p><p>期限超過 ${overdue}件 · 保留 ${esc(r.deferred)}件<br>登録済み重要開示の未完 ${esc(r.urgent)}件</p><p>${esc(weekly)}<br><small>${r.weeklyGate?.ready?'当週の週次データ更新は完了':'当週の週次データ更新を待っています'}／実確認 ${esc(freshnessTime(r.weekly?.checkedAt))}</small></p><p class="muted">${scans.length?`直近の開示点検：${esc(freshnessTime(scans[0].checkedAt))} · ${esc(scans[0].covered)}/${esc(scans[0].total)}社`:'新運用での開示点検はまだ記録されていません。重要開示の登録0件は、開示なしを意味しません。'}</p><details class="operations-schedule"><summary>銘柄別の期限・未完理由を見る</summary><p class="muted">状態確認 ${esc(freshnessTime(r.observedAt))}。既存の評価モデルと、今周期の再調査完了は別です。株価更新だけでは調査済みになりません。</p><ul class="operations-jobs">${rows}</ul></details>${buy50ResearchQueueHTML(r)}</section>`;
 }
 function operationsStatusHTML(){
  const m=morningEditionState(),s=D.operationsStatus;

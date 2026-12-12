@@ -667,7 +667,7 @@ function candidateEvidencePanel(row){
  const result=candidateEvidence(row),r=result.review;
  const range=row.rankRange?`${row.rankRange[0]}〜${row.rankRange[1]}位`:'未算定';
  const policy=`<details class="evidence-policy"><summary>評価基準</summary><p>利益予想とPERを各1〜5で確認し、弱い方が4以上なら高、3なら中、2以下なら低。どちらか未確認・未評価なら未評価です。</p><ol><li>精査の結果、主要前提が仮説中心、または反証が未解決。</li><li>実績や比較資料はあるが、横ばい延長・限定的比較など主要前提の裏付けが弱い。</li><li>一次資料と対象期間の数値接続、または比較可能な評価根拠がある。重要な仮定は残る。</li><li>主要前提を複数の独立した証拠で確認し、予想誤差も検証している。</li><li>4に加え、別期間・反例を含む検証でも根拠の有効性を確認している。</li></ol><p>暫定基準です。的中確率、企業の良し悪し、調査星数ではありません。順位幅は根拠点に加減算しません。モデルが変わった場合は再評価まで未評価とします。</p></details>`;
- return `<section class="purchase-evidence" data-evidence-code="${esc(row.code)}"><h4>根拠の内訳 <small>根拠：${result.label}</small></h4>${r?`<dl class="evidence-scores"><div><dt>利益予想の根拠</dt><dd>${r.earnings.score}<small>/5</small></dd></div><div><dt>PERの根拠</dt><dd>${r.per.score}<small>/5</small></dd></div></dl><p class="purchase-footnote">評価 ${esc(r.reviewedOn)} · 利益とPERの弱い方で表示。上昇確率や順位への加点ではありません。</p><details class="evidence-reasons"><summary>判定理由・未確認・次の確認</summary>${[['earnings','利益予想'],['per','PER']].map(([key,label])=>`<h5>${label}</h5><p>${esc(r[key].reason)}</p><p><b>未確認：</b>${esc(r[key].missing)}</p><p><b>次の確認：</b>${esc(r[key].next)}</p>`).join('')}<p>評価に使った記録</p><ul>${(r.sources||[]).map(s=>`<li>${/^https:\/\//.test(s)?`<a href="${esc(s)}" target="_blank" rel="noopener noreferrer">${esc(s)}</a>`:esc(s)}</li>`).join('')}</ul></details>`:`<p>${esc(result.reason)}</p><p class="purchase-footnote">未評価は根拠が低いという判定ではありません。旧評価の点数・調査量で補っていません。</p>`}<p>前提による順位幅：${range}${row.rank!=null?`（中心${row.rank}位）`:''}。全社のEPS・PERの端点を使う範囲で、確率や信頼区間ではありません。</p>${policy}</section>`;
+ return `<section class="purchase-evidence" data-evidence-code="${esc(row.code)}"><h4>根拠の内訳 <small>根拠：${result.label}</small></h4>${r?`<dl class="evidence-scores"><div><dt>利益予想の根拠</dt><dd>${r.earnings.score}<small>/5</small></dd></div><div><dt>PERの根拠</dt><dd>${r.per.score}<small>/5</small></dd></div></dl><p class="purchase-footnote">評価 ${esc(r.reviewedOn)} · 利益とPERの弱い方で表示。上昇確率や順位への加点ではありません。</p><details class="evidence-reasons"><summary>判定理由・未確認・次の確認</summary>${[['earnings','利益予想'],['per','PER']].map(([key,label])=>`<h5>${label}</h5><p>${esc(r[key].reason)}</p><p><b>未確認：</b>${esc(r[key].missing)}</p><p><b>次の確認：</b>${esc(r[key].next)}</p>`).join('')}<p>評価に使った記録</p><ul>${(r.sources||[]).map(s=>`<li>${/^https:\/\//.test(s)?`<a href="${esc(s)}" target="_blank" rel="noopener noreferrer">${esc(s)}</a>`:esc(s)}</li>`).join('')}</ul></details>`:`<p>${esc(result.reason)}</p><p class="purchase-footnote">未評価は根拠が低いという判定ではありません。旧評価の点数・調査量で補っていません。</p>`}<p>前提による順位幅：${range}${row.rank!=null?`（中心${row.rank}位）`:''}。全社のEPS・PERの端点を使う範囲で、確率や信頼区間ではありません。</p>${typeof buy50CompanyResearchHTML==='function'?buy50CompanyResearchHTML(row.code):''}${policy}</section>`;
 }
 function companyDiagnosisPanel(code){
  const d=D.purchaseCompany?.companies?.find(x=>x.code===code)?.diagnosis;
@@ -924,6 +924,31 @@ function candidateHistorySummary(data){
 }
 
 
+/* Private volume observations, received through the existing authenticated bundle. */
+(function(global){
+ 'use strict';
+ let lane='trend20',eventFilter='all';
+ const names={trend20:'20日出来高増加',quiet2:'閑散後2日加速'};
+ const eventNames={earnings_related:'決算・業績修正関連',other_event:'その他の開示あり',no_event_found:'確認範囲内で材料未検出',unchecked:'開示確認未完了'};
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const n=(v,d=2)=>Number.isFinite(v)?v.toLocaleString('ja-JP',{maximumFractionDigits:d}):'未確認';
+ function select(rows,kind,filter){return rows.filter(r=>r.labels.includes(kind)&&(filter==='all'||r.event.kind===filter)).sort((a,b)=>(a.businessRank??Infinity)-(b.businessRank??Infinity)||a.code.localeCompare(b.code));}
+ function html(data,rows){
+  if(!data)return '<h3>出来高から探す</h3><p class="muted">20日増加・閑散後2日加速の結果は未受信です。既存の19時更新後に同期されます。</p>';
+  const selected=select(rows,lane,eventFilter),q=data.quality?.[lane]||{};
+  const count=Object.values(q).reduce((a,b)=>a+b,0),ok=q.ok||0;
+  const cards=selected.map(r=>{const m=r.metrics[lane];return `<article class="scanner-row"><div class="scanner-main"><strong>${esc(r.code)} ${esc(r.name)}</strong><span>${r.businessRank==null?'企業順位未評価':`企業${n(r.businessRank,0)}位`}</span></div><p>${lane==='trend20'?`直近5日／最初5日 <b>${n(m.last5VsFirst5)}倍</b> · 最大日を除外 ${n(m.trimmedRatio)}倍`:`閑散期／前期間 ${n(m.quietVsPrior)}倍<br>前日 ${n(m.firstRatio)}倍 → 当日 <b>${n(m.secondRatio)}倍</b> · 前日比 ${n(m.acceleration)}倍`}</p><p>株価2日 ${n(r.return2dPct)}%（${esc(r.priceDirection)}） · ${esc(eventNames[r.event.kind])}${r.event.coverageComplete?'':' · 開示確認に不足あり'}</p><details><summary>材料・持続性の確認</summary><p>${esc(r.event.scope)}</p>${r.event.events.map(e=>`<p>${esc(e.published)} ${esc(e.time||'時刻不明')} ${esc(e.title)}<br>反応対象 ${esc(e.reactionSession)}${/^https:\/\//.test(e.source)?` · <a href="${esc(e.source)}" target="_blank" rel="noopener noreferrer">出典</a>`:''}</p>`).join('')}<p>決算による一時的な増加かは未判定です。検出後3〜5営業日に出来高の持続を確認します。</p></details></article>`;}).join('');
+  const follow=(data.followups||[]).map(r=>`<p>${esc(r.code)} · ${esc(r.signalDate)}検出 → ${r.observedSessions}営業日：${({sustained:'出来高持続',faded:'出来高減衰',pending:'判定待ち'})[r.state]}${r.ratio==null?'':`（閑散期の${n(r.ratio)}倍）`}</p>`).join('');
+  return `<h3>出来高から探す <small>試用</small></h3><p>対象日 ${esc(data.asOf)} · 企業上位順<br><small>判定 ${ok}/${count}社 · 履歴不足・欠損等 ${count-ok}社。スキャナー収録外の国内普通株も含みます。</small></p>${data.lastAttempt?.status==='failed'?'<p class="scanner-warning">直近の検出処理は失敗。前回の結果を表示しています。</p>':''}<div class="scanner-controls">${Object.entries(names).map(([k,v])=>`<button type="button" data-volume-lane="${k}" aria-pressed="${lane===k}">${v} ${data.signals.filter(r=>r.labels.includes(k)).length}社</button>`).join('')}<label>材料<select id="volume-event-filter"><option value="all">すべて</option>${Object.entries(eventNames).map(([k,v])=>`<option value="${k}" ${eventFilter===k?'selected':''}>${v}</option>`).join('')}</select></label></div><p class="muted">表示 ${selected.length}社。出来高の変化は調査の入口です。売買シグナル・確信度への加点はありません。</p>${cards||'<p>この条件に該当する銘柄はありません。</p>'}<details><summary>検出条件・検出後の観測</summary><p>20日増加：最後5日／最初5日が1.5倍以上、対数出来高の上昇傾向、5日平均の増加が3区間中2区間以上、最大日除外後も1.3倍以上。最後5日の平均売買代金3千万円以上。</p><p>2日加速：直前60日の平均出来高がその前60日の0.6倍以下、80%以上の日が前期間中央値未満。直近2日は閑散期中央値の2倍・3倍以上、当日／前日1.3倍以上、両日売買代金3千万円以上。株式分割を調整し、無約定・欠損・権利イベントは未判定。</p>${follow||'<p>検出後3〜5営業日の観測はまだありません。</p>'}<p>条件は初期固定版。収益性・買い手の属性・決算との因果は未検証です。</p></details>`;
+ }
+ function mount(host,data,assess){
+  const section=document.createElement('section');section.id='volume-discovery';section.className='volume-discovery';host.append(section);
+  const render=()=>{section.innerHTML=html(data,assess(data?.signals||[]));section.querySelectorAll('[data-volume-lane]').forEach(button=>button.onclick=()=>{lane=button.dataset.volumeLane;render();});const filter=section.querySelector('#volume-event-filter');if(filter)filter.onchange=()=>{eventFilter=filter.value;render();};};render();
+ }
+ global.InvnoteVolumeDiscovery={mount,html,select};
+ if(typeof module!=='undefined')module.exports={html,select};
+})(globalThis);
+
 /* Authenticated technical scanner view. No market data or credentials in code. */
 (function(global){
  'use strict';
@@ -933,6 +958,10 @@ function candidateHistorySummary(data){
  const numeric=new Set(['close','age','score','maturity','devATR','riskATR','stopPrice','businessScore','businessRank','investmentShort','investmentLong','shortRank','longRank']);
  let frameReady=false,fromCache=false,nextCheckAt=0,cacheWarning='',refreshTimer=null;
  let latest=null, error='', pending=null, mode='new', sort='age', direction=1, query='', field='code', operator='contains', filter='', signal='';
+ const sortKey='invnote-scanner-sort-v1';
+ function readSort(storage){try{const p=JSON.parse(storage?.getItem(sortKey)||'null');return p&&Object.hasOwn(FIELDS,p.sort)&&[1,-1].includes(p.direction)?p:null;}catch{return null;}}
+ function saveSort(){try{global.localStorage?.setItem(sortKey,JSON.stringify({sort,direction}));}catch{}}
+ try{const p=readSort(global.localStorage);if(p){sort=p.sort;direction=p.direction;}}catch{}
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const num=(v,d=2)=>Number.isFinite(v)?v.toLocaleString('ja-JP',{maximumFractionDigits:d}):'—';
  function validUnchecked(d){return d?.schemaVersion===1&&/^\d{4}-\d{2}-\d{2}$/.test(d.asOf)&&Number.isFinite(Date.parse(d.updatedAt))&&Array.isArray(d.items)&&d.items.length===d.targetCount&&Number.isInteger(d.successCount)&&d.successCount>=0&&d.successCount<=d.targetCount&&new Set(d.items.map(x=>x.code)).size===d.items.length&&d.items.every(x=>/^[0-9A-Z]{4}$/.test(x.code)&&['ok','unassessed'].includes(x.status)&&(x.status!=='ok'||(Array.isArray(x.signals)&&x.signals.every(s=>typeof s.type==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s.date)&&Number.isInteger(s.age)&&s.age>=0)&&Number.isFinite(x.close))));}
@@ -999,16 +1028,19 @@ function candidateHistorySummary(data){
  }
  function draw(){const host=document.getElementById('scanner-view');if(!host)return;const data=latest;
   host.innerHTML=`<div class="scanner-top"><div><h2>Scanner</h2><p class="muted">Invnoteの収録銘柄を日足で確認</p></div><button type="button" id="scanner-refresh">${pending?(data?'更新確認中…':'取得中…'):'結果を再取得'}</button></div>${error?`<p class="scanner-warning" role="status">${esc(error)}${data?' 前回成功データを表示しています。':''}</p>`:''}${!data?`<p class="muted" role="status">${pending?(pending.message||'保存済みのスキャン結果を読み込んでいます。初回は1分ほどかかることがあります。'):'保存済みの結果を取得してください。'}</p>`:`<p class="scanner-asof">対象日 <strong>${esc(data.asOf)}</strong> · 成功 ${data.successCount}/${data.targetCount}社<br><small>更新 ${esc(new Date(data.updatedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}))} JST</small></p><p class="scanner-cache-note muted">${fromCache?'端末の保存結果を表示':'最新の取得結果を表示'}${pending?' · 裏で最新版を確認しています。表示中の銘柄は操作できます。':nextCheckAt?' · 次の自動確認 '+esc(new Date(nextCheckAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}))+' JST':''}${cacheWarning?'<br>'+esc(cacheWarning):''}</p>${stale(data)?'<p class="scanner-warning">次の営業日の更新時刻を過ぎています。データが古い可能性があります。</p>':''}<p class="scanner-warning">TradingViewとの実測一致は未検証です。</p><div class="scanner-summary" aria-label="対象日のシグナルで絞り込む">${Object.entries(data.summary||{}).map(([k,v],i)=>`<button type="button" id="scanner-summary-${i}" aria-pressed="${signal===k}" aria-label="${esc(k)} ${num(v,0)}銘柄を表示"><span>${esc(k)}</span><strong>${num(v,0)}</strong></button>`).join('')}</div><p class="scanner-summary-help muted">${signal?`${esc(signal)}の対象日点灯銘柄を表示中。もう一度押すと解除。`:'件数を押すと、そのシグナルの対象日点灯銘柄を表示します。'}</p>`}<div class="scanner-focus"><button type="button" id="scanner-focus">高評価 × 点灯 ${data?assessmentRows(data.items).filter(r=>accent(r)).length:0}社</button><details><summary>強調する条件</summary><p>企業順位50位以内（同点を含む）、または3か月・12か月の投資点7点以上と、対象日の主要シグナルが重なった銘柄です。企業・投資の両方を満たす場合は金色で強調します。採点日・株価基準日も確認してください。点検中の投資点は対象外。新しい点数や売買判定ではありません。</p></details></div><div class="scanner-controls"><label>表示<select id="scanner-mode">${[['new','本日の新規シグナル'],['focus','高評価 × 点灯'],['3','直近3営業日'],['5','直近5営業日'],['10','直近10営業日'],['ppp','PPP・準PPP'],['pb','PB監視中'],['all','全銘柄']].map(([k,v])=>`<option value="${k}" ${mode===k?'selected':''}>${v}</option>`).join('')}</select></label><label>検索<input id="scanner-query" value="${esc(query)}" placeholder="コード・銘柄名・セクター"></label><label>並び順<select id="scanner-sort">${Object.entries(FIELDS).map(([k,v])=>`<option value="${k}" ${sort===k?'selected':''}>${v}</option>`).join('')}</select></label><button id="scanner-direction" type="button">${direction===1?'昇順 ↑':'降順 ↓'}</button></div><details class="scanner-filter"><summary>項目で絞り込む</summary><div class="scanner-controls"><label>項目<select id="scanner-field">${Object.entries(FIELDS).map(([k,v])=>`<option value="${k}" ${field===k?'selected':''}>${v}</option>`).join('')}</select></label><label>条件<select id="scanner-operator"><option value="contains">含む / 等しい</option><option value="gte" ${operator==='gte'?'selected':''}>以上</option><option value="lte" ${operator==='lte'?'selected':''}>以下</option></select></label><label>値<input id="scanner-filter" value="${esc(filter)}"></label></div></details><p class="muted" id="scanner-count"></p><div id="scanner-rows"></div><p class="scanner-assessment-note muted">企業順位はInvnote収録銘柄全体、投資順位は日本株ランキングと同じです（同点は同順位）。点数は採点時の保存評価で、今回のシグナルによる再採点ではありません。</p><p class="muted">設定：${data?.profile==='source'?'ソース準拠':'運用'}・順張りATR上限 ${num(data?.settings?.ENTRY_v19?.atrMultT,1)}。新規点灯はその日に成立した条件を指し、連日の点灯も含みます。注文は行いません。</p>`;
+  const controls=host.querySelector('.scanner-controls');
+  if(global.InvnoteVolumeDiscovery)global.InvnoteVolumeDiscovery.mount(host,typeof D==='object'?D.operationsStatus?.volumeDiscovery:null,assessmentRows);
+  if(controls){const button=document.createElement('button');button.type='button';button.id='scanner-company-order';button.textContent='企業上位順';button.setAttribute('aria-pressed',String(sort==='businessRank'&&direction===1));button.onclick=()=>{sort='businessRank';direction=1;saveSort();draw();document.getElementById('scanner-company-order')?.focus();};controls.prepend(button);}
   document.getElementById('scanner-refresh').onclick=()=>load(true);
   document.getElementById('scanner-focus').onclick=()=>{mode=mode==='focus'?'new':'focus';signal='';query='';filter='';draw();};
   document.getElementById('scanner-focus').disabled=!data;
   document.getElementById('scanner-refresh').disabled=!!pending;
   Object.keys(data?.summary||{}).forEach((key,i)=>{document.getElementById('scanner-summary-'+i).onclick=()=>{signal=signal===key?'':key;mode='new';query='';filter='';draw();document.getElementById('scanner-summary-'+i)?.focus?.();};});
   document.getElementById('scanner-mode').onchange=e=>{mode=e.target.value;signal='';draw();};
-  for(const [id,set] of [['scanner-sort',v=>sort=v],['scanner-field',v=>field=v],['scanner-operator',v=>operator=v]])document.getElementById(id).onchange=e=>{set(e.target.value);renderRows();};
+  for(const [id,set] of [['scanner-sort',v=>sort=v],['scanner-field',v=>field=v],['scanner-operator',v=>operator=v]])document.getElementById(id).onchange=e=>{set(e.target.value);saveSort();document.getElementById('scanner-company-order')?.setAttribute('aria-pressed',String(sort==='businessRank'&&direction===1));renderRows();};
   document.getElementById('scanner-query').oninput=e=>{query=e.target.value;renderRows();};
   document.getElementById('scanner-filter').oninput=e=>{filter=e.target.value;renderRows();};
-  document.getElementById('scanner-direction').onclick=e=>{direction*=-1;e.target.textContent=direction===1?'昇順 ↑':'降順 ↓';renderRows();};renderRows();
+  document.getElementById('scanner-direction').onclick=e=>{direction*=-1;saveSort();e.target.textContent=direction===1?'昇順 ↑':'降順 ↓';document.getElementById('scanner-company-order')?.setAttribute('aria-pressed',String(sort==='businessRank'&&direction===1));renderRows();};renderRows();
  }
  function renderRows(){const el=document.getElementById('scanner-rows');if(!el)return;if(!latest){el.innerHTML='';document.getElementById('scanner-count').textContent='';return;}const rows=select(assessmentRows(latest?.items||[]));el.innerHTML=rows.map(row).join('')||'<p class="muted">この条件に該当する銘柄はありません。</p>';document.getElementById('scanner-count').textContent=(signal?signal+'（対象日） · ':'')+rows.length+'社';}
  function expire(request,message){if(pending?.request!==request)return;pending=null;error=message;draw();}
@@ -1018,7 +1050,7 @@ function candidateHistorySummary(data){
  function page(){app.innerHTML='<section id="scanner-view"></section>';draw();if(!latest||Date.now()>=nextCheckAt)queueMicrotask(()=>load());}
  global.document?.addEventListener?.('visibilitychange',()=>{if(!document.hidden&&frameReady&&document.getElementById('scanner-view')&&Date.now()>=nextCheckAt)load();});
  global.InvnoteScanner={page,valid,select,stale,assessmentRows,accent,setPreview:d=>{if(!valid(d))throw Error('invalid_scanner_preview');latest=d;draw();}};
- if(typeof module!=='undefined')module.exports={valid,select,stale,qualityHTML};
+ if(typeof module!=='undefined')module.exports={valid,select,stale,qualityHTML,readSort};
 })(globalThis);
 
 
