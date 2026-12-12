@@ -1390,7 +1390,7 @@ function operationsStatusHTML(){
  const m=morningEditionState(),s=D.operationsStatus;
  const current=typeof currentCandidateData==='function'?currentCandidateData():null;
  const quote=current?.available?`${current.date} 終値／${current.ranked.length}社算定`:'最新の終値またはカレンダー待ち';
- const last=(D.news?.entries||[]).filter(x=>x.category==='MARKET BRIEFING').sort((a,b)=>(b.updatedAt||b.date).localeCompare(a.updatedAt||a.date))[0];
+ const last=priorityNewsRows(D.news?.entries||[]).filter(x=>x.category==='MARKET BRIEFING').sort((a,b)=>(b.updatedAt||b.date).localeCompare(a.updatedAt||a.date))[0];
  const intro=`<div class="operations-overview"><h2>更新を確認する</h2><p><b>${esc(m.label)}</b><br>${esc(m.detail)}</p><p>最新の市場解説：${esc(last?.headline||'未受信')}<br><small>作成 ${esc(freshnessTime(last?.updatedAt))}</small></p><p><b>Buy 50：${esc(quote)}</b><br><small>株価更新で価格余地と順位を再計算。利益予想・PERの見直しは個別調査後です。</small></p><p>この端末の最終同期：${esc(freshnessTime(syncTime))}／${esc(({success:'成功',failed:'失敗',loading:'処理中'})[newsArrival]||'今回未確認')}<br><small>保存分の表示と今回のクラウド同期成功を区別しています。</small></p><a href="#ranking/candidates">Buy 50の順位変化を見る →</a></div>`;
  if(!s)return intro+'<p>更新予定の詳細は私用データの同期後に表示します。</p>';
  const age=Date.now()-Date.parse(s.observedAt);
