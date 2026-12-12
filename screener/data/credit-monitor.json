@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-11T21:34:46+00:00",
+  "generated_at": "2026-12-12T21:31:30+00:00",
   "items": [
     {
       "id": "NASDAQBANK",
@@ -8,33 +8,29 @@
       "unit": "pt",
       "frequency": "daily",
       "source": "https://fred.stlouisfed.org/series/NASDAQBANK",
-      "value": 4611.96,
-      "date": "2026-12-10",
+      "value": 4526.3,
+      "date": "2026-12-11",
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-11T21:34:44+00:00",
+      "fetched_at": "2026-12-12T21:31:29+00:00",
       "changes": {
         "1w": {
-          "value": -240.17,
-          "from": "2026-12-03",
-          "to": "2026-12-10"
+          "value": -312.24,
+          "from": "2026-12-04",
+          "to": "2026-12-11"
         },
         "1m": {
-          "value": -651.51,
-          "from": "2026-11-10",
-          "to": "2026-12-10"
+          "value": -734.35,
+          "from": "2026-11-11",
+          "to": "2026-12-11"
         },
         "3m": {
-          "value": -702.08,
+          "value": -787.74,
           "from": "2026-09-11",
-          "to": "2026-12-10"
+          "to": "2026-12-11"
         }
       },
       "history": [
-        {
-          "date": "2026-09-01",
-          "value": 5230.23
-        },
         {
           "date": "2026-09-02",
           "value": 5341.15
@@ -314,11 +310,15 @@
         {
           "date": "2026-12-10",
           "value": 4611.96
+        },
+        {
+          "date": "2026-12-11",
+          "value": 4526.3
         }
       ],
-      "percentile": 49.8,
+      "percentile": 39.4,
       "sample_count": 501,
-      "sample_start": "2024-12-11"
+      "sample_start": "2024-12-12"
     },
     {
       "id": "BAMLH0A0HYM2EY",
@@ -330,7 +330,7 @@
       "date": "2026-12-10",
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-11T21:34:45+00:00",
+      "fetched_at": "2026-12-12T21:31:30+00:00",
       "changes": {
         "1w": {
           "value": 0.13,
@@ -643,8 +643,8 @@
         }
       ],
       "percentile": 99.9,
-      "sample_count": 523,
-      "sample_start": "2024-12-11"
+      "sample_count": 522,
+      "sample_start": "2024-12-12"
     },
     {
       "id": "BAMLC0A4CBBBEY",
@@ -656,7 +656,7 @@
       "date": "2026-12-10",
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-11T21:34:44+00:00",
+      "fetched_at": "2026-12-12T21:31:29+00:00",
       "changes": {
         "1w": {
           "value": -0.09,
@@ -969,8 +969,8 @@
         }
       ],
       "percentile": 94.7,
-      "sample_count": 523,
-      "sample_start": "2024-12-11"
+      "sample_count": 522,
+      "sample_start": "2024-12-12"
     },
     {
       "id": "DRTSCIS",
@@ -982,7 +982,7 @@
       "date": "2026-10-01",
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-11T21:34:45+00:00",
+      "fetched_at": "2026-12-12T21:31:30+00:00",
       "changes": {
         "1w": null,
         "1m": null,
@@ -1037,7 +1037,7 @@
       "date": "2026-10-01",
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-11T21:34:45+00:00",
+      "fetched_at": "2026-12-12T21:31:30+00:00",
       "changes": {
         "1w": null,
         "1m": null,
@@ -1092,7 +1092,7 @@
       "date": "2026-12-11",
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-11T21:34:45.993580+00:00",
+      "fetched_at": "2026-12-12T21:31:30.451712+00:00",
       "changes": {
         "1w": {
           "value": -3.91,
@@ -1411,7 +1411,7 @@
       "date": "2026-12-11",
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-11T21:34:45.993580+00:00",
+      "fetched_at": "2026-12-12T21:31:30.451712+00:00",
       "changes": {
         "1w": {
           "value": -4.229996,
