@@ -1367,4 +1367,5 @@ main:has(.company-list) .list-help[open]>summary::before{content:"−"}
 .foresight-leads li{margin:12px 0;overflow-wrap:anywhere}.foresight-card a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .theme-lenses{grid-template-columns:repeat(6,minmax(0,1fr))!important}
 .foresight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.event-research-card{border-top:1px solid var(--line);padding:18px 0;overflow-wrap:anywhere}.event-research-card h3{font-size:18px;line-height:1.6}.event-research-card h4{margin:22px 0 8px}.event-discovery h2{font-size:20px;line-height:1.6}.event-research-card small{color:var(--sub)}.event-research-card a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:600px){.theme-lenses{grid-template-columns:repeat(3,minmax(0,1fr))!important}.foresight-grid{grid-template-columns:minmax(0,1fr)}.foresight-card{padding:18px}}

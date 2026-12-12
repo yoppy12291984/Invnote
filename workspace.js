@@ -363,6 +363,21 @@ function validBundle(d){
    if(!r.volumeLeads.every(v=>obj(v)&&/^[0-9A-Z]{4,5}$/.test(v.code||'')&&day(v.asOf)&&v.asOf<=f.asOf&&Array.isArray(v.labels)&&v.labels.every(x=>['trend20','quiet2'].includes(x))&&txt(v.eventKind)))return false;
   }
   if(!f.leads.every(x=>lead(x)&&x.themeIds.every(id=>ids.has(id))))return false;
+  if(f.eventResearch!==undefined){
+   const x=f.eventResearch,paths=a=>Array.isArray(a)&&a.every(p=>obj(p)&&txt(p.stage)&&txt(p.question));
+   if(!obj(x)||x.schema!==1||!day(x.asOf)||x.asOf>f.asOf||!Array.isArray(x.events)||!Array.isArray(x.playbooks)||!x.playbooks.every(p=>obj(p)&&txt(p.title)&&paths(p.paths))||!txt(x.scope))return false;
+   const seen=new Set();
+   for(const e of x.events){
+    if(!obj(e)||!/^event-[a-f0-9]{20}$/.test(e.id||'')||seen.has(e.id)||!txt(e.title)||!day(e.newsDate)||e.newsDate>x.asOf||!day(e.firstSeenOn)||e.firstSeenOn>x.asOf||(e.eventDate!==null&&!day(e.eventDate))||!['pending','triaged','deepened','deferred','dismissed','merged'].includes(e.state))return false;
+    seen.add(e.id);
+    if(!paths(e.paths)||!texts(e.questions)||!texts(e.triggerExcerpts)||!texts(e.affectedCodes)||!e.affectedCodes.every(c=>/^[0-9A-Z]{4,5}$/.test(c))||!Array.isArray(e.sourceUrls)||!e.sourceUrls.length||!e.sourceUrls.every(url)||!Array.isArray(e.companies)||!e.companies.every(c=>obj(c)&&/^[0-9A-Z]{4,5}$/.test(c.code||'')&&txt(c.name)&&txt(c.role)&&c.status==='relation_candidate'))return false;
+    if(e.review!==null){
+     const r=e.review;
+     if(!obj(r)||r.eventId!==e.id||r.inputHash!==e.inputHash||!day(r.reviewedOn)||r.reviewedOn>x.asOf||!day(r.nextReviewOn)||r.nextReviewOn<=r.reviewedOn||!['summary','eventAssessment','nearTerm','demandPath','profitConditions','counterevidence','priceAssessment'].every(k=>txt(r[k]))||!texts(r.nextChecks))return false;
+     if(!Array.isArray(r.companyFindings)||!r.companyFindings.every(c=>obj(c)&&/^[0-9A-Z]{4,5}$/.test(c.code||'')&&txt(c.conclusion)&&txt(c.next))||!Array.isArray(r.sources)||!r.sources.length||!r.sources.every(s=>obj(s)&&url(s.url)&&day(s.checkedOn)&&txt(s.readScope)))return false;
+    }
+   }
+  }
  }
  if(d?.demandMaps?.sectors!==undefined){
   const p=d.demandMaps,object=x=>x&&typeof x==='object'&&!Array.isArray(x),text=x=>typeof x==='string'&&!!x.trim();
