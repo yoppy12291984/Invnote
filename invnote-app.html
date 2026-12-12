@@ -371,7 +371,7 @@ textarea.aiin{width:100%;min-height:90px;border:1px solid var(--line);background
 .investment-date{flex:none;color:var(--mut);font-size:12px}
 .investment-title{flex:1;overflow-wrap:anywhere;min-width:0}
 .investment-when{color:#5fb3a3;font-size:12px;white-space:nowrap}
-</style><link rel="stylesheet" href="workspace.css?v=6c632eb8cbbb"><script src="workspace-frame.js?v=6c632eb8cbbb"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
+</style><link rel="stylesheet" href="workspace.css?v=c738f5bd8f93"><script src="workspace-frame.js?v=c738f5bd8f93"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
 (function(root){
 'use strict';
 const FORMAT='invnote-research-objects-v1',MAX=32000000,HASH=/^[a-f0-9]{64}$/;
@@ -1920,6 +1920,18 @@ function samePersonalSyncData(a,b){
 }
 function reportFreshness(state){if(window.parent!==window)parent.postMessage({type:'workspace:freshness',state,at:state==='success'?S.lastSync:Date.now()},location.origin);}
 function reportSyncProgress(phase){if(window.parent!==window)parent.postMessage({type:'workspace:sync-progress',phase,done:0,total:0,at:Date.now()},location.origin);}
+async function loadPersonalSyncData(){
+  for(let attempt=0;;attempt++){
+    try{
+      const r=await fetch(S.gas+"?action=load&sess="+Date.now());if(!r.ok)throw Error('network_error');
+      const d=await r.json();if(!validSyncData(d))throw Error('保存先のデータ形式を確認できません。送信せずに停止しました');return d;
+    }catch(e){
+      const temporary=['server_error','network_error','network_or_response_error'].includes(e.message)||['TypeError','AbortError'].includes(e.name);
+      if(!temporary||attempt>=2)throw e;
+      reportSyncProgress('retry');await new Promise(resolve=>setTimeout(resolve,1500*(attempt+1)));
+    }
+  }
+}
 async function syncNow(quiet){
   if(!storageReady)return;
   if(!S.gas||syncing)return;syncing=true;const first=!S.lastSync,st=$("#syncStat");let downloaded=false;reportFreshness('loading');
@@ -1928,8 +1940,7 @@ async function syncNow(quiet){
   try{
     const research=typeof workspaceResearchLatest==='function'?await workspaceResearchLatest():null;
     reportSyncProgress('personal');
-    const r=await fetch(S.gas+"?action=load&sess="+Date.now());if(!r.ok)throw Error('保存先のデータを取得できませんでした');const d=await r.json();
-    if(!validSyncData(d))throw Error('保存先のデータ形式を確認できません。送信せずに停止しました');
+    const d=await loadPersonalSyncData();
     mergeIn(d);if(research)S.notes=[...S.notes.filter(n=>n.id!==research.id),research];downloaded=true;S.restorePending=false;
     // Persist the fetched records before any upload. A failed upload must not discard restoration.
     reportSyncProgress('save');
