@@ -341,6 +341,29 @@ function validBundle(d){
    if(!codes.has(code)||!object(r)||r.date!==q.date||!Number.isFinite(r.close)||r.close<=0||!['ok','basis_unverified','corporate_action'].includes(r.valuationCheck))return false;
   }
  }
+ if(d?.demandMaps?.foresight!==undefined){
+  const f=d.demandMaps.foresight,obj=x=>x&&typeof x==='object'&&!Array.isArray(x),txt=x=>typeof x==='string'&&!!x.trim();
+  const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
+  const texts=x=>Array.isArray(x)&&x.every(txt),url=x=>typeof x==='string'&&/^https:\/\/[^\s/@?#]+(?:[/?#]|$)/.test(x);
+  const states=['accounted_for','unclassified'],ids=new Set();
+  if(!obj(f)||f.schema!==1||!day(f.asOf)||!states.includes(f.classificationStatus)||!Array.isArray(f.entries)||!Array.isArray(f.leads))return false;
+  const lead=x=>obj(x)&&txt(x.id)&&txt(x.title)&&day(x.savedDate)&&day(x.firstSeenOn)&&x.savedDate<=f.asOf&&x.firstSeenOn<=f.asOf&&texts(x.themeIds)&&Array.isArray(x.sourceUrls)&&x.sourceUrls.length>0&&x.sourceUrls.every(url)&&x.status==='unreviewed'&&x.direction==='unknown';
+  for(const r of f.entries){
+   if(!obj(r)||!/^[a-z0-9-]+$/.test(r.id||'')||ids.has(r.id)||!['hypothesis','policy','pilot','commercial','earnings','paused','rejected'].includes(r.stage))return false;
+   ids.add(r.id);
+   if(!['title','sector','horizon','thesis','whyNow','bottleneck','earningsGate','expectations','change','researchStatus'].every(k=>txt(r[k]))||!day(r.reviewedOn)||r.reviewedOn>f.asOf||!day(r.nextReviewOn)||r.nextReviewOn<=r.reviewedOn||!states.includes(r.classificationStatus))return false;
+   if(!['chain','risks','nextChecks'].every(k=>texts(r[k])&&r[k].length)||!Array.isArray(r.sources)||!r.sources.length||!Array.isArray(r.claims)||!r.claims.length||!Array.isArray(r.indicators)||!r.indicators.length||!Array.isArray(r.companies)||!Array.isArray(r.recentLeads)||!r.recentLeads.every(lead)||!Array.isArray(r.volumeLeads))return false;
+   const refs=new Set();
+   for(const s of r.sources){if(!obj(s)||!txt(s.id)||refs.has(s.id)||!txt(s.publisher)||!url(s.url)||!day(s.publishedOn)||!day(s.checkedOn)||s.publishedOn>s.checkedOn||s.checkedOn>r.reviewedOn||!txt(s.readScope))return false;refs.add(s.id);}
+   if(!r.claims.every(c=>obj(c)&&txt(c.text)&&['fact','hypothesis','attributed_forecast','non_prediction'].includes(c.kind)&&texts(c.sourceIds)&&c.sourceIds.length&&c.sourceIds.every(id=>refs.has(id))))return false;
+   if(!r.indicators.every(i=>obj(i)&&['metric','positive','negative','nextCheck'].every(k=>txt(i[k]))&&refs.has(i.sourceId)))return false;
+   if(!r.companies.every(c=>obj(c)&&/^[0-9A-Z]{4,5}$/.test(c.code||'')&&txt(c.role)&&txt(c.check)&&c.status==='relation_candidate'&&day(c.basisDate)))return false;
+   if(r.catalystDate!==undefined&&(!day(r.catalystDate)||!refs.has(r.catalystSourceId)))return false;
+   if(r.marketObservation!==null&&(!obj(r.marketObservation)||!day(r.marketObservation.asOf)||r.marketObservation.asOf>f.asOf||!txt(r.marketObservation.scope)||!['excess20Pct','excess60Pct','breadth20'].every(k=>r.marketObservation[k]===null||Number.isFinite(r.marketObservation[k]))))return false;
+   if(!r.volumeLeads.every(v=>obj(v)&&/^[0-9A-Z]{4,5}$/.test(v.code||'')&&day(v.asOf)&&v.asOf<=f.asOf&&Array.isArray(v.labels)&&v.labels.every(x=>['trend20','quiet2'].includes(x))&&txt(v.eventKind)))return false;
+  }
+  if(!f.leads.every(x=>lead(x)&&x.themeIds.every(id=>ids.has(id))))return false;
+ }
  if(d?.demandMaps?.sectors!==undefined){
   const p=d.demandMaps,object=x=>x&&typeof x==='object'&&!Array.isArray(x),text=x=>typeof x==='string'&&!!x.trim();
   const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&x.slice(0,4)!=='0000'&&Number.isFinite(Date.parse(x+'T00:00:00.000Z'))&&new Date(x+'T00:00:00.000Z').toISOString().slice(0,10)===x;

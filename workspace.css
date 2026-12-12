@@ -1352,3 +1352,19 @@ main:has(.company-list) .list-help[open]>summary::before{content:"−"}
 .volume-discovery{margin-top:24px;padding-top:18px;border-top:1px solid var(--line,#777);overflow-wrap:anywhere}
 .volume-discovery h3 small{font-size:12px;font-weight:normal}
 #scanner-company-order[aria-pressed="true"],.volume-discovery button[aria-pressed="true"]{font-weight:700;box-shadow:inset 0 -2px currentColor}
+/* Evidence-led theme proposals: content arrives only through private research sync. */
+.foresight-overview{grid-column:1/-1;padding:20px;border:1px solid var(--line,#dce1e7);border-radius:16px;background:var(--paper,#fff)}
+.foresight-card{min-width:0;align-self:start;padding:22px;border:1px solid var(--line,#dce1e7);border-radius:18px;background:var(--paper,#fff);overflow-wrap:anywhere}
+.foresight-card h2{font-size:21px;line-height:1.5;margin:14px 0 4px}.foresight-card h3{font-size:16px;margin-top:24px}
+.foresight-card p,.foresight-card li,.foresight-overview p{font-size:14px;line-height:1.85}.foresight-card ul{padding-left:20px}
+.foresight-meta{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;font-size:11px;color:var(--sub,#5d6876)}
+.foresight-meta span{padding:4px 8px;border-radius:12px;background:var(--soft,#f1f4f7)}
+.foresight-sector{color:var(--sub,#5d6876);margin-top:0}.foresight-thesis{font-weight:600}
+.foresight-card summary,.foresight-overview summary{cursor:pointer;line-height:1.6;font-size:14px;font-weight:600}
+.foresight-card details{margin-top:18px;border-top:1px solid var(--line,#dce1e7);padding-top:15px}
+.foresight-source,.foresight-company,.foresight-indicator{margin:14px 0;padding:12px;border-radius:10px;background:var(--soft,#f5f7fa)}
+.foresight-source small,.foresight-leads small{display:block;line-height:1.7;margin-top:5px;color:var(--sub,#5d6876)}
+.foresight-leads li{margin:12px 0;overflow-wrap:anywhere}.foresight-card a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.theme-lenses{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+.foresight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){.theme-lenses{grid-template-columns:repeat(3,minmax(0,1fr))!important}.foresight-grid{grid-template-columns:minmax(0,1fr)}.foresight-card{padding:18px}}

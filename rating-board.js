@@ -1054,3 +1054,28 @@ function candidateHistorySummary(data){
 })(globalThis);
 
 
+
+(function(root){
+ 'use strict';
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const stages={hypothesis:'探索仮説',policy:'制度・予算',pilot:'実証・評価',commercial:'商用化・量産',earnings:'利益寄与の検証',paused:'保留',rejected:'反証・終了'};
+ const kinds={fact:'資料の記載',hypothesis:'仮説',attributed_forecast:'公表された予定・予測',non_prediction:'確認事項'};
+ const list=xs=>'<ul>'+xs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+ const link=(url,label)=>{try{const u=new URL(url);if(u.protocol==='https:'&&!u.username&&!u.password)return `<a href="${esc(u.href)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`;}catch(e){}return esc(label);};
+ const pct=x=>Number.isFinite(x)?(x>0?'+':'')+x.toFixed(1)+'pt':'未判定';
+ function card(r,notes,today){
+  const due=today>=r.nextReviewOn,status=r.classificationStatus!=='accounted_for'?'分類未完了':due?'見直し待ち':r.researchStatus;
+  const m=r.marketObservation;
+  return `<article class="foresight-card"><div class="foresight-meta"><span>${esc(stages[r.stage])}</span><span>${esc(status)}</span></div><h2>${esc(r.title)}</h2><p class="foresight-sector">${esc(r.sector)}</p><p class="foresight-thesis">${esc(r.thesis)}</p><p><b>今、調べる理由</b><br>${esc(r.whyNow)}</p><p class="muted">${esc(r.horizon)}<br>確認 ${esc(r.reviewedOn)} · 次回 ${esc(r.nextReviewOn)}</p><details><summary>需要から利益まで・反証・関連企業</summary><h3>確認できた変化</h3>${r.claims.map(c=>`<p><small>${esc(kinds[c.kind])}</small><br>${esc(c.text)} ${c.sourceIds.map(id=>{const s=r.sources.find(x=>x.id===id);return s?link(s.url,s.publisher):'';}).join(' · ')}</p>`).join('')}<h3>需要から利益への仮説</h3>${list(r.chain)}<p><b>供給の制約</b><br>${esc(r.bottleneck)}</p><p><b>利益につながる条件</b><br>${esc(r.earningsGate)}</p><p><b>株価の期待</b><br>${esc(r.expectations)}</p><h3>反証・後退する条件</h3>${list(r.risks)}<h3>次に確認する指標</h3>${r.indicators.map(i=>`<div class="foresight-indicator"><b>${esc(i.metric)}</b><p>進展：${esc(i.positive)}<br>後退：${esc(i.negative)}</p><small>${esc(i.nextCheck)}</small></div>`).join('')}${list(r.nextChecks)}${r.catalystDate?`<p>予定の点検：${esc(r.catalystLabel||r.catalystDate)}${today>=r.catalystDate?' · 実施結果の確認が必要':''}</p>`:''}<h3>関連企業の調査入口</h3><p class="muted">既存研究からの関係候補。採用・受注・増益の確認済みリストではありません。</p>${r.companies.length?r.companies.map(c=>`<div class="foresight-company"><a href="#company/${encodeURIComponent(c.code)}">${esc(c.code)} ${esc(notes[c.code]?.name||'')}</a><p>${esc(c.role)}<br>要確認：${esc(c.check)}</p><small>関連研究 ${esc(c.basisDate)}</small></div>`).join(''):'<p>製品・工程の対応を確認してから企業候補を追加します。</p>'}<h3>市場の補助観測</h3>${m?`<p>${esc(m.title)} · ${esc(m.asOf)}終値<br>TOPIX超過：20営業日 ${pct(m.excess20Pct)} / 60営業日 ${pct(m.excess60Pct)}</p><p class="muted">${esc(m.scope)}</p>`:'<p>対応する価格バスケットは未設定です。</p>'}${r.volumeLeads.length?list(r.volumeLeads.map(v=>v.code+' · '+v.asOf+' · '+v.labels.map(x=>x==='trend20'?'20日出来高増加':'閑散後2日加速').join(' / ')+' · '+({earnings_related:'決算関連',other_event:'他の開示あり',unchecked:'開示確認未完了',no_event_found:'確認範囲内で材料未検出'}[v.eventKind]||'開示の確認が必要')+(v.coverageComplete?'':' · 開示確認に不足あり'))):''}<p class="muted">価格・出来高は調査の補助材料です。需要の成立、買い集め、利益や割安さの証拠にはしません。</p>${r.recentLeads.length?`<h3>未精査の資料候補 ${r.recentLeads.length}件</h3>${leadsHtml(r.recentLeads)}`:''}<h3>出典と確認範囲</h3>${r.sources.map(s=>`<div class="foresight-source">${link(s.url,s.publisher)}<small>公表 ${esc(s.publishedOn)}${s.updatedOn?' · 更新 '+esc(s.updatedOn):''}<br>${s.observedPeriod?'対象 '+esc(s.observedPeriod)+'<br>':''}確認 ${esc(s.checkedOn)} · ${esc(s.readScope)}</small></div>`).join('')}<p class="muted">${esc(r.change)}</p></details></article>`;
+ }
+ function leadsHtml(rows){return '<ul class="foresight-leads">'+rows.map(x=>`<li>${link(x.sourceUrls[0],x.title)}<small>記事保存 ${esc(x.savedDate)} · 候補検出 ${esc(x.firstSeenOn)} · 未精査・影響未判定</small></li>`).join('')+'</ul>';}
+ function render(host,data,notes={},query='',today=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'})){
+  if(!data){host.innerHTML='<p class="empty">先行テーマはまだ同期されていません。「設定・同期」で研究データを更新してください。</p>';return 0;}
+  const q=query.normalize('NFKC').toLocaleLowerCase();
+  const rows=data.entries.filter(r=>[r.title,r.sector,r.thesis,...r.companies.flatMap(c=>[c.code,notes[c.code]?.name,c.role])].join(' ').normalize('NFKC').toLocaleLowerCase().includes(q));
+  const unmapped=data.leads.filter(x=>!x.themeIds.length&&x.title.normalize('NFKC').toLocaleLowerCase().includes(q));
+  host.innerHTML=`<div class="foresight-overview"><b>社会・技術の変化から、次の調査テーマへ</b><p>並び順は調査の優先度です。新しい資料候補と見直し期限を優先し、既存の採点には加算しません。</p><small>候補抽出 ${esc(data.asOf)} · 保存済みニュースの直近14日を点検</small>${data.refreshError?'<p role="status">候補更新に失敗しました。前回保存版を表示しています。</p>':data.asOf<today?'<p role="status">候補抽出は過去の保存版です。</p>':''}</div>${rows.map(r=>card(r,notes,today)).join('')||'<p class="empty">該当する提案はありません。</p>'}<details class="foresight-overview"><summary>新テーマの発見候補（未精査） ${unmapped.length}件</summary><p>制度・量産・供給制約などの変化を含む保存記事です。一次資料と利益への経路を確認してから提案に追加します。</p>${leadsHtml(unmapped)}</details>`;
+  return rows.length;
+ }
+ root.InvnoteThemeForesight=Object.freeze({render});
+})(globalThis);
