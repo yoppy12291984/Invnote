@@ -27,6 +27,15 @@ function receivePriorityBriefings(packet){
 // Arrival time and content time are deliberately separate; cached data is not a live success.
 let newsArrival='unconfirmed',newsUpdated=0,newsDate='',marketArrival=null,briefingDate='',briefingUpdated=0;
 let researchSyncProgress=null;
+let syncStartedAt=0,syncDurationMs=0;
+function renderHeaderSync(){
+ const el=document.getElementById('workspace-sync-time');if(!el)return;
+ const last=syncTime?'同期 '+freshnessTime(syncTime):'同期 未確認';
+ const state=newsArrival==='loading'?'同期中…':newsArrival==='failed'?'同期未完了':newsArrival==='locked'?'未登録':syncDurationMs?'完了 '+Math.max(1,Math.round(syncDurationMs/1000))+'秒':'';
+ el.textContent=last+(state?' · '+state:'');
+ el.title='この端末の最終同期成功日時（日本時間）'+(syncProgressLabel()?' · '+syncProgressLabel():'');
+ el.dataset.state=newsArrival;
+}
 function syncProgressLabel(){
  const p=researchSyncProgress;if(!p||newsArrival!=='loading')return '';
  const phase={head:'最新版を確認中',briefings:'朝刊を受信中',download:'研究資料を受信中',assemble:'受信データを確認中',personal:'メモ・保有を照合中',save:'端末へ保存中',upload:'変更を保存先と照合中',retry:'通信を再試行中'}[p.phase];
@@ -34,6 +43,7 @@ function syncProgressLabel(){
 }
 function freshnessTime(value){if(!value)return '未確認';const d=new Date(value);return Number.isFinite(+d)?d.toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):'未確認';}
 function renderFreshness(){
+ renderHeaderSync();
  const box=document.getElementById('data-freshness');if(!box)return;
  if(recentNewsSnapshot){const latest=recentNewsSnapshot.entries.map(n=>n.date).sort().at(-1);if(latest&&latest>=newsDate){newsDate=latest;newsUpdated=Math.max(newsUpdated||0,recentNewsSnapshot.edited);}}
  const priorityLatest=priorityBriefings?.entries.slice().sort((a,b)=>(b.updatedAt||b.date).localeCompare(a.updatedAt||a.date))[0];
@@ -226,6 +236,7 @@ function resumeWorkspaceSync(){
 document.addEventListener('visibilitychange',resumeWorkspaceSync);
 window.addEventListener('pageshow',e=>{if(e.persisted)resumeWorkspaceSync();});
 window.addEventListener('online',resumeWorkspaceSync);
+window.addEventListener('focus',resumeWorkspaceSync);
 function syncWorkspace(quiet=false){
  const b=document.getElementById('workspace-sync');
  if(!invReady){
@@ -668,7 +679,7 @@ window.addEventListener('message',e=>{
  if(kind==='inv'&&e.data?.type==='workspace:registration-open'){frames.inv.dataset.registering='true';frames.inv.style.height=Math.max(380,window.innerHeight-90)+'px';frames.inv.style.minHeight='380px';frameHost.scrollIntoView({block:'start'});return;}
  if(kind==='inv'&&e.data?.type==='workspace:registration-close'){delete frames.inv.dataset.registering;frames.inv.style.minHeight='540px';frames.inv.contentWindow.postMessage({type:'workspace:measure'},location.origin);return;}
  if(kind==='inv'&&e.data?.type==='workspace:restore-status'){status.textContent=typeof e.data.message==='string'?e.data.message:'';return;}
- if(kind==='inv'&&e.data?.type==='workspace:freshness'){newsArrival=e.data.state;researchSyncProgress=null;if(e.data.state==='success')syncTime=e.data.at;renderFreshness();return;}
+ if(kind==='inv'&&e.data?.type==='workspace:freshness'){newsArrival=e.data.state;researchSyncProgress=null;if(newsArrival==='loading')syncStartedAt=Date.now();if(newsArrival==='success'){syncTime=e.data.at;syncDurationMs=syncStartedAt?Date.now()-syncStartedAt:0;}if(newsArrival==='success'||newsArrival==='failed'){clearTimeout(syncTimer);document.getElementById('workspace-sync').disabled=false;}renderFreshness();return;}
  if(kind==='inv'&&e.data?.type==='workspace:sync-progress'){
   const p=e.data;if(!['head','briefings','download','assemble','personal','save','upload','retry'].includes(p.phase)||!Number.isInteger(p.done)||!Number.isInteger(p.total)||p.done<0||p.total<p.done||!Number.isFinite(p.at))return;
   researchSyncProgress=p;renderFreshness();return;
@@ -707,6 +718,7 @@ window.addEventListener('message',e=>{
 // A single header owns appearance, sync, import and settings for all four areas.
 utilities.remove();document.querySelector('header .private')?.remove();
 const versionLink=document.createElement('a');versionLink.className='workspace-version';versionLink.href='#settings';versionLink.textContent='ver'+appRelease.version;versionLink.setAttribute('aria-label','アプリのバージョン ver'+appRelease.version);document.querySelector('header b').append(versionLink);
+const headerSync=document.createElement('a');headerSync.id='workspace-sync-time';headerSync.href='#today/update-status';headerSync.setAttribute('aria-label','この端末の同期状況');document.querySelector('header b').append(headerSync);renderHeaderSync();
 const icons={sync:'<path d="M20 12a8 8 0 0 1-13.7 5.6"/><path d="M4 12a8 8 0 0 1 13.7-5.6"/><path d="M17.7 3v3.4h-3.4"/><path d="M6.3 21v-3.4h3.4"/>',import:'<path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/>',theme:'<path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10Z"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${icons[k]}</svg>`;
 const actions=document.createElement('div');actions.className='workspace-actions';actions.innerHTML=`<button id="workspace-update-toggle" aria-label="更新状況" title="更新状況" aria-controls="workspace-update-panel" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></button><button id="workspace-sync" aria-label="同期" title="同期">${svg('sync')}</button><a href="#import" aria-label="取り込み" title="取り込み">${svg('import')}</a><button id="workspace-theme" aria-label="ダークモードにする" title="配色を切り替え">${svg('theme')}</button><a href="#settings" aria-label="設定" title="設定">${svg('settings')}</a>`;document.querySelector('header').append(actions);
