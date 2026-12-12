@@ -371,7 +371,7 @@ textarea.aiin{width:100%;min-height:90px;border:1px solid var(--line);background
 .investment-date{flex:none;color:var(--mut);font-size:12px}
 .investment-title{flex:1;overflow-wrap:anywhere;min-width:0}
 .investment-when{color:#5fb3a3;font-size:12px;white-space:nowrap}
-</style><link rel="stylesheet" href="workspace.css?v=5c684f4fc5c6"><script src="workspace-frame.js?v=5c684f4fc5c6"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
+</style><link rel="stylesheet" href="workspace.css?v=f7e870066f5e"><script src="workspace-frame.js?v=f7e870066f5e"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
 (function(root){
 'use strict';
 const FORMAT='invnote-research-objects-v1',MAX=32000000,HASH=/^[a-f0-9]{64}$/;
@@ -1965,7 +1965,8 @@ async function syncNow(quiet){
     let receipt=null;
     const uploadData=JSON.parse(outgoing);
     const uploadRequired=!samePersonalSyncData(uploadData,d);
-    console.info('Invnote sync check',JSON.stringify({personalReused:result.personalReused===true,uploadRequired}));
+    const comparedLocal=JSON.parse(canonicalPersonalSyncData(uploadData)),comparedCloud=JSON.parse(canonicalPersonalSyncData(d));
+    console.info('Invnote sync check',JSON.stringify({personalReused:result.personalReused===true,uploadRequired,changedFields:Object.keys(comparedLocal).filter(k=>JSON.stringify(comparedLocal[k])!==JSON.stringify(comparedCloud[k]))}));
     if(uploadRequired){
       reportSyncProgress('upload');
       const p=await fetch(S.gas,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:outgoing});if(!p.ok)throw Error('同期先への保存に失敗しました');
