@@ -371,7 +371,7 @@ textarea.aiin{width:100%;min-height:90px;border:1px solid var(--line);background
 .investment-date{flex:none;color:var(--mut);font-size:12px}
 .investment-title{flex:1;overflow-wrap:anywhere;min-width:0}
 .investment-when{color:#5fb3a3;font-size:12px;white-space:nowrap}
-</style><link rel="stylesheet" href="workspace.css?v=8ec15fad54df"><script src="workspace-frame.js?v=8ec15fad54df"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
+</style><link rel="stylesheet" href="workspace.css?v=ba158487f03a"><script src="workspace-frame.js?v=ba158487f03a"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
 (function(root){
 'use strict';
 const FORMAT='invnote-research-objects-v1',MAX=32000000,HASH=/^[a-f0-9]{64}$/;
@@ -389,7 +389,7 @@ function create({call,indexedDB,store=cache(indexedDB),now=()=>new Date(),wait=m
   for(let attempt=0;;attempt++){
    const controller=new AbortController();let timer;
    try{return await Promise.race([Promise.resolve().then(()=>call(payload,{signal:controller.signal})),new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();const e=Error('資料の受信が時間切れになりました。同期を押すと受信済みの続きから再開します。');e.name='TimeoutError';reject(e);},requestTimeoutMs);})]);}catch(e){
-    if(attempt>=2||!(e instanceof TypeError||['AbortError','TimeoutError'].includes(e?.name)||e?.message==='network_error'))throw e;
+    if(attempt>=2||!(e instanceof TypeError||['AbortError','TimeoutError'].includes(e?.name)||['network_error','server_error','network_or_response_error'].includes(e?.message)))throw e;
     report('retry',attempt+1,2);await wait(1000*(attempt+1));
    }finally{clearTimeout(timer);}
   }
@@ -447,7 +447,9 @@ function create({call,indexedDB,store=cache(indexedDB),now=()=>new Date(),wait=m
   if(data.researchLibrary){const entries=Object.fromEntries(m.parts.filter(isText).map(p=>[p.path[3],p.ref]));data.researchLibrary.archive={encoding:'objects-v1',revision,entries};}
   return {...m.record,researchBundle:data,researchHash:m.logicalHash,researchSourceHash:m.record.researchHash,researchRevision:revision,researchTransport:'objects-v1',researchNewsDay:currentDay()};
  }
- async function latest({onBriefings,onNews,scope,previous}={}){report('head');try{const r=await readCall({action:'researchV2Head'});if(r?.protocol!==FORMAT||!r.head)return null;if(!r.ok)throw Error('資料版を取得できません。');if(previous?.researchTransport==='objects-v1'&&previous.researchRevision===r.head.revision&&previous.researchSourceHash===r.head.sourceResearchHash&&previous.edited===r.head.edited&&previous.researchNewsDay===currentDay()){
+ async function syncHead(){report('head');return await readCall({action:'researchV2Head'});}
+ async function personalSnapshot(){const r=await remote({action:'researchV2Personal'}),p=r.personal;if(!p||!HASH.test(p.revision)||typeof p.body!=='string'||await sha(new TextEncoder().encode(p.body))!==p.revision)throw Error('個人データの照合に失敗しました。');return p;}
+ async function latest({onBriefings,onNews,scope,previous,headResponse}={}){try{const r=headResponse===undefined?await syncHead():headResponse;if(r?.protocol!==FORMAT||!r.head)return null;if(!r.ok)throw Error('資料版を取得できません。');if(previous?.researchTransport==='objects-v1'&&previous.researchRevision===r.head.revision&&previous.researchSourceHash===r.head.sourceResearchHash&&previous.edited===r.head.edited&&previous.researchNewsDay===currentDay()){
    if(onNews){let packet=scope?await cachedNews(scope):null;
     if(!packet||packet.revision!==r.head.revision)packet=await recentNews(await manifest(r.head.revision),r.head.revision);
     if(packet){if(scope){const key=await newsKey(scope),old=await store.get(key);if(!old||old.edited<=packet.edited)await store.put(key,{revision:packet.revision,edited:packet.edited,sourceResearchHash:packet.sourceResearchHash,receivedAt:packet.receivedAt});}await onNews({...packet,cached:false,receivedAt:now().toISOString()});}
@@ -471,7 +473,7 @@ function create({call,indexedDB,store=cache(indexedDB),now=()=>new Date(),wait=m
  }finally{decoded.clear();items.clear();}
  }
  async function text(revision,id){const m=await manifest(revision),part=m.parts.find(p=>isText(p)&&p.path[3]===id);if(!part)throw Error('資料本文が見つかりません。');await fetchItems([part.ref]);const result=await value(part.ref);if(typeof result!=='string')throw Error('資料本文の形式が不正です。');return result;}
- return {latest,text,news,manifest,assemble,cachedNews};
+ return {latest,text,news,manifest,assemble,cachedNews,syncHead,personalSnapshot};
 }
 root.InvnoteObjects={create};if(typeof module!=='undefined')module.exports={create};
 })(globalThis);
@@ -1914,10 +1916,11 @@ function restoreNotice(message,failed=false){
   if(failed){const retry=document.createElement('button');retry.className='btn';retry.textContent='再読み込み';retry.onclick=()=>syncNow(false);box.append(document.createElement('br'),retry);}
   if(parent!==window)parent.postMessage({type:'workspace:restore-status',message,failed},location.origin);
 }
-function samePersonalSyncData(a,b){
+function canonicalPersonalSyncData(value){
  const canonical=(v,key)=>{if(Array.isArray(v)){const rows=key==='notes'?v.slice().sort((x,y)=>String(x.id).localeCompare(String(y.id))):v;return rows.map(x=>canonical(x,''));}if(v&&typeof v==='object')return Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k],k)]));return v;};
- return JSON.stringify(canonical(a,''))===JSON.stringify(canonical(b,''));
+ return JSON.stringify(canonical(value,''));
 }
+function samePersonalSyncData(a,b){return canonicalPersonalSyncData(a)===canonicalPersonalSyncData(b);}
 function reportFreshness(state){if(window.parent!==window)parent.postMessage({type:'workspace:freshness',state,at:state==='success'?S.lastSync:Date.now()},location.origin);}
 function reportSyncProgress(phase){if(window.parent!==window)parent.postMessage({type:'workspace:sync-progress',phase,done:0,total:0,at:Date.now()},location.origin);}
 async function loadPersonalSyncData(){
@@ -1938,21 +1941,29 @@ async function syncNow(quiet){
   if(first)restoreNotice('登録済みの保存先から、メモ・保有・四季報・Newsを引き継いでいます…');
   if(!quiet)st.textContent="同期中…";$("#syncBtn").classList.add("busy");
   try{
-    const research=typeof workspaceResearchLatest==='function'?await workspaceResearchLatest():null;
-    reportSyncProgress('personal');
-    const d=await loadPersonalSyncData();
+    const result=typeof workspaceSyncLoad==='function'?await workspaceSyncLoad():{research:null,data:await loadPersonalSyncData()};
+    const {research,data:d}=result,oldResearch=S.notes.find(n=>n.id==='investment-research-bundle-v1');
+    const beforeMerge=researchStore.stringify(S);
     mergeIn(d);if(research)S.notes=[...S.notes.filter(n=>n.id!==research.id),research];downloaded=true;S.restorePending=false;
-    // Persist the fetched records before any upload. A failed upload must not discard restoration.
-    reportSyncProgress('save');
-    editingSync=true;try{await saveResearch();}finally{editingSync=false;}
-    document.dispatchEvent(new Event('invnote:sync-persisted'));
+    // Only changed data needs preparation and an intermediate durable save.
+    // Keep restoration durable before any upload, including upload failures.
+    const researchChanged=research&&research.researchBundle!==oldResearch?.researchBundle;
+    if(researchChanged||researchStore.stringify(S)!==beforeMerge){
+      reportSyncProgress('save');
+      editingSync=true;try{if(researchChanged)await saveResearch();else save(true);}finally{editingSync=false;}
+    }
     const outgoing=payload(!(typeof workspacePersonalPayload==='function'&&S.notes.some(n=>n.researchTransport==='objects-v1')));
+    let receipt=null;
     if(!samePersonalSyncData(JSON.parse(outgoing),d)){
       reportSyncProgress('upload');
       const p=await fetch(S.gas,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:outgoing});if(!p.ok)throw Error('同期先への保存に失敗しました');
       const res=await p.json();if(!res.ok)throw new Error(res.error||"save failed");
+    }else if(result.personalRevision&&typeof workspacePersonalHash==='function'){
+      receipt={scope:result.scope,revision:result.personalRevision,localHash:await workspacePersonalHash(d)};
     }
-    S.lastSync=Date.now();editingSync=true;try{await saveResearch();}finally{editingSync=false;}
+    const previousSync=S.lastSync,previousReceipt=S.personalSyncReceipt;
+    S.lastSync=Date.now();S.personalSyncReceipt=receipt;
+    editingSync=true;try{save(true);}catch(e){S.lastSync=previousSync;S.personalSyncReceipt=previousReceipt;throw e;}finally{editingSync=false;}
     const ae=document.activeElement;if(!(ae&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT")))render();
     st.textContent=`最終同期：${dstr(S.lastSync)} ${tstr(S.lastSync)}`;
     restoreNotice('');reportFreshness('success');
@@ -2103,7 +2114,7 @@ const researchObjects=InvnoteObjects.create({indexedDB:window.indexedDB,onProgre
  const response=operation.action==='researchV2Head'?await fetch(S.gas+'?action=researchV2Head',{signal}):await fetch(S.gas,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(operation),signal});
  if(!response.ok)throw Error('資料の保存先に接続できません。');return response.json();
 }});
-async function workspaceResearchLatest(){
+async function workspaceResearchLatest(headResponse){
  const publishNews=packet=>{
   const old=S.notes.find(n=>n.id==='investment-research-bundle-v1');
   if(!workspaceMode||S.restorePending||document.documentElement.classList.contains('suite-locked')||(S.deleted||[]).includes('investment-research-bundle-v1')||(old&&(old.edited||old.ts)>packet.edited))return;
@@ -2114,7 +2125,7 @@ async function workspaceResearchLatest(){
  if(old?.researchBundle&&!S.restorePending&&!document.documentElement.classList.contains('suite-locked')&&!(S.deleted||[]).includes(old.id)){
   const cached=await researchObjects.cachedNews(S.gas);if(cached)publishNews(cached);
  }
- const latest=await researchObjects.latest({scope:S.gas,previous:old,onNews:publishNews});
+ const latest=await researchObjects.latest({scope:S.gas,previous:old,onNews:publishNews,headResponse});
  if(!latest&&S.notes.some(n=>n.researchTransport==='objects-v1'))throw Error('保存先の資料形式を確認できません。以前の版を保持します。');
  if(latest){
   if((S.deleted||[]).includes(latest.id))throw Error('研究データは削除済みです。復元方針を確認してください。');
@@ -2122,6 +2133,31 @@ async function workspaceResearchLatest(){
   const old=S.notes.find(n=>n.id===latest.id);if(old&&(old.edited||old.ts)>latest.edited)throw Error('端末に新しい研究版があります。上書きを停止しました。');
  }
  return latest;
+}
+async function workspacePersonalHash(data){
+ const bytes=new TextEncoder().encode(canonicalPersonalSyncData(data));
+ return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function workspaceSyncLoad(){
+ const scope=S.gas,local=JSON.parse(payload(false)),localHash=await workspacePersonalHash(local),receipt=S.personalSyncReceipt;
+ const head=await researchObjects.syncHead();
+ if(!head||head.ok!==true||head.protocol!=='invnote-research-objects-v1')throw Error('保存先の更新状況を確認できません。');
+ const current=()=>S.gas===scope&&!document.documentElement.classList.contains('suite-locked');
+ if(!current())throw Error('同期先が変更されました。同期をやり直してください。');
+ const reuse=!S.restorePending&&head.syncCheckVersion===1&&/^[a-f0-9]{64}$/.test(head.personalRevision||'')&&receipt?.scope===scope&&receipt.revision===head.personalRevision&&receipt.localHash===localHash;
+ // Attach both handlers immediately, and settle both reads before allowing retry.
+ const personal=async()=>{
+  if(reuse)return {data:local,revision:head.personalRevision,reused:true};
+  reportSyncProgress('personal');
+  if(head.syncCheckVersion!==1)return {data:await loadPersonalSyncData(),revision:null};
+  const snapshot=await researchObjects.personalSnapshot(),data=JSON.parse(snapshot.body);
+  if(!validSyncData(data))throw Error('保存先の個人データ形式を確認できません。');
+  return {data,revision:snapshot.revision};
+ };
+ const results=await Promise.allSettled([workspaceResearchLatest(head),personal()]);
+ if(!current())throw Error('同期先が変更されました。同期をやり直してください。');
+ for(const result of results)if(result.status==='rejected')throw result.reason;
+ return {research:results[0].value,data:results[1].value.data,personalRevision:results[1].value.revision,scope};
 }
 function workspacePersonalPayload(text){const data=JSON.parse(text);if(S.notes.some(n=>n.researchTransport==='objects-v1'))data.notes=(data.notes||[]).filter(n=>n.id!=='investment-research-bundle-v1');return JSON.stringify(data);}
 /* Runs inside the original, authenticated Invnote application scope. */
