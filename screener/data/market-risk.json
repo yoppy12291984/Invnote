@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-13T21:32:36.820454+00:00",
+  "generatedAt": "2026-12-14T21:33:25.897382+00:00",
   "items": {
     "nikkei": {
       "date": "2026-12-11",
@@ -8,7 +8,7 @@
       "status": "fresh",
       "stale": false,
       "source": "https://finance.yahoo.com/quote/^N225/history/",
-      "fetchedAt": "2026-12-13T21:32:36.820454+00:00",
+      "fetchedAt": "2026-12-14T21:33:25.897382+00:00",
       "return5": -3.9705259747406685,
       "close": 57564.609375,
       "return20": -5.351503260552059,
@@ -30,22 +30,22 @@
       }
     },
     "vix": {
-      "date": "2026-12-11",
-      "value": 23.25,
+      "date": "2026-12-14",
+      "value": 24.610000610351562,
       "status": "fresh",
       "stale": false,
-      "source": "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv",
-      "fetchedAt": "2026-12-13T21:32:37.076513+00:00",
-      "return5": 7.291185971389003
+      "source": "https://finance.yahoo.com/quote/^VIX/history/",
+      "fetchedAt": "2026-12-14T21:33:26.206178+00:00",
+      "return5": 5.80395687096098
     },
     "nasdaq": {
-      "date": "2026-12-11",
-      "value": 23587.9609375,
+      "date": "2026-12-14",
+      "value": 23308.75,
       "status": "fresh",
       "stale": false,
       "source": "https://finance.yahoo.com/quote/^IXIC/history/",
-      "fetchedAt": "2026-12-13T21:32:37.751739+00:00",
-      "return5": -2.4758085895808746
+      "fetchedAt": "2026-12-14T21:33:27.306867+00:00",
+      "return5": -2.171108093724927
     }
   },
   "flags": {
