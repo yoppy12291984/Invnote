@@ -11,7 +11,7 @@
   "version": 1
  },
  "recorded_at": "2026-09-19T09:39:39+09:00",
- "snapshot_count": 71,
+ "snapshot_count": 72,
  "started": "2026-09-24",
  "last_date": "2026-12-17",
  "status": "active",
@@ -11301,8 +11301,8 @@
   {
    "source": "rebound",
    "name": "反転",
-   "date": "2026-12-16",
-   "count": 18,
+   "date": "2026-12-17",
+   "count": 20,
    "members": [
     {
      "code": "5713",
@@ -11333,6 +11333,14 @@
      "name": "ニデック"
     },
     {
+     "code": "9984",
+     "name": "ソフトバンクグループ"
+    },
+    {
+     "code": "4062",
+     "name": "イビデン"
+    },
+    {
      "code": "4568",
      "name": "第一三共"
     },
@@ -11357,6 +11365,10 @@
      "name": "楽天銀行"
     },
     {
+     "code": "6981",
+     "name": "村田製作所"
+    },
+    {
      "code": "7201",
      "name": "日産自動車"
     },
@@ -11371,10 +11383,6 @@
     {
      "code": "9501",
      "name": "東京電力ホールディングス"
-    },
-    {
-     "code": "9984",
-     "name": "ソフトバンクグループ"
     }
    ]
   },
@@ -11775,8 +11783,8 @@
    ]
   }
  ],
- "generated_at": "2026-12-17T19:04:10.275296+09:00",
- "latest_snapshot_at": "2026-12-17T19:04:01+09:00",
+ "generated_at": "2026-12-17T19:07:32.898810+09:00",
+ "latest_snapshot_at": "2026-12-17T19:07:24+09:00",
  "expected_date": "2026-12-17",
  "provenance": "retrospective_lowpbr_plus_archived_public_lists",
  "notes": [
