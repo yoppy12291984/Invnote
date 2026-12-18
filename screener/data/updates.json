@@ -2,55 +2,26 @@
  "version": 1,
  "sources": {
   "candidates": {
-   "hash": "8c04f323be61f0bf4350a1c0cfbfd2a5544cf9bc08e2daf823198607f405dd81",
-   "date": "20261217",
-   "count": 26,
+   "hash": "c482a6fda92eefbc31db0801831f210193a67503f09ba06b24fd075524d62ccc",
+   "date": "20261218",
+   "count": 25,
    "comparison": true,
-   "previous_date": "20261216",
+   "previous_date": "20261217",
    "previous_label": "前回公開データ",
-   "added": [
-    {
-     "key": "8052",
-     "name": "椿本興業",
-     "fields": {
-      "sector": "卸売業",
-      "nc": 0.75,
-      "pbr": 1.04,
-      "mcap_oku": 549.25,
-      "price": 2986.0,
-      "turnover_oku": 1.01,
-      "bs_date": "2026-10-30",
-      "ma200_slope_improvement": 2.106
-     }
-    }
-   ],
+   "added": [],
    "removed": [
     {
-     "key": "6245",
-     "name": "ヒラノテクシード",
+     "key": "6630",
+     "name": "ヤーマン",
      "fields": {
-      "sector": "機械",
-      "nc": 0.5,
-      "pbr": 0.74,
-      "mcap_oku": 307.36,
-      "price": 2029.0,
-      "turnover_oku": 1.39,
+      "sector": "電気機器",
+      "nc": 0.51,
+      "pbr": 1.13,
+      "mcap_oku": 277.31,
+      "price": 504.0,
+      "turnover_oku": 1.07,
       "bs_date": "2026-11-13",
-      "ma200_slope_improvement": -1.0265
-     }
-    },
-    {
-     "key": "8059",
-     "name": "第一実業",
-     "fields": {
-      "sector": "卸売業",
-      "nc": 0.55,
-      "pbr": 1.06,
-      "mcap_oku": 993.88,
-      "price": 3160.0,
-      "turnover_oku": 1.21,
-      "bs_date": "2026-11-06",
-      "ma200_slope_improvement": -2.7533
+      "ma200_slope_improvement": -1.1803
      }
     }
    ],
@@ -60,24 +31,29 @@
      "name": "ダブル・スコープ",
      "changes": [
       {
+       "field": "200日線の傾き改善",
+       "before": 0.5739,
+       "after": 0.8325
+      },
+      {
        "field": "時価総額（億円）",
-       "before": 42.83,
-       "after": 44.04
+       "before": 44.04,
+       "after": 42.83
       },
       {
        "field": "NC比率",
-       "before": 2.78,
-       "after": 2.7
+       "before": 2.7,
+       "after": 2.78
       },
       {
        "field": "PBR",
-       "before": 0.12,
-       "after": 0.13
+       "before": 0.13,
+       "after": 0.12
       },
       {
        "field": "株価",
-       "before": 71.0,
-       "after": 73.0
+       "before": 73.0,
+       "after": 71.0
       }
      ]
     },
@@ -86,29 +62,34 @@
      "name": "双葉電子工業",
      "changes": [
       {
+       "field": "200日線の傾き改善",
+       "before": 2.9992,
+       "after": 1.6046
+      },
+      {
        "field": "時価総額（億円）",
-       "before": 243.46,
-       "after": 248.55
+       "before": 248.55,
+       "after": 243.46
       },
       {
        "field": "NC比率",
-       "before": 1.84,
-       "after": 1.81
+       "before": 1.81,
+       "after": 1.84
       },
       {
        "field": "PBR",
-       "before": 0.28,
-       "after": 0.29
+       "before": 0.29,
+       "after": 0.28
       },
       {
        "field": "株価",
-       "before": 574.0,
-       "after": 586.0
+       "before": 586.0,
+       "after": 574.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 1.29,
-       "after": 1.28
+       "before": 1.28,
+       "after": 1.25
       }
      ]
     },
@@ -117,19 +98,24 @@
      "name": "ハイレックスコーポレーション",
      "changes": [
       {
+       "field": "200日線の傾き改善",
+       "before": -5.7767,
+       "after": -6.9501
+      },
+      {
        "field": "時価総額（億円）",
-       "before": 746.57,
-       "after": 752.39
+       "before": 752.39,
+       "after": 744.02
       },
       {
        "field": "株価",
-       "before": 2053.0,
-       "after": 2069.0
+       "before": 2069.0,
+       "after": 2046.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 2.68,
-       "after": 2.62
+       "before": 2.62,
+       "after": 2.6
       }
      ]
     },
@@ -138,19 +124,24 @@
      "name": "生化学工業",
      "changes": [
       {
+       "field": "200日線の傾き改善",
+       "before": -7.8458,
+       "after": -8.3127
+      },
+      {
        "field": "時価総額（億円）",
-       "before": 281.87,
-       "after": 280.77
+       "before": 280.77,
+       "after": 280.23
       },
       {
        "field": "株価",
-       "before": 516.0,
-       "after": 514.0
+       "before": 514.0,
+       "after": 513.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 1.27,
-       "after": 1.28
+       "before": 1.28,
+       "after": 1.31
       }
      ]
     },
@@ -159,19 +150,34 @@
      "name": "長府製作所",
      "changes": [
       {
+       "field": "200日線の傾き改善",
+       "before": -1.9404,
+       "after": -2.1837
+      },
+      {
        "field": "時価総額（億円）",
-       "before": 676.96,
-       "after": 680.7
+       "before": 680.7,
+       "after": 686.14
       },
       {
        "field": "NC比率",
-       "before": 1.08,
-       "after": 1.07
+       "before": 1.07,
+       "after": 1.06
+      },
+      {
+       "field": "PBR",
+       "before": 0.48,
+       "after": 0.49
       },
       {
        "field": "株価",
-       "before": 1991.0,
-       "after": 2002.0
+       "before": 2002.0,
+       "after": 2018.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.27,
+       "after": 1.32
       }
      ]
     },
@@ -180,50 +186,24 @@
      "name": "大平洋金属",
      "changes": [
       {
+       "field": "200日線の傾き改善",
+       "before": -7.7049,
+       "after": -9.0326
+      },
+      {
        "field": "時価総額（億円）",
-       "before": 371.39,
-       "after": 374.52
+       "before": 374.52,
+       "after": 374.0
       },
       {
        "field": "株価",
-       "before": 2135.0,
-       "after": 2153.0
+       "before": 2153.0,
+       "after": 2150.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 4.01,
-       "after": 3.85
-      }
-     ]
-    },
-    {
-     "key": "6675",
-     "name": "サクサ",
-     "changes": [
-      {
-       "field": "時価総額（億円）",
-       "before": 301.73,
-       "after": 299.11
-      },
-      {
-       "field": "NC比率",
-       "before": 0.77,
-       "after": 0.78
-      },
-      {
-       "field": "PBR",
-       "before": 0.63,
-       "after": 0.62
-      },
-      {
-       "field": "株価",
-       "before": 1725.0,
-       "after": 1710.0
-      },
-      {
-       "field": "売買代金（億円）",
-       "before": 1.75,
-       "after": 1.77
+       "before": 3.85,
+       "after": 3.68
       }
      ]
     },
@@ -232,19 +212,55 @@
      "name": "アイダエンジニアリング",
      "changes": [
       {
+       "field": "200日線の傾き改善",
+       "before": -8.9518,
+       "after": -10.1081
+      },
+      {
        "field": "時価総額（億円）",
-       "before": 534.95,
-       "after": 533.35
+       "before": 533.35,
+       "after": 532.28
       },
       {
        "field": "株価",
-       "before": 1002.0,
-       "after": 999.0
+       "before": 999.0,
+       "after": 997.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 1.34,
-       "after": 1.31
+       "before": 1.31,
+       "after": 1.25
+      }
+     ]
+    },
+    {
+     "key": "6675",
+     "name": "サクサ",
+     "changes": [
+      {
+       "field": "200日線の傾き改善",
+       "before": -4.841,
+       "after": -6.1982
+      },
+      {
+       "field": "時価総額（億円）",
+       "before": 299.11,
+       "after": 302.25
+      },
+      {
+       "field": "NC比率",
+       "before": 0.78,
+       "after": 0.77
+      },
+      {
+       "field": "PBR",
+       "before": 0.62,
+       "after": 0.63
+      },
+      {
+       "field": "株価",
+       "before": 1710.0,
+       "after": 1728.0
       }
      ]
     },
@@ -253,24 +269,19 @@
      "name": "マースグループホールディングス",
      "changes": [
       {
-       "field": "時価総額（億円）",
-       "before": 572.21,
-       "after": 567.9
+       "field": "200日線の傾き改善",
+       "before": 0.4835,
+       "after": 0.189
       },
       {
-       "field": "NC比率",
-       "before": 0.81,
-       "after": 0.82
+       "field": "時価総額（億円）",
+       "before": 567.9,
+       "after": 571.35
       },
       {
        "field": "株価",
-       "before": 3315.0,
-       "after": 3290.0
-      },
-      {
-       "field": "売買代金（億円）",
-       "before": 1.56,
-       "after": 1.57
+       "before": 3290.0,
+       "after": 3310.0
       }
      ]
     },
@@ -279,29 +290,29 @@
      "name": "アバールデータ",
      "changes": [
       {
+       "field": "200日線の傾き改善",
+       "before": -3.6885,
+       "after": -4.9906
+      },
+      {
        "field": "時価総額（億円）",
-       "before": 172.1,
-       "after": 179.22
+       "before": 179.22,
+       "after": 180.68
       },
       {
        "field": "NC比率",
-       "before": 0.72,
-       "after": 0.7
-      },
-      {
-       "field": "PBR",
-       "before": 0.77,
-       "after": 0.81
+       "before": 0.7,
+       "after": 0.69
       },
       {
        "field": "株価",
-       "before": 2948.0,
-       "after": 3070.0
+       "before": 3070.0,
+       "after": 3095.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 1.84,
-       "after": 1.8
+       "before": 1.8,
+       "after": 1.79
       }
      ]
     },
@@ -310,29 +321,24 @@
      "name": "日本ヒューム",
      "changes": [
       {
+       "field": "200日線の傾き改善",
+       "before": 1.64,
+       "after": 0.8029
+      },
+      {
        "field": "時価総額（億円）",
-       "before": 448.53,
-       "after": 453.65
-      },
-      {
-       "field": "NC比率",
-       "before": 0.52,
-       "after": 0.51
-      },
-      {
-       "field": "PBR",
-       "before": 0.82,
-       "after": 0.83
+       "before": 453.65,
+       "after": 453.14
       },
       {
        "field": "株価",
-       "before": 876.0,
-       "after": 886.0
+       "before": 886.0,
+       "after": 885.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 2.43,
-       "after": 2.41
+       "before": 2.41,
+       "after": 2.39
       }
      ]
     },
@@ -341,24 +347,24 @@
      "name": "コロプラ",
      "changes": [
       {
-       "field": "時価総額（億円）",
-       "before": 574.7,
-       "after": 577.27
+       "field": "200日線の傾き改善",
+       "before": 5.6343,
+       "after": 5.3095
       },
       {
-       "field": "PBR",
-       "before": 0.84,
-       "after": 0.85
+       "field": "時価総額（億円）",
+       "before": 577.27,
+       "after": 575.98
       },
       {
        "field": "株価",
-       "before": 447.0,
-       "after": 449.0
+       "before": 449.0,
+       "after": 448.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 1.96,
-       "after": 1.94
+       "before": 1.94,
+       "after": 1.93
       }
      ]
     },
@@ -367,55 +373,29 @@
      "name": "Ｋ＆Ｏエナジーグループ",
      "changes": [
       {
-       "field": "時価総額（億円）",
-       "before": 970.82,
-       "after": 987.38
+       "field": "200日線の傾き改善",
+       "before": -4.8143,
+       "after": -5.4234
       },
-      {
-       "field": "PBR",
-       "before": 0.87,
-       "after": 0.88
-      },
-      {
-       "field": "株価",
-       "before": 1817.0,
-       "after": 1848.0
-      },
-      {
-       "field": "売買代金（億円）",
-       "before": 3.34,
-       "after": 3.36
-      }
-     ]
-    },
-    {
-     "key": "6337",
-     "name": "テセック",
-     "changes": [
       {
        "field": "時価総額（億円）",
-       "before": 131.31,
-       "after": 136.18
+       "before": 987.38,
+       "after": 990.59
       },
       {
        "field": "NC比率",
-       "before": 0.6,
-       "after": 0.57
-      },
-      {
-       "field": "PBR",
-       "before": 0.92,
-       "after": 0.96
+       "before": 0.51,
+       "after": 0.5
       },
       {
        "field": "株価",
-       "before": 2591.0,
-       "after": 2687.0
+       "before": 1848.0,
+       "after": 1854.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 1.25,
-       "after": 1.29
+       "before": 3.36,
+       "after": 3.3
       }
      ]
     },
@@ -424,55 +404,65 @@
      "name": "内海造船",
      "changes": [
       {
+       "field": "200日線の傾き改善",
+       "before": -13.1296,
+       "after": -13.8589
+      },
+      {
        "field": "時価総額（億円）",
-       "before": 142.19,
-       "after": 143.04
+       "before": 143.04,
+       "after": 140.15
       },
       {
        "field": "NC比率",
-       "before": 0.81,
-       "after": 0.8
-      },
-      {
-       "field": "PBR",
-       "before": 0.96,
-       "after": 0.97
-      },
-      {
-       "field": "株価",
-       "before": 8390.0,
-       "after": 8440.0
-      },
-      {
-       "field": "売買代金（億円）",
-       "before": 1.3,
-       "after": 1.31
-      }
-     ]
-    },
-    {
-     "key": "8158",
-     "name": "ソーダニッカ",
-     "changes": [
-      {
-       "field": "時価総額（億円）",
-       "before": 363.47,
-       "after": 368.5
+       "before": 0.8,
+       "after": 0.82
       },
       {
        "field": "PBR",
        "before": 0.97,
-       "after": 0.98
+       "after": 0.95
       },
       {
        "field": "株価",
-       "before": 1590.0,
-       "after": 1612.0
+       "before": 8440.0,
+       "after": 8270.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 1.19,
-       "after": 1.21
+       "before": 1.31,
+       "after": 1.32
+      }
+     ]
+    },
+    {
+     "key": "6337",
+     "name": "テセック",
+     "changes": [
+      {
+       "field": "200日線の傾き改善",
+       "before": -2.1581,
+       "after": -4.4101
+      },
+      {
+       "field": "時価総額（億円）",
+       "before": 136.18,
+       "after": 135.72
+      },
+      {
+       "field": "NC比率",
+       "before": 0.57,
+       "after": 0.58
+      },
+      {
+       "field": "株価",
+       "before": 2687.0,
+       "after": 2678.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.29,
+       "after": 1.33
       }
      ]
     },
@@ -481,29 +471,55 @@
      "name": "オプトラン",
      "changes": [
       {
+       "field": "200日線の傾き改善",
+       "before": -18.1024,
+       "after": -17.3757
+      },
+      {
        "field": "時価総額（億円）",
-       "before": 835.9,
-       "after": 872.6
+       "before": 872.6,
+       "after": 865.82
       },
       {
        "field": "NC比率",
-       "before": 0.66,
-       "after": 0.63
-      },
-      {
-       "field": "PBR",
-       "before": 0.94,
-       "after": 0.98
+       "before": 0.63,
+       "after": 0.64
       },
       {
        "field": "株価",
-       "before": 2095.0,
-       "after": 2187.0
+       "before": 2187.0,
+       "after": 2170.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 8.79,
-       "after": 8.56
+       "before": 8.56,
+       "after": 8.72
+      }
+     ]
+    },
+    {
+     "key": "8158",
+     "name": "ソーダニッカ",
+     "changes": [
+      {
+       "field": "200日線の傾き改善",
+       "before": 4.6632,
+       "after": 4.0409
+      },
+      {
+       "field": "時価総額（億円）",
+       "before": 368.5,
+       "after": 366.67
+      },
+      {
+       "field": "株価",
+       "before": 1612.0,
+       "after": 1604.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.21,
+       "after": 1.24
       }
      ]
     },
@@ -512,14 +528,34 @@
      "name": "帝国繊維",
      "changes": [
       {
+       "field": "200日線の傾き改善",
+       "before": -5.2556,
+       "after": -4.5569
+      },
+      {
        "field": "時価総額（億円）",
-       "before": 752.2,
-       "after": 753.47
+       "before": 753.47,
+       "after": 759.35
+      },
+      {
+       "field": "NC比率",
+       "before": 0.61,
+       "after": 0.6
+      },
+      {
+       "field": "PBR",
+       "before": 1.01,
+       "after": 1.02
       },
       {
        "field": "株価",
-       "before": 2943.0,
-       "after": 2948.0
+       "before": 2948.0,
+       "after": 2971.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 2.0,
+       "after": 2.02
       }
      ]
     },
@@ -528,29 +564,70 @@
      "name": "アクセル",
      "changes": [
       {
+       "field": "200日線の傾き改善",
+       "before": 9.0604,
+       "after": 10.2359
+      },
+      {
        "field": "時価総額（億円）",
-       "before": 160.65,
-       "after": 162.7
+       "before": 162.7,
+       "after": 160.75
       },
       {
        "field": "NC比率",
-       "before": 0.64,
-       "after": 0.63
+       "before": 0.63,
+       "after": 0.64
       },
       {
        "field": "PBR",
-       "before": 1.02,
+       "before": 1.03,
+       "after": 1.02
+      },
+      {
+       "field": "株価",
+       "before": 1508.0,
+       "after": 1490.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.31,
+       "after": 1.28
+      }
+     ]
+    },
+    {
+     "key": "8052",
+     "name": "椿本興業",
+     "changes": [
+      {
+       "field": "200日線の傾き改善",
+       "before": 2.106,
+       "after": 1.4488
+      },
+      {
+       "field": "時価総額（億円）",
+       "before": 549.25,
+       "after": 545.94
+      },
+      {
+       "field": "NC比率",
+       "before": 0.75,
+       "after": 0.76
+      },
+      {
+       "field": "PBR",
+       "before": 1.04,
        "after": 1.03
       },
       {
        "field": "株価",
-       "before": 1489.0,
-       "after": 1508.0
+       "before": 2986.0,
+       "after": 2968.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 1.35,
-       "after": 1.31
+       "before": 1.01,
+       "after": 1.02
       }
      ]
     },
@@ -559,29 +636,34 @@
      "name": "内外テック",
      "changes": [
       {
+       "field": "200日線の傾き改善",
+       "before": 2.4008,
+       "after": 0.6048
+      },
+      {
        "field": "時価総額（億円）",
-       "before": 134.69,
-       "after": 139.95
+       "before": 139.95,
+       "after": 139.1
       },
       {
        "field": "NC比率",
-       "before": 0.66,
-       "after": 0.63
+       "before": 0.63,
+       "after": 0.64
       },
       {
        "field": "PBR",
-       "before": 1.0,
-       "after": 1.04
+       "before": 1.04,
+       "after": 1.03
       },
       {
        "field": "株価",
-       "before": 1922.0,
-       "after": 1997.0
+       "before": 1997.0,
+       "after": 1985.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 1.52,
-       "after": 1.47
+       "before": 1.47,
+       "after": 1.44
       }
      ]
     },
@@ -590,118 +672,14 @@
      "name": "グリーホールディングス",
      "changes": [
       {
-       "field": "時価総額（億円）",
-       "before": 956.34,
-       "after": 952.9
+       "field": "200日線の傾き改善",
+       "before": 7.0671,
+       "after": 7.6683
       },
-      {
-       "field": "株価",
-       "before": 556.0,
-       "after": 554.0
-      },
-      {
-       "field": "売買代金（億円）",
-       "before": 5.02,
-       "after": 5.09
-      }
-     ]
-    },
-    {
-     "key": "4973",
-     "name": "日本高純度化学",
-     "changes": [
       {
        "field": "時価総額（億円）",
-       "before": 232.19,
-       "after": 233.35
-      },
-      {
-       "field": "NC比率",
-       "before": 0.76,
-       "after": 0.75
-      },
-      {
-       "field": "PBR",
-       "before": 1.11,
-       "after": 1.12
-      },
-      {
-       "field": "株価",
-       "before": 3990.0,
-       "after": 4010.0
-      },
-      {
-       "field": "売買代金（億円）",
-       "before": 2.11,
-       "after": 2.04
-      }
-     ]
-    },
-    {
-     "key": "6630",
-     "name": "ヤーマン",
-     "changes": [
-      {
-       "field": "時価総額（億円）",
-       "before": 280.61,
-       "after": 277.31
-      },
-      {
-       "field": "NC比率",
-       "before": 0.5,
-       "after": 0.51
-      },
-      {
-       "field": "PBR",
-       "before": 1.14,
-       "after": 1.13
-      },
-      {
-       "field": "株価",
-       "before": 510.0,
-       "after": 504.0
-      },
-      {
-       "field": "売買代金（億円）",
-       "before": 1.14,
-       "after": 1.07
-      }
-     ]
-    },
-    {
-     "key": "2325",
-     "name": "ＮＪＳ",
-     "changes": [
-      {
-       "field": "時価総額（億円）",
-       "before": 411.4,
-       "after": 407.59
-      },
-      {
-       "field": "PBR",
-       "before": 1.37,
-       "after": 1.36
-      },
-      {
-       "field": "株価",
-       "before": 4320.0,
-       "after": 4280.0
-      },
-      {
-       "field": "売買代金（億円）",
-       "before": 1.44,
-       "after": 1.42
-      }
-     ]
-    },
-    {
-     "key": "7131",
-     "name": "のむら産業",
-     "changes": [
-      {
-       "field": "時価総額（億円）",
-       "before": 46.81,
-       "after": 47.07
+       "before": 952.9,
+       "after": 970.1
       },
       {
        "field": "NC比率",
@@ -710,18 +688,111 @@
       },
       {
        "field": "PBR",
-       "before": 1.59,
-       "after": 1.6
+       "before": 1.04,
+       "after": 1.06
       },
       {
        "field": "株価",
-       "before": 3540.0,
-       "after": 3560.0
+       "before": 554.0,
+       "after": 564.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 1.19,
-       "after": 1.2
+       "before": 5.09,
+       "after": 5.21
+      }
+     ]
+    },
+    {
+     "key": "4973",
+     "name": "日本高純度化学",
+     "changes": [
+      {
+       "field": "200日線の傾き改善",
+       "before": -10.4749,
+       "after": -11.6892
+      },
+      {
+       "field": "時価総額（億円）",
+       "before": 233.35,
+       "after": 231.02
+      },
+      {
+       "field": "NC比率",
+       "before": 0.75,
+       "after": 0.76
+      },
+      {
+       "field": "PBR",
+       "before": 1.12,
+       "after": 1.11
+      },
+      {
+       "field": "株価",
+       "before": 4010.0,
+       "after": 3970.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 2.04,
+       "after": 2.0
+      }
+     ]
+    },
+    {
+     "key": "2325",
+     "name": "ＮＪＳ",
+     "changes": [
+      {
+       "field": "200日線の傾き改善",
+       "before": 1.0295,
+       "after": 0.9073
+      },
+      {
+       "field": "時価総額（億円）",
+       "before": 407.59,
+       "after": 411.87
+      },
+      {
+       "field": "PBR",
+       "before": 1.36,
+       "after": 1.37
+      },
+      {
+       "field": "株価",
+       "before": 4280.0,
+       "after": 4325.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.42,
+       "after": 1.43
+      }
+     ]
+    },
+    {
+     "key": "7131",
+     "name": "のむら産業",
+     "changes": [
+      {
+       "field": "200日線の傾き改善",
+       "before": -2.5781,
+       "after": -2.8841
+      },
+      {
+       "field": "時価総額（億円）",
+       "before": 47.07,
+       "after": 47.73
+      },
+      {
+       "field": "PBR",
+       "before": 1.6,
+       "after": 1.62
+      },
+      {
+       "field": "株価",
+       "before": 3560.0,
+       "after": 3610.0
       }
      ]
     }
@@ -729,7 +800,7 @@
    "unchanged": 0
   },
   "rebound": {
-   "hash": "8334156c11e98965ab58d50f9498ffbfb99755f1541d7fc9d65486facc8119d0",
+   "hash": "f917fad2accf629a5d2f9b27eb729fdbc1c9ea908e9c6ba29efca9b2870ec718",
    "date": "20261218",
    "count": 19,
    "comparison": true,
@@ -1441,30 +1512,208 @@
    "crossings": []
   },
   "canslim": {
-   "hash": "4f6a4606a2e3a67cfbb549d8114a43a8c71a98e37472634fbfc567abba06ce67",
-   "date": "20261212",
-   "count": 33,
+   "hash": "cd65fba1530d3d08a1f44dd8949252ca488a760c981f3af2acfb80ffb0881388",
+   "date": "20261219",
+   "count": 32,
    "comparison": true,
-   "previous_date": "20261205",
+   "previous_date": "20261212",
    "previous_label": "前回公開データ",
    "added": [
     {
-     "key": "5901",
-     "name": "東洋製罐グループホールディングス",
+     "key": "3076",
+     "name": "あい　ホールディングス",
      "fields": {
-      "sector": "金属製品",
-      "mcap_oku": 6719.2,
-      "price": 4387.0,
-      "pivot": 4900.0,
-      "pivot_gap": -10.47,
-      "stop": 4474.2,
-      "stop_pct": 8.69,
-      "vol_dry": 1.03,
-      "r260": 21.93,
+      "sector": "卸売業",
+      "mcap_oku": 1859.0,
+      "price": 3285.0,
+      "pivot": 3450.0,
+      "pivot_gap": -4.78,
+      "stop": 3156.14,
+      "stop_pct": 8.52,
+      "vol_dry": 1.23,
+      "r260": 21.44,
       "tt": 6,
       "warn": null,
-      "score": 66.43,
-      "lot_man": 43.9,
+      "score": 68.27,
+      "lot_man": 32.8,
+      "bucket": [
+       "S2初期"
+      ]
+     }
+    },
+    {
+     "key": "3387",
+     "name": "クリエイト・レストランツ・ホールディングス",
+     "fields": {
+      "sector": "小売業",
+      "mcap_oku": 3986.4,
+      "price": 875.0,
+      "pivot": 921.0,
+      "pivot_gap": -4.99,
+      "stop": 836.06,
+      "stop_pct": 9.22,
+      "vol_dry": 0.72,
+      "r260": 12.18,
+      "tt": 6,
+      "warn": null,
+      "score": 67.55,
+      "lot_man": 8.8,
+      "bucket": [
+       "S2初期"
+      ]
+     }
+    },
+    {
+     "key": "4208",
+     "name": "ＵＢＥ",
+     "fields": {
+      "sector": "化学",
+      "mcap_oku": 3588.5,
+      "price": 3379.0,
+      "pivot": 3427.0,
+      "pivot_gap": -1.4,
+      "stop": 3289.94,
+      "stop_pct": 4.0,
+      "vol_dry": 0.97,
+      "r260": 39.37,
+      "tt": 8,
+      "warn": null,
+      "score": 64.85,
+      "lot_man": 33.8,
+      "bucket": [
+       "柔軟"
+      ]
+     }
+    },
+    {
+     "key": "4634",
+     "name": "ａｒｔｉｅｎｃｅ",
+     "fields": {
+      "sector": "化学",
+      "mcap_oku": 2487.3,
+      "price": 5260.0,
+      "pivot": 5470.0,
+      "pivot_gap": -3.84,
+      "stop": 5005.3,
+      "stop_pct": 8.5,
+      "vol_dry": 1.0,
+      "r260": 58.43,
+      "tt": 8,
+      "warn": null,
+      "score": 92.67,
+      "lot_man": 52.6,
+      "bucket": [
+       "S2初期"
+      ]
+     }
+    },
+    {
+     "key": "8051",
+     "name": "山善",
+     "fields": {
+      "sector": "卸売業",
+      "mcap_oku": 1801.3,
+      "price": 1890.0,
+      "pivot": 1940.0,
+      "pivot_gap": -2.58,
+      "stop": 1885.48,
+      "stop_pct": 2.81,
+      "vol_dry": 0.82,
+      "r260": 26.85,
+      "tt": 8,
+      "warn": null,
+      "score": 59.03,
+      "lot_man": 18.9,
+      "bucket": [
+       "柔軟"
+      ]
+     }
+    },
+    {
+     "key": "8163",
+     "name": "ＳＲＳホールディングス",
+     "fields": {
+      "sector": "小売業",
+      "mcap_oku": 860.5,
+      "price": 2075.0,
+      "pivot": 2157.0,
+      "pivot_gap": -3.8,
+      "stop": 1848.36,
+      "stop_pct": 14.31,
+      "vol_dry": 0.79,
+      "r260": 70.22,
+      "tt": 8,
+      "warn": null,
+      "score": 88.47,
+      "lot_man": 20.8,
+      "bucket": [
+       "S2初期"
+      ]
+     }
+    }
+   ],
+   "removed": [
+    {
+     "key": "2602",
+     "name": "日清オイリオグループ",
+     "fields": {
+      "sector": "食料品",
+      "mcap_oku": 2069.7,
+      "price": 2172.0,
+      "pivot": 2212.0,
+      "pivot_gap": -1.81,
+      "stop": 2094.32,
+      "stop_pct": 5.32,
+      "vol_dry": 0.88,
+      "r260": 25.31,
+      "tt": 7,
+      "warn": null,
+      "score": 74.95,
+      "lot_man": 21.7,
+      "bucket": [
+       "S2初期"
+      ]
+     }
+    },
+    {
+     "key": "3941",
+     "name": "レンゴー",
+     "fields": {
+      "sector": "パルプ・紙",
+      "mcap_oku": 4044.2,
+      "price": 1492.0,
+      "pivot": 1582.5,
+      "pivot_gap": -5.72,
+      "stop": 1532.58,
+      "stop_pct": 3.15,
+      "vol_dry": 0.93,
+      "r260": 49.98,
+      "tt": 7,
+      "warn": null,
+      "score": 57.79,
+      "lot_man": 14.9,
+      "bucket": [
+       "柔軟"
+      ]
+     }
+    },
+    {
+     "key": "4927",
+     "name": "ポーラ・オルビスホールディングス",
+     "fields": {
+      "sector": "化学",
+      "mcap_oku": 3304.1,
+      "price": 1442.0,
+      "pivot": 1498.5,
+      "pivot_gap": -3.77,
+      "stop": 1427.81,
+      "stop_pct": 4.72,
+      "vol_dry": 1.05,
+      "r260": 9.45,
+      "tt": 6,
+      "warn": null,
+      "score": 64.99,
+      "lot_man": 14.4,
       "bucket": [
        "S2初期"
       ]
@@ -1493,22 +1742,44 @@
      }
     },
     {
-     "key": "9202",
-     "name": "ＡＮＡホールディングス",
+     "key": "7947",
+     "name": "エフピコ",
      "fields": {
-      "sector": "空運業",
-      "mcap_oku": 16461.1,
-      "price": 3399.0,
-      "pivot": 3450.0,
-      "pivot_gap": -1.48,
-      "stop": 3123.08,
-      "stop_pct": 9.48,
-      "vol_dry": 1.2,
-      "r260": 15.53,
-      "tt": 7,
+      "sector": "化学",
+      "mcap_oku": 2761.2,
+      "price": 3265.0,
+      "pivot": 3330.0,
+      "pivot_gap": -1.95,
+      "stop": 3000.98,
+      "stop_pct": 9.88,
+      "vol_dry": 0.82,
+      "r260": 24.86,
+      "tt": 8,
       "warn": null,
-      "score": 78.84,
-      "lot_man": 34.0,
+      "score": 90.75,
+      "lot_man": 32.6,
+      "bucket": [
+       "S2初期"
+      ]
+     }
+    },
+    {
+     "key": "8113",
+     "name": "ユニ・チャーム",
+     "fields": {
+      "sector": "化学",
+      "mcap_oku": 20068.5,
+      "price": 1077.5,
+      "pivot": 1171.0,
+      "pivot_gap": -7.98,
+      "stop": 1043.69,
+      "stop_pct": 10.87,
+      "vol_dry": 0.94,
+      "r260": 17.82,
+      "tt": 6,
+      "warn": null,
+      "score": 56.57,
+      "lot_man": 10.8,
       "bucket": [
        "S2初期"
       ]
@@ -1535,272 +1806,6 @@
        "柔軟"
       ]
      }
-    },
-    {
-     "key": "9504",
-     "name": "中国電力",
-     "fields": {
-      "sector": "電気･ガス業",
-      "mcap_oku": 4183.2,
-      "price": 1080.5,
-      "pivot": 1148.5,
-      "pivot_gap": -5.92,
-      "stop": 1053.58,
-      "stop_pct": 8.26,
-      "vol_dry": 0.77,
-      "r260": 10.17,
-      "tt": 6,
-      "warn": null,
-      "score": 60.33,
-      "lot_man": 10.8,
-      "bucket": [
-       "S2初期"
-      ]
-     }
-    }
-   ],
-   "removed": [
-    {
-     "key": "2121",
-     "name": "ＭＩＸＩ",
-     "fields": {
-      "sector": "情報･通信業",
-      "mcap_oku": 2796.1,
-      "price": 4080.0,
-      "pivot": 4160.0,
-      "pivot_gap": -1.92,
-      "stop": 3911.0,
-      "stop_pct": 5.99,
-      "vol_dry": 0.92,
-      "r260": 34.88,
-      "tt": 8,
-      "warn": null,
-      "score": 84.64,
-      "lot_man": 40.8,
-      "bucket": [
-       "S2初期"
-      ]
-     }
-    },
-    {
-     "key": "3076",
-     "name": "あい　ホールディングス",
-     "fields": {
-      "sector": "卸売業",
-      "mcap_oku": 1938.2,
-      "price": 3425.0,
-      "pivot": 3435.0,
-      "pivot_gap": -0.29,
-      "stop": 3096.86,
-      "stop_pct": 9.84,
-      "vol_dry": 1.22,
-      "r260": 28.66,
-      "tt": 8,
-      "warn": null,
-      "score": 92.52,
-      "lot_man": 34.2,
-      "bucket": [
-       "S2初期"
-      ]
-     }
-    },
-    {
-     "key": "3387",
-     "name": "クリエイト・レストランツ・ホールディングス",
-     "fields": {
-      "sector": "小売業",
-      "mcap_oku": 4041.0,
-      "price": 887.0,
-      "pivot": 901.0,
-      "pivot_gap": -1.55,
-      "stop": 813.96,
-      "stop_pct": 9.66,
-      "vol_dry": 0.82,
-      "r260": 16.86,
-      "tt": 6,
-      "warn": null,
-      "score": 73.93,
-      "lot_man": 8.9,
-      "bucket": [
-       "S2初期"
-      ]
-     }
-    },
-    {
-     "key": "3636",
-     "name": "三菱総合研究所",
-     "fields": {
-      "sector": "情報･通信業",
-      "mcap_oku": 853.5,
-      "price": 5320.0,
-      "pivot": 5540.0,
-      "pivot_gap": -3.97,
-      "stop": 5103.9,
-      "stop_pct": 7.87,
-      "vol_dry": 0.76,
-      "r260": 9.13,
-      "tt": 6,
-      "warn": null,
-      "score": 58.45,
-      "lot_man": 53.2,
-      "bucket": [
-       "S2初期"
-      ]
-     }
-    },
-    {
-     "key": "7272",
-     "name": "ヤマハ発動機",
-     "fields": {
-      "sector": "輸送用機器",
-      "mcap_oku": 18489.2,
-      "price": 1816.0,
-      "pivot": 1860.0,
-      "pivot_gap": -2.37,
-      "stop": 1791.79,
-      "stop_pct": 3.67,
-      "vol_dry": 1.07,
-      "r260": 60.71,
-      "tt": 8,
-      "warn": null,
-      "score": 63.46,
-      "lot_man": 18.2,
-      "bucket": [
-       "柔軟"
-      ]
-     }
-    },
-    {
-     "key": "8163",
-     "name": "ＳＲＳホールディングス",
-     "fields": {
-      "sector": "小売業",
-      "mcap_oku": 864.7,
-      "price": 2085.0,
-      "pivot": 2095.0,
-      "pivot_gap": -0.48,
-      "stop": 1725.82,
-      "stop_pct": 17.62,
-      "vol_dry": 0.79,
-      "r260": 78.66,
-      "tt": 8,
-      "warn": null,
-      "score": 98.67,
-      "lot_man": 20.8,
-      "bucket": [
-       "S2初期"
-      ]
-     }
-    },
-    {
-     "key": "9041",
-     "name": "近鉄グループホールディングス",
-     "fields": {
-      "sector": "陸運業",
-      "mcap_oku": 6764.7,
-      "price": 3548.0,
-      "pivot": 3739.0,
-      "pivot_gap": -5.11,
-      "stop": 3507.7,
-      "stop_pct": 6.19,
-      "vol_dry": 0.94,
-      "r260": 21.38,
-      "tt": 6,
-      "warn": null,
-      "score": 66.33,
-      "lot_man": 35.5,
-      "bucket": [
-       "S2初期"
-      ]
-     }
-    },
-    {
-     "key": "9069",
-     "name": "センコーグループホールディングス",
-     "fields": {
-      "sector": "陸運業",
-      "mcap_oku": 3957.5,
-      "price": 2252.5,
-      "pivot": 2549.0,
-      "pivot_gap": -11.63,
-      "stop": 2352.28,
-      "stop_pct": 7.72,
-      "vol_dry": 1.01,
-      "r260": 12.12,
-      "tt": 6,
-      "warn": null,
-      "score": 57.08,
-      "lot_man": 22.5,
-      "bucket": [
-       "S2初期"
-      ]
-     }
-    },
-    {
-     "key": "9432",
-     "name": "ＮＴＴ",
-     "fields": {
-      "sector": "情報･通信業",
-      "mcap_oku": 157104.8,
-      "price": 173.5,
-      "pivot": 181.3,
-      "pivot_gap": -4.3,
-      "stop": 170.85,
-      "stop_pct": 5.76,
-      "vol_dry": 0.98,
-      "r260": 14.6,
-      "tt": 6,
-      "warn": null,
-      "score": 57.86,
-      "lot_man": 1.7,
-      "bucket": [
-       "S2初期"
-      ]
-     }
-    },
-    {
-     "key": "9729",
-     "name": "トーカイ",
-     "fields": {
-      "sector": "サービス業",
-      "mcap_oku": 914.3,
-      "price": 2763.0,
-      "pivot": 2991.0,
-      "pivot_gap": -7.62,
-      "stop": 2691.28,
-      "stop_pct": 10.02,
-      "vol_dry": 1.1,
-      "r260": 30.39,
-      "tt": 7,
-      "warn": null,
-      "score": 60.38,
-      "lot_man": 27.6,
-      "bucket": [
-       "S2初期"
-      ]
-     }
-    },
-    {
-     "key": "9831",
-     "name": "ヤマダホールディングス",
-     "fields": {
-      "sector": "小売業",
-      "mcap_oku": 8427.2,
-      "price": 871.6,
-      "pivot": 874.4,
-      "pivot_gap": -0.32,
-      "stop": 750.58,
-      "stop_pct": 14.16,
-      "vol_dry": 0.98,
-      "r260": 89.56,
-      "tt": 8,
-      "warn": null,
-      "score": 103.32,
-      "lot_man": 8.7,
-      "bucket": [
-       "S2初期"
-      ]
-     }
     }
    ],
    "changed": [
@@ -1810,48 +1815,53 @@
      "changes": [
       {
        "field": "単元金額（万円）",
-       "before": 30.4,
-       "after": 30.3
+       "before": 30.3,
+       "after": 29.6
       },
       {
        "field": "時価総額（億円）",
-       "before": 2579.9,
-       "after": 2567.2
+       "before": 2567.2,
+       "after": 2506.2
       },
       {
        "field": "ピボット比（%）",
-       "before": -1.93,
-       "after": -2.42
+       "before": -2.42,
+       "after": -4.73
       },
       {
        "field": "株価",
-       "before": 3045.0,
-       "after": 3030.0
+       "before": 3030.0,
+       "after": 2958.0
       },
       {
        "field": "260日騰落（%）",
-       "before": 36.49,
-       "after": 33.89
+       "before": 33.89,
+       "after": 27.01
       },
       {
        "field": "スコア",
-       "before": 88.0,
-       "after": 83.23
+       "before": 83.23,
+       "after": 69.56
       },
       {
        "field": "参考損切価格",
-       "before": 2906.8,
-       "after": 2916.64
+       "before": 2916.64,
+       "after": 2937.16
       },
       {
        "field": "損切幅（%）",
-       "before": 6.38,
-       "after": 6.07
+       "before": 6.07,
+       "after": 5.41
+      },
+      {
+       "field": "トレンド条件",
+       "before": 8,
+       "after": 7
       },
       {
        "field": "出来高乾き度",
-       "before": 1.01,
-       "after": 1.04
+       "before": 1.04,
+       "after": 1.08
       }
      ]
     },
@@ -1861,48 +1871,48 @@
      "changes": [
       {
        "field": "単元金額（万円）",
-       "before": 24.5,
-       "after": 24.3
+       "before": 24.3,
+       "after": 23.4
       },
       {
        "field": "時価総額（億円）",
-       "before": 6862.8,
-       "after": 6813.7
+       "before": 6813.7,
+       "after": 6575.2
       },
       {
        "field": "ピボット比（%）",
-       "before": -2.65,
-       "after": -3.34
+       "before": -3.34,
+       "after": -6.73
       },
       {
        "field": "株価",
-       "before": 2446.0,
-       "after": 2428.5
+       "before": 2428.5,
+       "after": 2343.5
       },
       {
        "field": "260日騰落（%）",
-       "before": 35.85,
-       "after": 31.91
+       "before": 31.91,
+       "after": 26.1
       },
       {
        "field": "スコア",
-       "before": 79.81,
-       "after": 74.42
+       "before": 74.42,
+       "after": 63.16
       },
       {
        "field": "参考損切価格",
-       "before": 2194.01,
-       "after": 2235.72
+       "before": 2235.72,
+       "after": 2277.63
       },
       {
        "field": "損切幅（%）",
-       "before": 12.68,
-       "after": 11.02
+       "before": 11.02,
+       "after": 9.35
       },
       {
        "field": "出来高乾き度",
-       "before": 1.13,
-       "after": 1.08
+       "before": 1.08,
+       "after": 1.01
       }
      ]
     },
@@ -1912,104 +1922,48 @@
      "changes": [
       {
        "field": "単元金額（万円）",
-       "before": 11.3,
-       "after": 11.6
+       "before": 11.6,
+       "after": 11.4
       },
       {
        "field": "時価総額（億円）",
-       "before": 1872.5,
-       "after": 1927.1
+       "before": 1927.1,
+       "after": 1885.7
       },
       {
        "field": "ピボット比（%）",
-       "before": -7.6,
-       "after": -4.9
+       "before": -4.9,
+       "after": -6.94
       },
       {
        "field": "株価",
-       "before": 1131.0,
-       "after": 1164.0
+       "before": 1164.0,
+       "after": 1139.0
       },
       {
        "field": "260日騰落（%）",
-       "before": 8.85,
-       "after": 8.58
+       "before": 8.58,
+       "after": 2.52
       },
       {
        "field": "スコア",
-       "before": 62.45,
-       "after": 67.39
+       "before": 67.39,
+       "after": 59.28
       },
       {
        "field": "参考損切価格",
-       "before": 1106.64,
-       "after": 1119.72
+       "before": 1119.72,
+       "after": 1129.82
       },
       {
        "field": "損切幅（%）",
-       "before": 9.59,
-       "after": 8.52
+       "before": 8.52,
+       "after": 7.69
       },
       {
        "field": "出来高乾き度",
-       "before": 1.05,
-       "after": 0.97
-      }
-     ]
-    },
-    {
-     "key": "2602",
-     "name": "日清オイリオグループ",
-     "changes": [
-      {
-       "field": "単元金額（万円）",
-       "before": 21.8,
-       "after": 21.7
-      },
-      {
-       "field": "時価総額（億円）",
-       "before": 2081.1,
-       "after": 2069.7
-      },
-      {
-       "field": "ピボット比（%）",
-       "before": -1.27,
-       "after": -1.81
-      },
-      {
-       "field": "株価",
-       "before": 2184.0,
-       "after": 2172.0
-      },
-      {
-       "field": "260日騰落（%）",
-       "before": 29.23,
-       "after": 25.31
-      },
-      {
-       "field": "スコア",
-       "before": 83.05,
-       "after": 74.95
-      },
-      {
-       "field": "参考損切価格",
-       "before": 2083.06,
-       "after": 2094.32
-      },
-      {
-       "field": "損切幅（%）",
-       "before": 5.83,
-       "after": 5.32
-      },
-      {
-       "field": "トレンド条件",
-       "before": 8,
-       "after": 7
-      },
-      {
-       "field": "出来高乾き度",
-       "before": 0.95,
-       "after": 0.88
+       "before": 0.97,
+       "after": 0.8
       }
      ]
     },
@@ -2018,44 +1972,49 @@
      "name": "ニチレイ",
      "changes": [
       {
+       "field": "単元金額（万円）",
+       "before": 23.4,
+       "after": 23.1
+      },
+      {
        "field": "時価総額（億円）",
-       "before": 6004.4,
-       "after": 6017.2
+       "before": 6017.2,
+       "after": 5942.7
       },
       {
        "field": "ピボット比（%）",
-       "before": -3.87,
-       "after": -3.66
+       "before": -3.66,
+       "after": -4.86
       },
       {
        "field": "株価",
-       "before": 2336.0,
-       "after": 2341.0
+       "before": 2341.0,
+       "after": 2312.0
       },
       {
        "field": "260日騰落（%）",
-       "before": 27.51,
-       "after": 21.08
+       "before": 21.08,
+       "after": 20.42
       },
       {
        "field": "スコア",
-       "before": 74.67,
-       "after": 72.6
+       "before": 72.6,
+       "after": 67.15
       },
       {
        "field": "参考損切価格",
-       "before": 2203.2,
-       "after": 2218.2
+       "before": 2218.2,
+       "after": 2242.56
       },
       {
        "field": "損切幅（%）",
-       "before": 9.33,
-       "after": 8.72
+       "before": 8.72,
+       "after": 7.71
       },
       {
        "field": "出来高乾き度",
-       "before": 1.1,
-       "after": 0.93
+       "before": 0.93,
+       "after": 0.9
       }
      ]
     },
@@ -2065,104 +2024,48 @@
      "changes": [
       {
        "field": "単元金額（万円）",
-       "before": 26.6,
-       "after": 26.9
+       "before": 26.9,
+       "after": 26.4
       },
       {
        "field": "時価総額（億円）",
-       "before": 1036.4,
-       "after": 1046.1
+       "before": 1046.1,
+       "after": 1025.5
       },
       {
        "field": "ピボット比（%）",
-       "before": -2.67,
-       "after": -1.75
+       "before": -1.75,
+       "after": -3.69
       },
       {
        "field": "株価",
-       "before": 2665.0,
-       "after": 2690.0
+       "before": 2690.0,
+       "after": 2637.0
       },
       {
        "field": "260日騰落（%）",
-       "before": 13.65,
-       "after": 16.91
+       "before": 16.91,
+       "after": 12.64
       },
       {
        "field": "スコア",
-       "before": 81.98,
-       "after": 82.03
+       "before": 82.03,
+       "after": 74.38
       },
       {
        "field": "参考損切価格",
-       "before": 2468.88,
-       "after": 2502.58
+       "before": 2502.58,
+       "after": 2534.4
       },
       {
        "field": "損切幅（%）",
-       "before": 9.83,
-       "after": 8.6
+       "before": 8.6,
+       "after": 7.44
       },
       {
        "field": "出来高乾き度",
-       "before": 1.18,
-       "after": 0.85
-      }
-     ]
-    },
-    {
-     "key": "3941",
-     "name": "レンゴー",
-     "changes": [
-      {
-       "field": "単元金額（万円）",
-       "before": 15.0,
-       "after": 14.9
-      },
-      {
-       "field": "時価総額（億円）",
-       "before": 4074.0,
-       "after": 4044.2
-      },
-      {
-       "field": "ピボット",
-       "before": 1577.5,
-       "after": 1582.5
-      },
-      {
-       "field": "ピボット比（%）",
-       "before": -4.72,
-       "after": -5.72
-      },
-      {
-       "field": "株価",
-       "before": 1503.0,
-       "after": 1492.0
-      },
-      {
-       "field": "260日騰落（%）",
-       "before": 50.75,
-       "after": 49.98
-      },
-      {
-       "field": "スコア",
-       "before": 56.56,
-       "after": 57.79
-      },
-      {
-       "field": "参考損切価格",
-       "before": 1530.83,
-       "after": 1532.58
-      },
-      {
-       "field": "損切幅（%）",
-       "before": 2.96,
-       "after": 3.15
-      },
-      {
-       "field": "出来高乾き度",
-       "before": 1.01,
-       "after": 0.93
+       "before": 0.85,
+       "after": 0.88
       }
      ]
     },
@@ -2172,48 +2075,48 @@
      "changes": [
       {
        "field": "単元金額（万円）",
-       "before": 62.5,
-       "after": 62.6
+       "before": 62.6,
+       "after": 64.1
       },
       {
        "field": "時価総額（億円）",
-       "before": 3938.8,
-       "after": 3947.0
+       "before": 3947.0,
+       "after": 4039.6
       },
       {
        "field": "ピボット比（%）",
-       "before": -5.77,
-       "after": -5.58
+       "before": -5.58,
+       "after": -3.36
       },
       {
        "field": "株価",
-       "before": 6252.0,
-       "after": 6265.0
+       "before": 6265.0,
+       "after": 6412.0
       },
       {
        "field": "260日騰落（%）",
-       "before": 42.22,
-       "after": 50.31
+       "before": 50.31,
+       "after": 51.23
       },
       {
        "field": "スコア",
-       "before": 81.18,
-       "after": 79.88
+       "before": 79.88,
+       "after": 81.9
       },
       {
        "field": "参考損切価格",
-       "before": 6151.12,
-       "after": 6182.52
+       "before": 6182.52,
+       "after": 6219.78
       },
       {
        "field": "損切幅（%）",
-       "before": 7.29,
-       "after": 6.82
+       "before": 6.82,
+       "after": 6.26
       },
       {
        "field": "出来高乾き度",
-       "before": 1.14,
-       "after": 0.92
+       "before": 0.92,
+       "after": 0.86
       }
      ]
     },
@@ -2223,53 +2126,48 @@
      "changes": [
       {
        "field": "単元金額（万円）",
-       "before": 42.4,
-       "after": 41.5
+       "before": 41.5,
+       "after": 41.2
       },
       {
        "field": "時価総額（億円）",
-       "before": 38429.0,
-       "after": 37657.9
-      },
-      {
-       "field": "ピボット",
-       "before": 4255.0,
-       "after": 4262.0
+       "before": 37657.9,
+       "after": 37349.4
       },
       {
        "field": "ピボット比（%）",
-       "before": -0.45,
-       "after": -2.6
+       "before": -2.6,
+       "after": -3.4
       },
       {
        "field": "株価",
-       "before": 4236.0,
-       "after": 4151.0
+       "before": 4151.0,
+       "after": 4117.0
       },
       {
        "field": "260日騰落（%）",
-       "before": 28.27,
-       "after": 27.72
+       "before": 27.72,
+       "after": 29.0
       },
       {
        "field": "スコア",
-       "before": 96.06,
-       "after": 88.8
+       "before": 88.8,
+       "after": 84.48
       },
       {
        "field": "参考損切価格",
-       "before": 3792.74,
-       "after": 3862.72
+       "before": 3862.72,
+       "after": 3928.06
       },
       {
        "field": "損切幅（%）",
-       "before": 10.86,
-       "after": 9.37
+       "before": 9.37,
+       "after": 7.84
       },
       {
        "field": "出来高乾き度",
-       "before": 1.05,
-       "after": 0.92
+       "before": 0.92,
+       "after": 0.94
       }
      ]
     },
@@ -2279,104 +2177,58 @@
      "changes": [
       {
        "field": "単元金額（万円）",
-       "before": 5.2,
-       "after": 5.1
+       "before": 5.1,
+       "after": 5.2
       },
       {
        "field": "時価総額（億円）",
-       "before": 35621.7,
-       "after": 35318.6
+       "before": 35318.6,
+       "after": 36138.3
       },
       {
        "field": "ピボット",
-       "before": 559.9,
-       "after": 547.8
+       "before": 547.8,
+       "after": 536.9
       },
       {
        "field": "ピボット比（%）",
-       "before": -7.64,
-       "after": -6.41
+       "before": -6.41,
+       "after": -2.29
       },
       {
        "field": "株価",
-       "before": 517.1,
-       "after": 512.7
+       "before": 512.7,
+       "after": 524.6
       },
       {
        "field": "260日騰落（%）",
-       "before": 20.62,
-       "after": 19.57
+       "before": 19.57,
+       "after": 24.61
       },
       {
        "field": "スコア",
-       "before": 41.46,
-       "after": 46.57
+       "before": 46.57,
+       "after": 55.49
       },
       {
        "field": "参考損切価格",
-       "before": 517.41,
-       "after": 516.85
+       "before": 516.85,
+       "after": 518.55
       },
       {
        "field": "損切幅（%）",
-       "before": 7.59,
-       "after": 5.65
+       "before": 5.65,
+       "after": 3.42
+      },
+      {
+       "field": "トレンド条件",
+       "before": 6,
+       "after": 7
       },
       {
        "field": "出来高乾き度",
-       "before": 0.94,
-       "after": 0.84
-      }
-     ]
-    },
-    {
-     "key": "4927",
-     "name": "ポーラ・オルビスホールディングス",
-     "changes": [
-      {
-       "field": "単元金額（万円）",
-       "before": 14.6,
-       "after": 14.4
-      },
-      {
-       "field": "時価総額（億円）",
-       "before": 3356.8,
-       "after": 3304.1
-      },
-      {
-       "field": "ピボット比（%）",
-       "before": -2.24,
-       "after": -3.77
-      },
-      {
-       "field": "株価",
-       "before": 1465.0,
-       "after": 1442.0
-      },
-      {
-       "field": "260日騰落（%）",
-       "before": 10.94,
-       "after": 9.45
-      },
-      {
-       "field": "スコア",
-       "before": 71.27,
-       "after": 64.99
-      },
-      {
-       "field": "参考損切価格",
-       "before": 1419.63,
-       "after": 1427.81
-      },
-      {
-       "field": "損切幅（%）",
-       "before": 5.26,
-       "after": 4.72
-      },
-      {
-       "field": "出来高乾き度",
-       "before": 1.09,
-       "after": 1.05
+       "before": 0.84,
+       "after": 0.87
       }
      ]
     },
@@ -2386,48 +2238,53 @@
      "changes": [
       {
        "field": "単元金額（万円）",
-       "before": 36.4,
-       "after": 35.6
+       "before": 35.6,
+       "after": 36.2
       },
       {
        "field": "時価総額（億円）",
-       "before": 1552.4,
-       "after": 1520.4
+       "before": 1520.4,
+       "after": 1543.9
+      },
+      {
+       "field": "ピボット",
+       "before": 3660.0,
+       "after": 3665.0
       },
       {
        "field": "ピボット比（%）",
-       "before": -0.68,
-       "after": -2.73
+       "before": -2.73,
+       "after": -1.36
       },
       {
        "field": "株価",
-       "before": 3635.0,
-       "after": 3560.0
+       "before": 3560.0,
+       "after": 3615.0
       },
       {
        "field": "260日騰落（%）",
-       "before": 33.64,
-       "after": 30.26
+       "before": 30.26,
+       "after": 29.85
       },
       {
        "field": "スコア",
-       "before": 92.87,
-       "after": 85.09
+       "before": 85.09,
+       "after": 88.95
       },
       {
        "field": "参考損切価格",
-       "before": 3421.6,
-       "after": 3438.9
+       "before": 3438.9,
+       "after": 3469.6
       },
       {
        "field": "損切幅（%）",
-       "before": 6.51,
-       "after": 6.04
+       "before": 6.04,
+       "after": 5.33
       },
       {
        "field": "出来高乾き度",
-       "before": 0.92,
-       "after": 1.01
+       "before": 1.01,
+       "after": 0.96
       }
      ]
     },
@@ -2437,48 +2294,99 @@
      "changes": [
       {
        "field": "単元金額（万円）",
-       "before": 43.7,
-       "after": 43.0
+       "before": 43.0,
+       "after": 43.2
       },
       {
        "field": "時価総額（億円）",
-       "before": 56394.9,
-       "after": 55594.3
+       "before": 55594.3,
+       "after": 55723.4
       },
       {
        "field": "ピボット比（%）",
-       "before": -2.19,
-       "after": -3.58
+       "before": -3.58,
+       "after": -3.36
       },
       {
        "field": "株価",
-       "before": 4367.0,
-       "after": 4305.0
+       "before": 4305.0,
+       "after": 4315.0
       },
       {
        "field": "260日騰落（%）",
-       "before": 26.29,
-       "after": 18.63
+       "before": 18.63,
+       "after": 20.06
       },
       {
        "field": "スコア",
-       "before": 79.19,
-       "after": 72.56
+       "before": 72.56,
+       "after": 70.74
       },
       {
        "field": "参考損切価格",
-       "before": 4086.78,
-       "after": 4142.66
+       "before": 4142.66,
+       "after": 4194.02
       },
       {
        "field": "損切幅（%）",
-       "before": 8.47,
-       "after": 7.22
+       "before": 7.22,
+       "after": 6.07
+      },
+      {
+       "field": "出来高乾き度",
+       "before": 0.97,
+       "after": 0.99
+      }
+     ]
+    },
+    {
+     "key": "5901",
+     "name": "東洋製罐グループホールディングス",
+     "changes": [
+      {
+       "field": "単元金額（万円）",
+       "before": 43.9,
+       "after": 43.6
+      },
+      {
+       "field": "時価総額（億円）",
+       "before": 6719.2,
+       "after": 6673.3
+      },
+      {
+       "field": "ピボット比（%）",
+       "before": -10.47,
+       "after": -11.08
+      },
+      {
+       "field": "株価",
+       "before": 4387.0,
+       "after": 4357.0
+      },
+      {
+       "field": "260日騰落（%）",
+       "before": 21.93,
+       "after": 21.36
+      },
+      {
+       "field": "スコア",
+       "before": 66.43,
+       "after": 63.58
+      },
+      {
+       "field": "参考損切価格",
+       "before": 4474.2,
+       "after": 4469.26
+      },
+      {
+       "field": "損切幅（%）",
+       "before": 8.69,
+       "after": 8.79
       },
       {
        "field": "出来高乾き度",
        "before": 1.03,
-       "after": 0.97
+       "after": 1.1
       }
      ]
     },
@@ -2488,53 +2396,48 @@
      "changes": [
       {
        "field": "単元金額（万円）",
-       "before": 43.3,
-       "after": 43.4
+       "before": 43.4,
+       "after": 43.6
       },
       {
        "field": "時価総額（億円）",
-       "before": 2210.7,
-       "after": 2215.9
-      },
-      {
-       "field": "ピボット",
-       "before": 4360.0,
-       "after": 4430.0
+       "before": 2215.9,
+       "after": 2228.6
       },
       {
        "field": "ピボット比（%）",
-       "before": -0.69,
-       "after": -2.03
+       "before": -2.03,
+       "after": -1.47
       },
       {
        "field": "株価",
-       "before": 4330.0,
-       "after": 4340.0
+       "before": 4340.0,
+       "after": 4365.0
       },
       {
        "field": "260日騰落（%）",
-       "before": 32.01,
-       "after": 31.52
+       "before": 31.52,
+       "after": 33.49
       },
       {
        "field": "スコア",
-       "before": 93.33,
-       "after": 90.19
+       "before": 90.19,
+       "after": 89.25
       },
       {
        "field": "参考損切価格",
-       "before": 4166.3,
-       "after": 4181.1
+       "before": 4181.1,
+       "after": 4211.1
       },
       {
        "field": "損切幅（%）",
-       "before": 4.44,
-       "after": 5.62
+       "before": 5.62,
+       "after": 4.94
       },
       {
        "field": "出来高乾き度",
-       "before": 1.1,
-       "after": 1.04
+       "before": 1.04,
+       "after": 1.0
       }
      ]
     },
@@ -2544,53 +2447,58 @@
      "changes": [
       {
        "field": "単元金額（万円）",
-       "before": 49.0,
-       "after": 48.7
+       "before": 48.7,
+       "after": 47.7
       },
       {
        "field": "時価総額（億円）",
-       "before": 1699.4,
-       "after": 1689.0
+       "before": 1689.0,
+       "after": 1654.3
       },
       {
        "field": "ピボット",
-       "before": 4930.0,
-       "after": 5020.0
+       "before": 5020.0,
+       "after": 5030.0
       },
       {
        "field": "ピボット比（%）",
-       "before": -0.61,
-       "after": -2.99
+       "before": -2.99,
+       "after": -5.17
       },
       {
        "field": "株価",
-       "before": 4900.0,
-       "after": 4870.0
+       "before": 4870.0,
+       "after": 4770.0
       },
       {
        "field": "260日騰落（%）",
-       "before": 29.12,
-       "after": 29.87
+       "before": 29.87,
+       "after": 21.99
       },
       {
        "field": "スコア",
-       "before": 84.5,
-       "after": 85.57
+       "before": 85.57,
+       "after": 70.47
       },
       {
        "field": "参考損切価格",
-       "before": 4658.1,
-       "after": 4694.6
+       "before": 4694.6,
+       "after": 4745.9
       },
       {
        "field": "損切幅（%）",
-       "before": 5.52,
-       "after": 6.48
+       "before": 6.48,
+       "after": 5.65
+      },
+      {
+       "field": "トレンド条件",
+       "before": 8,
+       "after": 6
       },
       {
        "field": "出来高乾き度",
-       "before": 0.85,
-       "after": 0.91
+       "before": 0.91,
+       "after": 0.93
       }
      ]
     },
@@ -2600,99 +2508,43 @@
      "changes": [
       {
        "field": "時価総額（億円）",
-       "before": 1979.4,
-       "after": 1977.8
+       "before": 1977.8,
+       "after": 1979.4
       },
       {
        "field": "ピボット比（%）",
-       "before": -0.64,
-       "after": -0.72
+       "before": -0.72,
+       "after": -0.64
       },
       {
        "field": "株価",
-       "before": 1240.0,
-       "after": 1239.0
+       "before": 1239.0,
+       "after": 1240.0
       },
       {
        "field": "260日騰落（%）",
-       "before": 35.22,
-       "after": 36.45
+       "before": 36.45,
+       "after": 33.33
       },
       {
        "field": "スコア",
-       "before": 93.03,
-       "after": 90.45
+       "before": 90.45,
+       "after": 87.84
       },
       {
        "field": "参考損切価格",
-       "before": 1106.94,
-       "after": 1121.08
+       "before": 1121.08,
+       "after": 1135.48
       },
       {
        "field": "損切幅（%）",
-       "before": 11.3,
-       "after": 10.17
+       "before": 10.17,
+       "after": 9.02
       },
       {
        "field": "出来高乾き度",
-       "before": 1.56,
-       "after": 1.7
-      }
-     ]
-    },
-    {
-     "key": "7947",
-     "name": "エフピコ",
-     "changes": [
-      {
-       "field": "時価総額（億円）",
-       "before": 2756.9,
-       "after": 2761.2
-      },
-      {
-       "field": "ピボット",
-       "before": 3280.0,
-       "after": 3330.0
-      },
-      {
-       "field": "ピボット比（%）",
-       "before": -0.61,
-       "after": -1.95
-      },
-      {
-       "field": "株価",
-       "before": 3260.0,
-       "after": 3265.0
-      },
-      {
-       "field": "260日騰落（%）",
-       "before": 24.52,
-       "after": 24.86
-      },
-      {
-       "field": "スコア",
-       "before": 81.09,
-       "after": 90.75
-      },
-      {
-       "field": "参考損切価格",
-       "before": 2954.54,
-       "after": 3000.98
-      },
-      {
-       "field": "損切幅（%）",
-       "before": 9.92,
-       "after": 9.88
-      },
-      {
-       "field": "トレンド条件",
-       "before": 7,
-       "after": 8
-      },
-      {
-       "field": "出来高乾き度",
-       "before": 0.86,
-       "after": 0.82
+       "before": 1.7,
+       "after": 1.34
       }
      ]
     },
@@ -2702,48 +2554,48 @@
      "changes": [
       {
        "field": "単元金額（万円）",
-       "before": 26.4,
-       "after": 25.0
+       "before": 25.0,
+       "after": 25.2
       },
       {
        "field": "時価総額（億円）",
-       "before": 4459.9,
-       "after": 4229.2
+       "before": 4229.2,
+       "after": 4261.3
       },
       {
        "field": "ピボット比（%）",
-       "before": -1.14,
-       "after": -6.26
+       "before": -6.26,
+       "after": -5.54
       },
       {
        "field": "株価",
-       "before": 2639.0,
-       "after": 2502.5
+       "before": 2502.5,
+       "after": 2521.5
       },
       {
        "field": "260日騰落（%）",
-       "before": 64.12,
-       "after": 52.96
+       "before": 52.96,
+       "after": 53.05
       },
       {
        "field": "スコア",
-       "before": 95.33,
-       "after": 81.41
+       "before": 81.41,
+       "after": 80.47
       },
       {
        "field": "参考損切価格",
-       "before": 2339.94,
-       "after": 2365.13
+       "before": 2365.13,
+       "after": 2392.63
       },
       {
        "field": "損切幅（%）",
-       "before": 12.35,
-       "after": 11.4
+       "before": 11.4,
+       "after": 10.37
       },
       {
        "field": "出来高乾き度",
-       "before": 1.04,
-       "after": 0.99
+       "before": 0.99,
+       "after": 1.0
       }
      ]
     },
@@ -2753,53 +2605,48 @@
      "changes": [
       {
        "field": "単元金額（万円）",
-       "before": 26.7,
-       "after": 27.0
+       "before": 27.0,
+       "after": 27.3
       },
       {
        "field": "時価総額（億円）",
-       "before": 1389.9,
-       "after": 1409.2
-      },
-      {
-       "field": "ピボット",
-       "before": 2689.0,
-       "after": 2819.0
+       "before": 1409.2,
+       "after": 1423.3
       },
       {
        "field": "ピボット比（%）",
-       "before": -0.78,
-       "after": -4.04
+       "before": -4.04,
+       "after": -3.09
       },
       {
        "field": "株価",
-       "before": 2668.0,
-       "after": 2705.0
+       "before": 2705.0,
+       "after": 2732.0
       },
       {
        "field": "260日騰落（%）",
-       "before": 29.77,
-       "after": 28.69
+       "before": 28.69,
+       "after": 26.13
       },
       {
        "field": "スコア",
-       "before": 93.19,
-       "after": 86.13
+       "before": 86.13,
+       "after": 85.72
       },
       {
        "field": "参考損切価格",
-       "before": 2399.54,
-       "after": 2447.82
+       "before": 2447.82,
+       "after": 2496.78
       },
       {
        "field": "損切幅（%）",
-       "before": 10.76,
-       "after": 13.17
+       "before": 13.17,
+       "after": 11.43
       },
       {
        "field": "出来高乾き度",
-       "before": 0.86,
-       "after": 0.99
+       "before": 0.99,
+       "after": 1.04
       }
      ]
     },
@@ -2809,104 +2656,48 @@
      "changes": [
       {
        "field": "単元金額（万円）",
-       "before": 43.3,
-       "after": 42.3
+       "before": 42.3,
+       "after": 43.4
       },
       {
        "field": "時価総額（億円）",
-       "before": 9617.3,
-       "after": 9397.4
-      },
-      {
-       "field": "ピボット",
-       "before": 4376.0,
-       "after": 4452.0
+       "before": 9397.4,
+       "after": 9639.5
       },
       {
        "field": "ピボット比（%）",
-       "before": -1.07,
-       "after": -4.99
+       "before": -4.99,
+       "after": -2.54
       },
       {
        "field": "株価",
-       "before": 4329.0,
-       "after": 4230.0
+       "before": 4230.0,
+       "after": 4339.0
       },
       {
        "field": "260日騰落（%）",
-       "before": 34.23,
-       "after": 28.3
+       "before": 28.3,
+       "after": 28.77
       },
       {
        "field": "スコア",
-       "before": 91.89,
-       "after": 81.01
+       "before": 81.01,
+       "after": 83.71
       },
       {
        "field": "参考損切価格",
-       "before": 3959.22,
-       "after": 4023.8
+       "before": 4023.8,
+       "after": 4078.34
       },
       {
        "field": "損切幅（%）",
-       "before": 9.52,
-       "after": 9.62
+       "before": 9.62,
+       "after": 8.39
       },
       {
        "field": "出来高乾き度",
-       "before": 0.87,
-       "after": 0.92
-      }
-     ]
-    },
-    {
-     "key": "8113",
-     "name": "ユニ・チャーム",
-     "changes": [
-      {
-       "field": "単元金額（万円）",
-       "before": 10.9,
-       "after": 10.8
-      },
-      {
-       "field": "時価総額（億円）",
-       "before": 20292.0,
-       "after": 20068.5
-      },
-      {
-       "field": "ピボット比（%）",
-       "before": -6.96,
-       "after": -7.98
-      },
-      {
-       "field": "株価",
-       "before": 1089.5,
-       "after": 1077.5
-      },
-      {
-       "field": "260日騰落（%）",
-       "before": 9.46,
-       "after": 17.82
-      },
-      {
-       "field": "スコア",
-       "before": 59.75,
-       "after": 56.57
-      },
-      {
-       "field": "参考損切価格",
-       "before": 1030.85,
-       "after": 1043.69
-      },
-      {
-       "field": "損切幅（%）",
-       "before": 11.97,
-       "after": 10.87
-      },
-      {
-       "field": "出来高乾き度",
-       "before": 1.05,
-       "after": 0.94
+       "before": 0.92,
+       "after": 0.99
       }
      ]
     },
@@ -2916,53 +2707,53 @@
      "changes": [
       {
        "field": "単元金額（万円）",
-       "before": 27.6,
-       "after": 27.2
+       "before": 27.2,
+       "after": 26.9
       },
       {
        "field": "時価総額（億円）",
-       "before": 3449.3,
-       "after": 3411.1
+       "before": 3411.1,
+       "after": 3367.3
+      },
+      {
+       "field": "ピボット",
+       "before": 2932.0,
+       "after": 2901.5
       },
       {
        "field": "ピボット比（%）",
-       "before": -6.04,
-       "after": -7.08
+       "before": -7.08,
+       "after": -7.31
       },
       {
        "field": "株価",
-       "before": 2755.0,
-       "after": 2724.5
+       "before": 2724.5,
+       "after": 2689.5
       },
       {
        "field": "260日騰落（%）",
-       "before": 29.89,
-       "after": 35.21
+       "before": 35.21,
+       "after": 26.09
       },
       {
        "field": "スコア",
-       "before": 53.37,
-       "after": 49.48
+       "before": 49.48,
+       "after": 49.24
       },
       {
        "field": "参考損切価格",
-       "before": 2809.43,
-       "after": 2800.23
+       "before": 2800.23,
+       "after": 2796.23
       },
       {
        "field": "損切幅（%）",
-       "before": 4.18,
-       "after": 4.49
-      },
-      {
-       "field": "トレンド条件",
-       "before": 7,
-       "after": 6
+       "before": 4.49,
+       "after": 3.63
       },
       {
        "field": "出来高乾き度",
-       "before": 0.77,
-       "after": 0.78
+       "before": 0.78,
+       "after": 0.83
       }
      ]
     },
@@ -2972,48 +2763,48 @@
      "changes": [
       {
        "field": "単元金額（万円）",
-       "before": 20.0,
-       "after": 19.6
+       "before": 19.6,
+       "after": 19.3
       },
       {
        "field": "時価総額（億円）",
-       "before": 3929.1,
-       "after": 3860.3
+       "before": 3860.3,
+       "after": 3802.2
       },
       {
        "field": "ピボット比（%）",
-       "before": -2.58,
-       "after": -4.29
+       "before": -4.29,
+       "after": -5.73
       },
       {
        "field": "株価",
-       "before": 1997.5,
-       "after": 1962.5
+       "before": 1962.5,
+       "after": 1933.0
       },
       {
        "field": "260日騰落（%）",
-       "before": 23.34,
-       "after": 23.54
+       "before": 23.54,
+       "after": 17.87
       },
       {
        "field": "スコア",
-       "before": 71.21,
-       "after": 64.65
+       "before": 64.65,
+       "after": 58.13
       },
       {
        "field": "参考損切価格",
-       "before": 1904.28,
-       "after": 1914.84
+       "before": 1914.84,
+       "after": 1927.1
       },
       {
        "field": "損切幅（%）",
-       "before": 7.13,
-       "after": 6.62
+       "before": 6.62,
+       "after": 6.02
       },
       {
        "field": "出来高乾き度",
-       "before": 0.96,
-       "after": 1.12
+       "before": 1.12,
+       "after": 1.06
       }
      ]
     },
@@ -3023,48 +2814,48 @@
      "changes": [
       {
        "field": "単元金額（万円）",
-       "before": 23.6,
-       "after": 23.4
+       "before": 23.4,
+       "after": 23.6
       },
       {
        "field": "時価総額（億円）",
-       "before": 8507.7,
-       "after": 8439.2
+       "before": 8439.2,
+       "after": 8500.5
+      },
+      {
+       "field": "ピボット",
+       "before": 2384.0,
+       "after": 2393.5
       },
       {
        "field": "ピボット比（%）",
-       "before": -1.01,
-       "after": -1.8
+       "before": -1.8,
+       "after": -1.48
       },
       {
        "field": "株価",
-       "before": 2360.0,
-       "after": 2341.0
+       "before": 2341.0,
+       "after": 2358.0
       },
       {
        "field": "260日騰落（%）",
-       "before": 5.19,
-       "after": 4.79
+       "before": 4.79,
+       "after": 4.11
       },
       {
        "field": "スコア",
-       "before": 81.48,
-       "after": 77.01
+       "before": 77.01,
+       "after": 83.38
       },
       {
        "field": "参考損切価格",
-       "before": 2142.61,
-       "after": 2175.48
+       "before": 2175.48,
+       "after": 2213.36
       },
       {
        "field": "損切幅（%）",
-       "before": 10.13,
-       "after": 8.75
-      },
-      {
-       "field": "出来高乾き度",
-       "before": 0.91,
-       "after": 0.84
+       "before": 8.75,
+       "after": 7.53
       }
      ]
     },
@@ -3074,48 +2865,48 @@
      "changes": [
       {
        "field": "単元金額（万円）",
-       "before": 105.9,
-       "after": 105.8
+       "before": 105.8,
+       "after": 105.9
       },
       {
        "field": "時価総額（億円）",
-       "before": 2538.5,
-       "after": 2536.1
+       "before": 2536.1,
+       "after": 2538.5
       },
       {
        "field": "ピボット比（%）",
-       "before": -0.09,
-       "after": -0.19
+       "before": -0.19,
+       "after": -0.09
       },
       {
        "field": "株価",
-       "before": 10590.0,
-       "after": 10580.0
+       "before": 10580.0,
+       "after": 10590.0
       },
       {
        "field": "260日騰落（%）",
-       "before": 92.2,
-       "after": 84.97
+       "before": 84.97,
+       "after": 84.17
       },
       {
        "field": "スコア",
-       "before": 104.03,
-       "after": 100.62
+       "before": 100.62,
+       "after": 98.23
       },
       {
        "field": "参考損切価格",
-       "before": 10534.0,
-       "after": 10542.4
+       "before": 10542.4,
+       "after": 10548.8
       },
       {
        "field": "損切幅（%）",
-       "before": 0.62,
-       "after": 0.54
+       "before": 0.54,
+       "after": 0.48
       },
       {
        "field": "出来高乾き度",
-       "before": 1.45,
-       "after": 1.4
+       "before": 1.4,
+       "after": 1.33
       }
      ]
     },
@@ -3125,48 +2916,165 @@
      "changes": [
       {
        "field": "単元金額（万円）",
-       "before": 35.2,
-       "after": 35.7
+       "before": 35.7,
+       "after": 36.5
       },
       {
        "field": "時価総額（億円）",
-       "before": 15409.3,
-       "after": 15601.7
+       "before": 15601.7,
+       "after": 15955.7
+      },
+      {
+       "field": "ピボット",
+       "before": 3643.0,
+       "after": 3774.0
       },
       {
        "field": "ピボット比（%）",
-       "before": -3.24,
-       "after": -2.03
+       "before": -2.03,
+       "after": -3.29
       },
       {
        "field": "株価",
-       "before": 3525.0,
-       "after": 3569.0
+       "before": 3569.0,
+       "after": 3650.0
       },
       {
        "field": "260日騰落（%）",
-       "before": 17.93,
-       "after": 22.9
+       "before": 22.9,
+       "after": 25.73
       },
       {
        "field": "スコア",
-       "before": 82.51,
-       "after": 83.47
+       "before": 83.47,
+       "after": 86.25
       },
       {
        "field": "参考損切価格",
-       "before": 3216.03,
-       "after": 3262.75
+       "before": 3262.75,
+       "after": 3327.53
       },
       {
        "field": "損切幅（%）",
-       "before": 11.72,
-       "after": 10.44
+       "before": 10.44,
+       "after": 11.83
       },
       {
        "field": "出来高乾き度",
-       "before": 1.01,
-       "after": 0.86
+       "before": 0.86,
+       "after": 0.88
+      }
+     ]
+    },
+    {
+     "key": "9202",
+     "name": "ＡＮＡホールディングス",
+     "changes": [
+      {
+       "field": "単元金額（万円）",
+       "before": 34.0,
+       "after": 34.6
+      },
+      {
+       "field": "時価総額（億円）",
+       "before": 16461.1,
+       "after": 16732.3
+      },
+      {
+       "field": "ピボット",
+       "before": 3450.0,
+       "after": 3581.0
+      },
+      {
+       "field": "ピボット比（%）",
+       "before": -1.48,
+       "after": -3.52
+      },
+      {
+       "field": "株価",
+       "before": 3399.0,
+       "after": 3455.0
+      },
+      {
+       "field": "260日騰落（%）",
+       "before": 15.53,
+       "after": 18.12
+      },
+      {
+       "field": "スコア",
+       "before": 78.84,
+       "after": 80.17
+      },
+      {
+       "field": "参考損切価格",
+       "before": 3123.08,
+       "after": 3176.34
+      },
+      {
+       "field": "損切幅（%）",
+       "before": 9.48,
+       "after": 11.3
+      },
+      {
+       "field": "出来高乾き度",
+       "before": 1.2,
+       "after": 1.21
+      }
+     ]
+    },
+    {
+     "key": "9504",
+     "name": "中国電力",
+     "changes": [
+      {
+       "field": "単元金額（万円）",
+       "before": 10.8,
+       "after": 11.3
+      },
+      {
+       "field": "時価総額（億円）",
+       "before": 4183.2,
+       "after": 4384.5
+      },
+      {
+       "field": "ピボット比（%）",
+       "before": -5.92,
+       "after": -1.39
+      },
+      {
+       "field": "株価",
+       "before": 1080.5,
+       "after": 1132.5
+      },
+      {
+       "field": "260日騰落（%）",
+       "before": 10.17,
+       "after": 12.24
+      },
+      {
+       "field": "スコア",
+       "before": 60.33,
+       "after": 72.73
+      },
+      {
+       "field": "参考損切価格",
+       "before": 1053.58,
+       "after": 1066.95
+      },
+      {
+       "field": "損切幅（%）",
+       "before": 8.26,
+       "after": 7.1
+      },
+      {
+       "field": "トレンド条件",
+       "before": 6,
+       "after": 7
+      },
+      {
+       "field": "出来高乾き度",
+       "before": 0.77,
+       "after": 0.85
       }
      ]
     },
@@ -3176,48 +3084,53 @@
      "changes": [
       {
        "field": "単元金額（万円）",
-       "before": 28.9,
-       "after": 27.5
+       "before": 27.5,
+       "after": 26.9
       },
       {
        "field": "時価総額（億円）",
-       "before": 1045.0,
-       "after": 992.6
+       "before": 992.6,
+       "after": 971.3
       },
       {
        "field": "ピボット比（%）",
-       "before": -2.76,
-       "after": -7.63
+       "before": -7.63,
+       "after": -9.62
       },
       {
        "field": "株価",
-       "before": 2892.0,
-       "after": 2747.0
+       "before": 2747.0,
+       "after": 2688.0
       },
       {
        "field": "260日騰落（%）",
-       "before": 51.26,
-       "after": 44.58
+       "before": 44.58,
+       "after": 38.91
       },
       {
        "field": "スコア",
-       "before": 90.36,
-       "after": 76.82
+       "before": 76.82,
+       "after": 65.08
       },
       {
        "field": "参考損切価格",
-       "before": 2658.52,
-       "after": 2678.44
+       "before": 2678.44,
+       "after": 2705.04
       },
       {
        "field": "損切幅（%）",
-       "before": 10.61,
-       "after": 9.94
+       "before": 9.94,
+       "after": 9.04
+      },
+      {
+       "field": "トレンド条件",
+       "before": 7,
+       "after": 6
       },
       {
        "field": "出来高乾き度",
-       "before": 0.63,
-       "after": 0.79
+       "before": 0.79,
+       "after": 0.85
       }
      ]
     },
@@ -3227,48 +3140,48 @@
      "changes": [
       {
        "field": "単元金額（万円）",
-       "before": 62.7,
-       "after": 62.5
+       "before": 62.5,
+       "after": 63.2
       },
       {
        "field": "時価総額（億円）",
-       "before": 4630.1,
-       "after": 4615.3
+       "before": 4615.3,
+       "after": 4667.0
       },
       {
        "field": "ピボット比（%）",
-       "before": -4.42,
-       "after": -4.73
+       "before": -4.73,
+       "after": -3.66
       },
       {
        "field": "株価",
-       "before": 6270.0,
-       "after": 6250.0
+       "before": 6250.0,
+       "after": 6320.0
       },
       {
        "field": "260日騰落（%）",
-       "before": 13.79,
-       "after": 5.57
+       "before": 5.57,
+       "after": 11.27
       },
       {
        "field": "スコア",
-       "before": 62.29,
-       "after": 58.23
+       "before": 58.23,
+       "after": 58.85
       },
       {
        "field": "参考損切価格",
-       "before": 6047.2,
-       "after": 6066.8
+       "before": 6066.8,
+       "after": 6113.8
       },
       {
        "field": "損切幅（%）",
-       "before": 7.82,
-       "after": 7.52
+       "before": 7.52,
+       "after": 6.8
       },
       {
        "field": "出来高乾き度",
-       "before": 0.93,
-       "after": 1.01
+       "before": 1.01,
+       "after": 0.99
       }
      ]
     }
@@ -3276,13 +3189,123 @@
    "unchanged": 0
   },
   "themes": {
-   "hash": "70392b94c6154f2eab1f16ddc0e5abb020d513c9799584993a32c9cb3edb8051",
-   "date": "20261211",
+   "hash": "850bf95b360bee05c0a757c02102180c163fd096a8e656600322e417954e1b37",
+   "date": "20261218",
    "count": 4,
    "comparison": true,
-   "previous_date": "20261204",
+   "previous_date": "20261211",
    "previous_label": "前回公開データ",
    "added": [
+    {
+     "key": "セキュリティ・DX関連(NEC/富士通/ベイカレント中心)",
+     "name": "セキュリティ・DX関連(NEC/富士通/ベイカレント中心)",
+     "fields": {
+      "leaders": [
+       "6701 日本電気",
+       "6702 富士通",
+       "6532 ベイカレント"
+      ],
+      "earnings": "上方修正比率 0% / 高成長(予想+20%以上)比率 33%",
+      "margin": "買残4週変化 中央値 -1%",
+      "stage": "中期（高値更新が広がり中）（高値圏 29%、200MA上 90%、60日 +30%）",
+      "news": [
+       "09 Dec 2026 話題株ピックアップ【昼刊】：ＮＥＣ、ＪＩＮＳＨＤ、クオールＨＤ - 株探",
+       "18 Dec 2026 新日本電工(株)【5563】：株価・株式情報（夜間PTS含む） - Yahoo!ファイナンス",
+       "15 Dec 2026 日本電気、自社株TOBで3256万株を1株3462円で取得 応募が予定数を小幅超過 - Tokyo Brief",
+       "17 Sep 2026 インクルージョン＆ダイバーシティ : 企業情報 - NEC",
+       "18 Dec 2026 【FISCO銘柄コメント】富士通---国内最大のITサービス企業(フィスコ) - Yahoo!ファイナンス",
+       "14 Dec 2026 富士通---リバウンドを狙った動き - 株探",
+       "10 Dec 2026 富士通株が10連騰で約20%上昇―量子事業と国産AIへの期待高まる - 財経新聞",
+       "09 Oct 2026 富士通株が戻り歩調 「モナカ」の中身に高まる期待 - 日経ヴェリタス - 日本経済新聞"
+      ],
+      "driver": "業績/物語（富士通は量子・国産AI期待で急騰、ベイカレントは人材戦略評価も織り込み済み指摘あり）",
+      "summary": "AI・量子・DX期待で国内IT株堅調、ただし一部銘柄は織り込み済みで選別進行",
+      "caution": "みずほがベイカレント投資判断引き下げ「織り込み済み」、富士通急騰後の反落に注意"
+     }
+    },
+    {
+     "key": "耐量子暗号(PQC)・セキュリティ関連",
+     "name": "耐量子暗号(PQC)・セキュリティ関連",
+     "fields": {
+      "leaders": [
+       "4498 サイバートラスト",
+       "3858 ユビキタスＡＩ",
+       "4258 網屋"
+      ],
+      "earnings": "上方修正比率 0% / 高成長(予想+20%以上)比率 60%",
+      "margin": "買残4週変化 中央値 -2%",
+      "stage": "中期（高値更新が広がり中）（高値圏 40%、200MA上 100%、60日 +77%）",
+      "news": [
+       "16 Dec 2026 サイバートラスト(株)【4498】：今の株価の理由は？値動きの背景をAIが解説 - Yahoo!ファイナンス",
+       "15 Dec 2026 サイバートラスト株式会社×DAIBOUCHOU氏対談動画文字起こし（2026年12月15日公開）（2） - 株探",
+       "19 Oct 2026 サイバートラスト、データ主権確保を実現する PQC 対応可能な鍵管理サービスを提供開始 - サイバートラスト",
+       "18 Dec 2026 サイバートラスト－急騰 米ＪＰモルガンが27年7月までに耐量子計算機暗号への移行を推進と伝わる(トレーダーズ・ウェブ) - Yahoo!ファイナンス",
+       "07 Dec 2026 (株)ユビキタスＡＩ【3858】：今の株価の理由は？値動きの背景をAIが解説 - Yahoo!ファイナンス",
+       "15 Dec 2026 ＜動意株・１５日＞（前引け）＝ユビＡＩ、ＮＩＴＴＯＫ、楽待 - 株探",
+       "29 Oct 2026 株価インパクト予報：ユアテックの自社株買い発表・ユビキタスAIの信用規制開始などに注目（注目アクション銘柄） - QUICK Money World",
+       "01 Dec 2026 ＜動意株・１日＞（前引け）＝Ｔ－ＢＡＳＥ、ユビキタスＡＩ、イビデン - 株探"
+      ],
+      "driver": "物語/国策（サイバートラストのPQC移行報道やデータ主権訴求が株価材料、業績上方修正は一部企業に限定）",
+      "summary": "耐量子暗号移行という物語先行でサイバートラストが急騰、業績裏付けは限定的",
+      "caution": "信用規制開始や買残減少、米同業セクター相対弱さが過熱一服のサインか"
+     }
+    },
+    {
+     "key": "値動き連動バスケット（業種混在・個別材料先行型）",
+     "name": "値動き連動バスケット（業種混在・個別材料先行型）",
+     "fields": {
+      "leaders": [
+       "4597 ソレイジア・ファーマ",
+       "2175 エス・エム・エス",
+       "6721 ウインテスト"
+      ],
+      "earnings": "上方修正比率 0% / 高成長(予想+20%以上)比率 0%",
+      "margin": "買残4週変化 中央値 +4%",
+      "stage": "中期（高値更新が広がり中）（高値圏 0%、200MA上 75%、60日 +35%）",
+      "news": [
+       "16 Dec 2026 ソレイジア・ファーマ(株)【4597】：株つぶやき - Yahoo!ファイナンス",
+       "25 Jul 2026 Heartseed、ソレイジア、ジーエヌアイグループが上昇、Delta-Fly、セルソース、サンバイオが下落 - 日経バイオテクONLINE",
+       "08 Jun 2026 ソレイジア・ファーマ(株)【4597】：現物信用売買内訳時系列 - Yahoo!ファイナンス",
+       "13 Aug 2026 ソレイジア、上期最終が赤字拡大で着地・4-6月期も赤字拡大 - 株探",
+       "29 Oct 2026 【決算速報】エスエムエス、上期経常は10％増益で着地(株探ニュース) - Yahoo!ファイナンス",
+       "06 Aug 2026 決算:オアシス、エスエムエス株買い増し 保有比率20％超え - 日本経済新聞",
+       "29 Oct 2026 エスエムエス、上期経常は10％増益で着地 - 株探",
+       "20 Oct 2026 【深層】国内SaaSに迫るオアシス:狙われたSMS、PAコンサル、インフォマートの共通点 - トウシル"
+      ],
+      "driver": "物語（上方修正0%・高成長0%で業績裏付け薄く、出来高急増やアクティビスト思惑が先行）",
+      "summary": "業績裏付け乏しく、思惑・出来高変動主導で値動きが連動する混成テーマ",
+      "caution": "上方修正皆無・ソレイジア赤字拡大の一方で出来高急増銘柄が目立ち過熱と材料不足の乖離に注意"
+     }
+    },
+    {
+     "key": "MBO思惑とバイオ材料が混在する値動き連動テーマ",
+     "name": "MBO思惑とバイオ材料が混在する値動き連動テーマ",
+     "fields": {
+      "leaders": [
+       "7733 オリンパス",
+       "4565 ネクセラファーマ",
+       "6727 ワコム"
+      ],
+      "earnings": "上方修正比率 0% / 高成長(予想+20%以上)比率 0%",
+      "margin": "買残4週変化 中央値 +3%",
+      "stage": "初期（まだ高値圏が少ない）（高値圏 20%、200MA上 60%、60日 +1%）",
+      "news": [
+       "17 Dec 2026 オリンパス(株)【OCPNY】：株価・株式情報 - Yahoo!ファイナンス",
+       "14 Oct 2026 オリンパス株価急落 FDA警告書に再び高まる警戒感 - 日本経済新聞",
+       "10 Nov 2026 オリンパス、今期最終を1035億～1120億円に上方修正 - 株探",
+       "14 Oct 2026 オリンパス株が急落した理由とは - Investing.com - FX | 株式市場 | ファイナンス | 金融ニュース",
+       "30 Nov 2026 前月末比42.4%高のネクセラファーマなどバイオ株が逆行高。今週はAI株の反転上昇が続けば年末高に期待も - トウシル",
+       "15 Dec 2026 ネクセラファーマ－大幅反落 アッヴィとの契約一時金1億米ドル受領 4Q売上計上へ〔DZH 個別株情報〕(時事通信) - Yahoo!ファイナンス",
+       "07 Dec 2026 ネクセラファーマ（4565）、医薬品販売で得たキャッシュを創薬事業に投資 2027年に主要なフェーズ3試験結果が判明予定 - ログミーFinance",
+       "02 Nov 2026 ネクセラファーマ株価が2年ぶり高値 1〜9月23億円の最終黒字 - 日本経済新聞"
+      ],
+      "driver": "物語/業績（ワコムMBO思惑、ネクセラのアッヴィ契約金、オリンパス上方修正が併存）",
+      "summary": "MBOとバイオ材料が主導、業績裏付けは薄く持続性は不明な混成テーマ",
+      "caution": "ネクセラ急伸後の急反落、オリンパスFDA警告再燃、MBO思惑の過熱懸念"
+     }
+    }
+   ],
+   "removed": [
     {
      "key": "データセンター・電力インフラ関連建設＋防衛機械",
      "name": "データセンター・電力インフラ関連建設＋防衛機械",
@@ -3389,116 +3412,6 @@
       "driver": "物語/国策（耐量子暗号やPQC関連、不正アクセス対応で材料先行し業績裏付けは不明）",
       "summary": "セキュリティ・PQC物色が先行、業績改善は乏しく短期資金主導の値動き",
       "caution": "S高や4日続落など乱高下、出来高急増と急落が混在し過熱と失速の兆候"
-     }
-    }
-   ],
-   "removed": [
-    {
-     "key": "内需ディフェンシブ・人手不足対応銘柄群（警備・介護・外食・IT受託）",
-     "name": "内需ディフェンシブ・人手不足対応銘柄群（警備・介護・外食・IT受託）",
-     "fields": {
-      "leaders": [
-       "4502 武田薬品工業",
-       "6532 ベイカレント",
-       "7832 バンダイナムコホールディングス"
-      ],
-      "earnings": "上方修正比率 0% / 高成長(予想+20%以上)比率 22%",
-      "margin": "買残4週変化 中央値 -1%",
-      "stage": "末期の可能性（大半が高値圏）（高値圏 63%、200MA上 96%、60日 +17%）",
-      "news": [
-       "04 Dec 2026 武田薬品工業(株)【TAK】：株価・株式情報 - Yahoo!ファイナンス",
-       "03 Dec 2026 武田薬品工業株が年初来高値 米ヘルスケア株の上昇が追い風との見方 - 日本経済新聞",
-       "02 Dec 2026 武田薬品工業(株)【TKPYY】：株価・株式情報 - Yahoo!ファイナンス",
-       "20 Nov 2026 武田薬品工業株価が上昇している理由は?新薬開発と業績改善が株価を押し上げる - EBC Financial Group",
-       "04 Dec 2026 【アナリスト評価】ベイカレント、レーティング中立を据置き、目標株価15,000円に引上げ（米系大手証券）(アイフィス株予報) - Yahoo!ファイナンス",
-       "25 Nov 2026 「専門性より柔軟性」 ベイカレントや山岡家、人材戦略が呼ぶ株高 - 日本経済新聞",
-       "16 Oct 2026 ベイカレントがストップ高で最高値､2Q決算は28％最終増益 - 四季報オンライン",
-       "16 Oct 2026 話題株ピックアップ【夕刊】（1）：ベイカレント、ＳＨＩＦＴ、Ｇセキュリ - 株探"
-      ],
-      "driver": "業績/国策（ベイカレント等IT受託は好決算、警備・介護は人手不足や高齢化対応という政策追い風が背景）",
-      "summary": "高値圏銘柄が多く、業績相場の終盤で新規材料待ちの局面とみられる",
-      "caution": "上方修正比率0%で材料出尽くし感、高値圏比率63%と過熱気味な点に注意"
-     }
-    },
-    {
-     "key": "好決算・増配牽引の個別優良株物色（業種横断）",
-     "name": "好決算・増配牽引の個別優良株物色（業種横断）",
-     "fields": {
-      "leaders": [
-       "7747 朝日インテック",
-       "8253 クレディセゾン",
-       "9989 サンドラッグ"
-      ],
-      "earnings": "上方修正比率 0% / 高成長(予想+20%以上)比率 25%",
-      "margin": "買残4週変化 中央値 +8%",
-      "stage": "初期（まだ高値圏が少ない）（高値圏 12%、200MA上 88%、60日 +8%）",
-      "news": [
-       "03 Dec 2026 後場コメント No.4 アサヒインテック、建設技研、かんぽ、ティアンドエス、ＯＢＣ、ＧＭＯ－ＦＧ(トレーダーズ・ウェブ) - Yahoo!ファイナンス",
-       "20 Nov 2026 朝日インテクが新値街道まい進、リスクオフ局面でもグローバルニッチ成長株に資金流入 - 株探",
-       "03 Dec 2026 朝日インテック－MSMUFGが目標株価引き上げ 持続性ある要因による1Q上振れを評価〔DZH 個別株情報〕(時事通信) - Yahoo!ファイナンス",
-       "15 Nov 2026 朝日インテック、日電子◆今日のフィスコ注目銘柄◆ - 株探",
-       "03 Dec 2026 【アナリスト評価】クレディセゾン、レーティング強気を継続、目標株価5,900円に引上げ（日系中堅証券）(アイフィス株予報) - Yahoo!ファイナンス",
-       "16 Nov 2026 クレディセゾン株価がストップ高 27年3月期上方修正、配当増額も - 日本経済新聞",
-       "16 Nov 2026 前日に動いた銘柄 part1 OBARA、ワタミ、クレディセゾンなど - 株探",
-       "16 Nov 2026 【クレディセゾン FY2026 Q2 決算説明会】上期最高益から通期予想を大幅上方修正、当期利益900億円へ 自己株200億円取得・増配も発表 - BigGo ファイナンス"
-      ],
-      "driver": "業績（クレディセゾンの上方修正・増配、朝日インテックの1Q上振れなど好決算が株価を牽引）",
-      "summary": "好決算銘柄が個別に買われる局面、テーマとしての一体感は弱い",
-      "caution": "上方修正比率0%、高成長比率25%と業績面の広がりは不明瞭"
-     }
-    },
-    {
-     "key": "国内IT・DX/セキュリティ関連株",
-     "name": "国内IT・DX/セキュリティ関連株",
-     "fields": {
-      "leaders": [
-       "6701 日本電気",
-       "6702 富士通",
-       "4768 大塚商会"
-      ],
-      "earnings": "上方修正比率 0% / 高成長(予想+20%以上)比率 22%",
-      "margin": "買残4週変化 中央値 -1%",
-      "stage": "中期（高値更新が広がり中）（高値圏 44%、200MA上 100%、60日 +19%）",
-      "news": [
-       "04 Dec 2026 【アナリスト予想】日本電気、27年3月期経常予想。対前週0.4%上昇。(アイフィス株予報) - Yahoo!ファイナンス",
-       "09 Nov 2026 ＮＴＴ、保有するＮＥＣ全株売却へ 業務提携は継続 - Reuters",
-       "17 Sep 2026 インクルージョン＆ダイバーシティ : 企業情報 - NEC",
-       "01 Dec 2026 NTT・1Finity・NEC、異ベンダー光装置を一元制御 100万パス実証で復旧工数半減 - BigGo ファイナンス",
-       "03 Dec 2026 富士通【6702】の株価チャート｜日足・分足・週足・月足・年足｜株探（かぶたん） - 株探",
-       "04 Dec 2026 日経平均は52円高でスタート、NRIや富士通などが上昇／寄り付き概況(フィスコ) - Yahoo!ファイナンス",
-       "09 Oct 2026 富士通株が戻り歩調 「モナカ」の中身に高まる期待 - 日経ヴェリタス - 日本経済新聞",
-       "02 Nov 2026 富士通ショック、サイバーセキュリティ株が総崩れの中、31.7%高の化学株など好業績割安株が躍進！米国中間選挙で激変する今週の注目テーマ - トウシル"
-      ],
-      "driver": "業績/物語（大塚商会の上方修正と目標株価引上げ、セキュリティ意識の高まりが背景）",
-      "summary": "DX・セキュリティ需要を背景に堅調だが、米国比較では物色の広がりは限定的",
-      "caution": "富士通ショックでセキュリティ株総崩れの報道あり、過熱後の反落兆候に注意"
-     }
-    },
-    {
-     "key": "AI脅威論でサイバーセキュリティ関連株",
-     "name": "AI脅威論でサイバーセキュリティ関連株",
-     "fields": {
-      "leaders": [
-       "4498 サイバートラスト",
-       "3692 ＦＦＲＩセキュリティ",
-       "4258 網屋"
-      ],
-      "earnings": "上方修正比率 0% / 高成長(予想+20%以上)比率 40%",
-      "margin": "買残4週変化 中央値 -2%",
-      "stage": "中期（高値更新が広がり中）（高値圏 20%、200MA上 100%、60日 +50%）",
-      "news": [
-       "04 Dec 2026 サイバートラスト－買い気配 AI脅威論が強まる サイバーセキュリティ関連に買い(トレーダーズ・ウェブ) - Yahoo!ファイナンス",
-       "02 Dec 2026 サイバートラスト---OSSの導入時からEOL後まで一貫支援する新サービスを開始 - 株探",
-       "07 Jul 2026 サイバートラスト、「AI 時代の重要インフラサプライチェーン向けトラスト基盤構想」第 2 弾として SUSE との連携を推進 - サイバートラスト",
-       "20 Oct 2026 サイバートラストがマイナス転換､データ暗号化も上値重い - 四季報オンライン",
-       "27 Nov 2026 (株)ＦＦＲＩセキュリティ【3692】：現物信用売買内訳時系列 - Yahoo!ファイナンス",
-       "14 Oct 2026 FFRIセキュリティ、株価一時12%安 関連銘柄に利益確定売り - 日本経済新聞",
-       "08 Oct 2026 FFRIセキュリティの目標株価は?サイバーセキュリティ株急騰で今後はどうなる? - EBC Financial Group",
-       "13 Nov 2026 ＦＦＲＩは続落、４～９月期純利益３０％減 - 株探"
-      ],
-      "driver": "物語/業績（AI脅威論による思惑買いと一部企業のM&A・高成長期待が混在）",
-      "summary": "AI脅威論で物色が続くが、個別企業の業績は好悪まちまちで選別が進む局面",
-      "caution": "FFRI急落・減益、サイバートラストの上値重さ、信用買い残減少は過熱一服の兆し"
      }
     }
    ],
@@ -3506,6 +3419,116 @@
    "unchanged": 0,
    "current_topics": [
     {
+     "key": "セキュリティ・DX関連(NEC/富士通/ベイカレント中心)",
+     "name": "セキュリティ・DX関連(NEC/富士通/ベイカレント中心)",
+     "fields": {
+      "leaders": [
+       "6701 日本電気",
+       "6702 富士通",
+       "6532 ベイカレント"
+      ],
+      "earnings": "上方修正比率 0% / 高成長(予想+20%以上)比率 33%",
+      "margin": "買残4週変化 中央値 -1%",
+      "stage": "中期（高値更新が広がり中）（高値圏 29%、200MA上 90%、60日 +30%）",
+      "news": [
+       "09 Dec 2026 話題株ピックアップ【昼刊】：ＮＥＣ、ＪＩＮＳＨＤ、クオールＨＤ - 株探",
+       "18 Dec 2026 新日本電工(株)【5563】：株価・株式情報（夜間PTS含む） - Yahoo!ファイナンス",
+       "15 Dec 2026 日本電気、自社株TOBで3256万株を1株3462円で取得 応募が予定数を小幅超過 - Tokyo Brief",
+       "17 Sep 2026 インクルージョン＆ダイバーシティ : 企業情報 - NEC",
+       "18 Dec 2026 【FISCO銘柄コメント】富士通---国内最大のITサービス企業(フィスコ) - Yahoo!ファイナンス",
+       "14 Dec 2026 富士通---リバウンドを狙った動き - 株探",
+       "10 Dec 2026 富士通株が10連騰で約20%上昇―量子事業と国産AIへの期待高まる - 財経新聞",
+       "09 Oct 2026 富士通株が戻り歩調 「モナカ」の中身に高まる期待 - 日経ヴェリタス - 日本経済新聞"
+      ],
+      "driver": "業績/物語（富士通は量子・国産AI期待で急騰、ベイカレントは人材戦略評価も織り込み済み指摘あり）",
+      "summary": "AI・量子・DX期待で国内IT株堅調、ただし一部銘柄は織り込み済みで選別進行",
+      "caution": "みずほがベイカレント投資判断引き下げ「織り込み済み」、富士通急騰後の反落に注意"
+     }
+    },
+    {
+     "key": "耐量子暗号(PQC)・セキュリティ関連",
+     "name": "耐量子暗号(PQC)・セキュリティ関連",
+     "fields": {
+      "leaders": [
+       "4498 サイバートラスト",
+       "3858 ユビキタスＡＩ",
+       "4258 網屋"
+      ],
+      "earnings": "上方修正比率 0% / 高成長(予想+20%以上)比率 60%",
+      "margin": "買残4週変化 中央値 -2%",
+      "stage": "中期（高値更新が広がり中）（高値圏 40%、200MA上 100%、60日 +77%）",
+      "news": [
+       "16 Dec 2026 サイバートラスト(株)【4498】：今の株価の理由は？値動きの背景をAIが解説 - Yahoo!ファイナンス",
+       "15 Dec 2026 サイバートラスト株式会社×DAIBOUCHOU氏対談動画文字起こし（2026年12月15日公開）（2） - 株探",
+       "19 Oct 2026 サイバートラスト、データ主権確保を実現する PQC 対応可能な鍵管理サービスを提供開始 - サイバートラスト",
+       "18 Dec 2026 サイバートラスト－急騰 米ＪＰモルガンが27年7月までに耐量子計算機暗号への移行を推進と伝わる(トレーダーズ・ウェブ) - Yahoo!ファイナンス",
+       "07 Dec 2026 (株)ユビキタスＡＩ【3858】：今の株価の理由は？値動きの背景をAIが解説 - Yahoo!ファイナンス",
+       "15 Dec 2026 ＜動意株・１５日＞（前引け）＝ユビＡＩ、ＮＩＴＴＯＫ、楽待 - 株探",
+       "29 Oct 2026 株価インパクト予報：ユアテックの自社株買い発表・ユビキタスAIの信用規制開始などに注目（注目アクション銘柄） - QUICK Money World",
+       "01 Dec 2026 ＜動意株・１日＞（前引け）＝Ｔ－ＢＡＳＥ、ユビキタスＡＩ、イビデン - 株探"
+      ],
+      "driver": "物語/国策（サイバートラストのPQC移行報道やデータ主権訴求が株価材料、業績上方修正は一部企業に限定）",
+      "summary": "耐量子暗号移行という物語先行でサイバートラストが急騰、業績裏付けは限定的",
+      "caution": "信用規制開始や買残減少、米同業セクター相対弱さが過熱一服のサインか"
+     }
+    },
+    {
+     "key": "値動き連動バスケット（業種混在・個別材料先行型）",
+     "name": "値動き連動バスケット（業種混在・個別材料先行型）",
+     "fields": {
+      "leaders": [
+       "4597 ソレイジア・ファーマ",
+       "2175 エス・エム・エス",
+       "6721 ウインテスト"
+      ],
+      "earnings": "上方修正比率 0% / 高成長(予想+20%以上)比率 0%",
+      "margin": "買残4週変化 中央値 +4%",
+      "stage": "中期（高値更新が広がり中）（高値圏 0%、200MA上 75%、60日 +35%）",
+      "news": [
+       "16 Dec 2026 ソレイジア・ファーマ(株)【4597】：株つぶやき - Yahoo!ファイナンス",
+       "25 Jul 2026 Heartseed、ソレイジア、ジーエヌアイグループが上昇、Delta-Fly、セルソース、サンバイオが下落 - 日経バイオテクONLINE",
+       "08 Jun 2026 ソレイジア・ファーマ(株)【4597】：現物信用売買内訳時系列 - Yahoo!ファイナンス",
+       "13 Aug 2026 ソレイジア、上期最終が赤字拡大で着地・4-6月期も赤字拡大 - 株探",
+       "29 Oct 2026 【決算速報】エスエムエス、上期経常は10％増益で着地(株探ニュース) - Yahoo!ファイナンス",
+       "06 Aug 2026 決算:オアシス、エスエムエス株買い増し 保有比率20％超え - 日本経済新聞",
+       "29 Oct 2026 エスエムエス、上期経常は10％増益で着地 - 株探",
+       "20 Oct 2026 【深層】国内SaaSに迫るオアシス:狙われたSMS、PAコンサル、インフォマートの共通点 - トウシル"
+      ],
+      "driver": "物語（上方修正0%・高成長0%で業績裏付け薄く、出来高急増やアクティビスト思惑が先行）",
+      "summary": "業績裏付け乏しく、思惑・出来高変動主導で値動きが連動する混成テーマ",
+      "caution": "上方修正皆無・ソレイジア赤字拡大の一方で出来高急増銘柄が目立ち過熱と材料不足の乖離に注意"
+     }
+    },
+    {
+     "key": "MBO思惑とバイオ材料が混在する値動き連動テーマ",
+     "name": "MBO思惑とバイオ材料が混在する値動き連動テーマ",
+     "fields": {
+      "leaders": [
+       "7733 オリンパス",
+       "4565 ネクセラファーマ",
+       "6727 ワコム"
+      ],
+      "earnings": "上方修正比率 0% / 高成長(予想+20%以上)比率 0%",
+      "margin": "買残4週変化 中央値 +3%",
+      "stage": "初期（まだ高値圏が少ない）（高値圏 20%、200MA上 60%、60日 +1%）",
+      "news": [
+       "17 Dec 2026 オリンパス(株)【OCPNY】：株価・株式情報 - Yahoo!ファイナンス",
+       "14 Oct 2026 オリンパス株価急落 FDA警告書に再び高まる警戒感 - 日本経済新聞",
+       "10 Nov 2026 オリンパス、今期最終を1035億～1120億円に上方修正 - 株探",
+       "14 Oct 2026 オリンパス株が急落した理由とは - Investing.com - FX | 株式市場 | ファイナンス | 金融ニュース",
+       "30 Nov 2026 前月末比42.4%高のネクセラファーマなどバイオ株が逆行高。今週はAI株の反転上昇が続けば年末高に期待も - トウシル",
+       "15 Dec 2026 ネクセラファーマ－大幅反落 アッヴィとの契約一時金1億米ドル受領 4Q売上計上へ〔DZH 個別株情報〕(時事通信) - Yahoo!ファイナンス",
+       "07 Dec 2026 ネクセラファーマ（4565）、医薬品販売で得たキャッシュを創薬事業に投資 2027年に主要なフェーズ3試験結果が判明予定 - ログミーFinance",
+       "02 Nov 2026 ネクセラファーマ株価が2年ぶり高値 1〜9月23億円の最終黒字 - 日本経済新聞"
+      ],
+      "driver": "物語/業績（ワコムMBO思惑、ネクセラのアッヴィ契約金、オリンパス上方修正が併存）",
+      "summary": "MBOとバイオ材料が主導、業績裏付けは薄く持続性は不明な混成テーマ",
+      "caution": "ネクセラ急伸後の急反落、オリンパスFDA警告再燃、MBO思惑の過熱懸念"
+     }
+    }
+   ],
+   "previous_topics": [
+    {
      "key": "データセンター・電力インフラ関連建設＋防衛機械",
      "name": "データセンター・電力インフラ関連建設＋防衛機械",
      "fields": {
@@ -3613,126 +3636,261 @@
       "caution": "S高や4日続落など乱高下、出来高急増と急落が混在し過熱と失速の兆候"
      }
     }
-   ],
-   "previous_topics": [
-    {
-     "key": "内需ディフェンシブ・人手不足対応銘柄群（警備・介護・外食・IT受託）",
-     "name": "内需ディフェンシブ・人手不足対応銘柄群（警備・介護・外食・IT受託）",
-     "fields": {
-      "leaders": [
-       "4502 武田薬品工業",
-       "6532 ベイカレント",
-       "7832 バンダイナムコホールディングス"
-      ],
-      "earnings": "上方修正比率 0% / 高成長(予想+20%以上)比率 22%",
-      "margin": "買残4週変化 中央値 -1%",
-      "stage": "末期の可能性（大半が高値圏）（高値圏 63%、200MA上 96%、60日 +17%）",
-      "news": [
-       "04 Dec 2026 武田薬品工業(株)【TAK】：株価・株式情報 - Yahoo!ファイナンス",
-       "03 Dec 2026 武田薬品工業株が年初来高値 米ヘルスケア株の上昇が追い風との見方 - 日本経済新聞",
-       "02 Dec 2026 武田薬品工業(株)【TKPYY】：株価・株式情報 - Yahoo!ファイナンス",
-       "20 Nov 2026 武田薬品工業株価が上昇している理由は?新薬開発と業績改善が株価を押し上げる - EBC Financial Group",
-       "04 Dec 2026 【アナリスト評価】ベイカレント、レーティング中立を据置き、目標株価15,000円に引上げ（米系大手証券）(アイフィス株予報) - Yahoo!ファイナンス",
-       "25 Nov 2026 「専門性より柔軟性」 ベイカレントや山岡家、人材戦略が呼ぶ株高 - 日本経済新聞",
-       "16 Oct 2026 ベイカレントがストップ高で最高値､2Q決算は28％最終増益 - 四季報オンライン",
-       "16 Oct 2026 話題株ピックアップ【夕刊】（1）：ベイカレント、ＳＨＩＦＴ、Ｇセキュリ - 株探"
-      ],
-      "driver": "業績/国策（ベイカレント等IT受託は好決算、警備・介護は人手不足や高齢化対応という政策追い風が背景）",
-      "summary": "高値圏銘柄が多く、業績相場の終盤で新規材料待ちの局面とみられる",
-      "caution": "上方修正比率0%で材料出尽くし感、高値圏比率63%と過熱気味な点に注意"
-     }
-    },
-    {
-     "key": "好決算・増配牽引の個別優良株物色（業種横断）",
-     "name": "好決算・増配牽引の個別優良株物色（業種横断）",
-     "fields": {
-      "leaders": [
-       "7747 朝日インテック",
-       "8253 クレディセゾン",
-       "9989 サンドラッグ"
-      ],
-      "earnings": "上方修正比率 0% / 高成長(予想+20%以上)比率 25%",
-      "margin": "買残4週変化 中央値 +8%",
-      "stage": "初期（まだ高値圏が少ない）（高値圏 12%、200MA上 88%、60日 +8%）",
-      "news": [
-       "03 Dec 2026 後場コメント No.4 アサヒインテック、建設技研、かんぽ、ティアンドエス、ＯＢＣ、ＧＭＯ－ＦＧ(トレーダーズ・ウェブ) - Yahoo!ファイナンス",
-       "20 Nov 2026 朝日インテクが新値街道まい進、リスクオフ局面でもグローバルニッチ成長株に資金流入 - 株探",
-       "03 Dec 2026 朝日インテック－MSMUFGが目標株価引き上げ 持続性ある要因による1Q上振れを評価〔DZH 個別株情報〕(時事通信) - Yahoo!ファイナンス",
-       "15 Nov 2026 朝日インテック、日電子◆今日のフィスコ注目銘柄◆ - 株探",
-       "03 Dec 2026 【アナリスト評価】クレディセゾン、レーティング強気を継続、目標株価5,900円に引上げ（日系中堅証券）(アイフィス株予報) - Yahoo!ファイナンス",
-       "16 Nov 2026 クレディセゾン株価がストップ高 27年3月期上方修正、配当増額も - 日本経済新聞",
-       "16 Nov 2026 前日に動いた銘柄 part1 OBARA、ワタミ、クレディセゾンなど - 株探",
-       "16 Nov 2026 【クレディセゾン FY2026 Q2 決算説明会】上期最高益から通期予想を大幅上方修正、当期利益900億円へ 自己株200億円取得・増配も発表 - BigGo ファイナンス"
-      ],
-      "driver": "業績（クレディセゾンの上方修正・増配、朝日インテックの1Q上振れなど好決算が株価を牽引）",
-      "summary": "好決算銘柄が個別に買われる局面、テーマとしての一体感は弱い",
-      "caution": "上方修正比率0%、高成長比率25%と業績面の広がりは不明瞭"
-     }
-    },
-    {
-     "key": "国内IT・DX/セキュリティ関連株",
-     "name": "国内IT・DX/セキュリティ関連株",
-     "fields": {
-      "leaders": [
-       "6701 日本電気",
-       "6702 富士通",
-       "4768 大塚商会"
-      ],
-      "earnings": "上方修正比率 0% / 高成長(予想+20%以上)比率 22%",
-      "margin": "買残4週変化 中央値 -1%",
-      "stage": "中期（高値更新が広がり中）（高値圏 44%、200MA上 100%、60日 +19%）",
-      "news": [
-       "04 Dec 2026 【アナリスト予想】日本電気、27年3月期経常予想。対前週0.4%上昇。(アイフィス株予報) - Yahoo!ファイナンス",
-       "09 Nov 2026 ＮＴＴ、保有するＮＥＣ全株売却へ 業務提携は継続 - Reuters",
-       "17 Sep 2026 インクルージョン＆ダイバーシティ : 企業情報 - NEC",
-       "01 Dec 2026 NTT・1Finity・NEC、異ベンダー光装置を一元制御 100万パス実証で復旧工数半減 - BigGo ファイナンス",
-       "03 Dec 2026 富士通【6702】の株価チャート｜日足・分足・週足・月足・年足｜株探（かぶたん） - 株探",
-       "04 Dec 2026 日経平均は52円高でスタート、NRIや富士通などが上昇／寄り付き概況(フィスコ) - Yahoo!ファイナンス",
-       "09 Oct 2026 富士通株が戻り歩調 「モナカ」の中身に高まる期待 - 日経ヴェリタス - 日本経済新聞",
-       "02 Nov 2026 富士通ショック、サイバーセキュリティ株が総崩れの中、31.7%高の化学株など好業績割安株が躍進！米国中間選挙で激変する今週の注目テーマ - トウシル"
-      ],
-      "driver": "業績/物語（大塚商会の上方修正と目標株価引上げ、セキュリティ意識の高まりが背景）",
-      "summary": "DX・セキュリティ需要を背景に堅調だが、米国比較では物色の広がりは限定的",
-      "caution": "富士通ショックでセキュリティ株総崩れの報道あり、過熱後の反落兆候に注意"
-     }
-    },
-    {
-     "key": "AI脅威論でサイバーセキュリティ関連株",
-     "name": "AI脅威論でサイバーセキュリティ関連株",
-     "fields": {
-      "leaders": [
-       "4498 サイバートラスト",
-       "3692 ＦＦＲＩセキュリティ",
-       "4258 網屋"
-      ],
-      "earnings": "上方修正比率 0% / 高成長(予想+20%以上)比率 40%",
-      "margin": "買残4週変化 中央値 -2%",
-      "stage": "中期（高値更新が広がり中）（高値圏 20%、200MA上 100%、60日 +50%）",
-      "news": [
-       "04 Dec 2026 サイバートラスト－買い気配 AI脅威論が強まる サイバーセキュリティ関連に買い(トレーダーズ・ウェブ) - Yahoo!ファイナンス",
-       "02 Dec 2026 サイバートラスト---OSSの導入時からEOL後まで一貫支援する新サービスを開始 - 株探",
-       "07 Jul 2026 サイバートラスト、「AI 時代の重要インフラサプライチェーン向けトラスト基盤構想」第 2 弾として SUSE との連携を推進 - サイバートラスト",
-       "20 Oct 2026 サイバートラストがマイナス転換､データ暗号化も上値重い - 四季報オンライン",
-       "27 Nov 2026 (株)ＦＦＲＩセキュリティ【3692】：現物信用売買内訳時系列 - Yahoo!ファイナンス",
-       "14 Oct 2026 FFRIセキュリティ、株価一時12%安 関連銘柄に利益確定売り - 日本経済新聞",
-       "08 Oct 2026 FFRIセキュリティの目標株価は?サイバーセキュリティ株急騰で今後はどうなる? - EBC Financial Group",
-       "13 Nov 2026 ＦＦＲＩは続落、４～９月期純利益３０％減 - 株探"
-      ],
-      "driver": "物語/業績（AI脅威論による思惑買いと一部企業のM&A・高成長期待が混在）",
-      "summary": "AI脅威論で物色が続くが、個別企業の業績は好悪まちまちで選別が進む局面",
-      "caution": "FFRI急落・減益、サイバートラストの上値重さ、信用買い残減少は過熱一服の兆し"
-     }
-    }
    ]
   },
   "radar": {
-   "hash": "aaed46f994718113ec3101c755f7db9b11f5c10149ecf8d8e1e0a647f41388d6",
-   "date": "2026-12-11",
-   "count": 45,
+   "hash": "d126fa139c136180d5a864ae33bafcf453f93124f7253e09de081cf49ed8d511",
+   "date": "2026-12-18",
+   "count": 29,
    "comparison": true,
-   "previous_date": "2026-12-04",
+   "previous_date": "2026-12-11",
    "previous_label": "前回公開データ",
    "added": [
+    {
+     "key": "4475",
+     "name": "ＨＥＮＮＧＥ",
+     "fields": {
+      "sector": "情報･通信業",
+      "r20": 42.0,
+      "turnover_oku": 45.5
+     }
+    },
+    {
+     "key": "4493",
+     "name": "サイバーセキュリティクラウド",
+     "fields": {
+      "sector": "情報･通信業",
+      "r20": 39.0,
+      "turnover_oku": 26.7
+     }
+    },
+    {
+     "key": "3788",
+     "name": "ＧＭＯグローバルサイン・ホールディングス",
+     "fields": {
+      "sector": "情報･通信業",
+      "r20": 36.3,
+      "turnover_oku": 6.8
+     }
+    },
+    {
+     "key": "3040",
+     "name": "ソリトンシステムズ",
+     "fields": {
+      "sector": "情報･通信業",
+      "r20": 35.0,
+      "turnover_oku": 7.2
+     }
+    },
+    {
+     "key": "2326",
+     "name": "デジタルアーツ",
+     "fields": {
+      "sector": "情報･通信業",
+      "r20": 24.7,
+      "turnover_oku": 10.6
+     }
+    },
+    {
+     "key": "338A",
+     "name": "ＺｅｎｍｕＴｅｃｈ",
+     "fields": {
+      "sector": "情報･通信業",
+      "r20": 18.0,
+      "turnover_oku": 20.5
+     }
+    },
+    {
+     "key": "3697",
+     "name": "ＳＨＩＦＴ",
+     "fields": {
+      "sector": "情報･通信業",
+      "r20": 15.8,
+      "turnover_oku": 54.6
+     }
+    },
+    {
+     "key": "3692",
+     "name": "ＦＦＲＩセキュリティ",
+     "fields": {
+      "sector": "情報･通信業",
+      "r20": 15.5,
+      "turnover_oku": 14.7
+     }
+    },
+    {
+     "key": "3858",
+     "name": "ユビキタスＡＩ",
+     "fields": {
+      "sector": "情報･通信業",
+      "r20": 84.0,
+      "turnover_oku": 32.8
+     }
+    },
+    {
+     "key": "4258",
+     "name": "網屋",
+     "fields": {
+      "sector": "情報･通信業",
+      "r20": 62.4,
+      "turnover_oku": 16.9
+     }
+    },
+    {
+     "key": "4395",
+     "name": "アクリート",
+     "fields": {
+      "sector": "情報･通信業",
+      "r20": 56.6,
+      "turnover_oku": 10.0
+     }
+    },
+    {
+     "key": "4260",
+     "name": "ハイブリッドテクノロジーズ",
+     "fields": {
+      "sector": "情報･通信業",
+      "r20": 54.4,
+      "turnover_oku": 5.8
+     }
+    },
+    {
+     "key": "6597",
+     "name": "ＨＰＣシステムズ",
+     "fields": {
+      "sector": "電気機器",
+      "r20": 19.5,
+      "turnover_oku": 3.2
+     }
+    },
+    {
+     "key": "2216",
+     "name": "カンロ",
+     "fields": {
+      "sector": "食料品",
+      "r20": 67.6,
+      "turnover_oku": 4.1
+     }
+    },
+    {
+     "key": "9632",
+     "name": "スバル興業",
+     "fields": {
+      "sector": "サービス業",
+      "r20": 39.4,
+      "turnover_oku": 4.0
+     }
+    },
+    {
+     "key": "9369",
+     "name": "キユーソー流通システム",
+     "fields": {
+      "sector": "倉庫･運輸関連業",
+      "r20": 35.4,
+      "turnover_oku": 4.9
+     }
+    },
+    {
+     "key": "215A",
+     "name": "タイミー",
+     "fields": {
+      "sector": "サービス業",
+      "r20": 30.4,
+      "turnover_oku": 30.5
+     }
+    },
+    {
+     "key": "7777",
+     "name": "スリー・ディー・マトリックス",
+     "fields": {
+      "sector": "精密機器",
+      "r20": 21.9,
+      "turnover_oku": 8.7
+     }
+    },
+    {
+     "key": "6721",
+     "name": "ウインテスト",
+     "fields": {
+      "sector": "電気機器",
+      "r20": 66.0,
+      "turnover_oku": 8.5
+     }
+    },
+    {
+     "key": "5218",
+     "name": "オハラ",
+     "fields": {
+      "sector": "ガラス･土石製品",
+      "r20": 36.0,
+      "turnover_oku": 3.5
+     }
+    },
+    {
+     "key": "7776",
+     "name": "セルシード",
+     "fields": {
+      "sector": "精密機器",
+      "r20": 11.8,
+      "turnover_oku": 3.9
+     }
+    },
+    {
+     "key": "4565",
+     "name": "ネクセラファーマ",
+     "fields": {
+      "sector": "医薬品",
+      "r20": 24.9,
+      "turnover_oku": 42.0
+     }
+    },
+    {
+     "key": "7803",
+     "name": "ブシロード",
+     "fields": {
+      "sector": "その他製品",
+      "r20": 15.8,
+      "turnover_oku": 3.9
+     }
+    },
+    {
+     "key": "256A",
+     "name": "飛島ホールディングス",
+     "fields": {
+      "sector": "建設業",
+      "r20": 14.5,
+      "turnover_oku": 4.8
+     }
+    },
+    {
+     "key": "4552",
+     "name": "ＪＣＲファーマ",
+     "fields": {
+      "sector": "医薬品",
+      "r20": 14.4,
+      "turnover_oku": 4.7
+     }
+    },
+    {
+     "key": "6191",
+     "name": "エアトリ",
+     "fields": {
+      "sector": "サービス業",
+      "r20": 10.6,
+      "turnover_oku": 3.9
+     }
+    },
+    {
+     "key": "6544",
+     "name": "ジャパンエレベーターサービスホールディングス",
+     "fields": {
+      "sector": "サービス業",
+      "r20": 9.4,
+      "turnover_oku": 10.0
+     }
+    }
+   ],
+   "removed": [
     {
      "key": "281A",
      "name": "インフォメティス",
@@ -3749,6 +3907,15 @@
       "sector": "精密機器",
       "r20": 33.2,
       "turnover_oku": 20.4
+     }
+    },
+    {
+     "key": "6145",
+     "name": "ＮＩＴＴＯＫＵ",
+     "fields": {
+      "sector": "機械",
+      "r20": 26.9,
+      "turnover_oku": 10.4
      }
     },
     {
@@ -3869,6 +4036,60 @@
      }
     },
     {
+     "key": "3624",
+     "name": "アクセルマーク",
+     "fields": {
+      "sector": "情報･通信業",
+      "r20": 217.6,
+      "turnover_oku": 10.4
+     }
+    },
+    {
+     "key": "7522",
+     "name": "ワタミ",
+     "fields": {
+      "sector": "小売業",
+      "r20": 49.4,
+      "turnover_oku": 7.4
+     }
+    },
+    {
+     "key": "7716",
+     "name": "ナカニシ",
+     "fields": {
+      "sector": "精密機器",
+      "r20": 13.3,
+      "turnover_oku": 14.4
+     }
+    },
+    {
+     "key": "6238",
+     "name": "フリュー",
+     "fields": {
+      "sector": "機械",
+      "r20": 12.9,
+      "turnover_oku": 7.1
+     }
+    },
+    {
+     "key": "4919",
+     "name": "ミルボン",
+     "fields": {
+      "sector": "化学",
+      "r20": 11.6,
+      "turnover_oku": 7.9
+     }
+    },
+    {
+     "key": "8253",
+     "name": "クレディセゾン",
+     "fields": {
+      "sector": "その他金融業",
+      "r20": 10.7,
+      "turnover_oku": 59.7
+     }
+    },
+    {
      "key": "3765",
      "name": "ガンホー・オンライン・エンターテイメント",
      "fields": {
@@ -3896,12 +4117,57 @@
      }
     },
     {
+     "key": "7747",
+     "name": "朝日インテック",
+     "fields": {
+      "sector": "精密機器",
+      "r20": 5.4,
+      "turnover_oku": 63.2
+     }
+    },
+    {
      "key": "7839",
      "name": "ＳＨＯＥＩ",
      "fields": {
       "sector": "その他製品",
       "r20": 5.4,
       "turnover_oku": 4.2
+     }
+    },
+    {
+     "key": "9989",
+     "name": "サンドラッグ",
+     "fields": {
+      "sector": "小売業",
+      "r20": 4.8,
+      "turnover_oku": 23.7
+     }
+    },
+    {
+     "key": "3932",
+     "name": "アカツキ",
+     "fields": {
+      "sector": "情報･通信業",
+      "r20": 21.2,
+      "turnover_oku": 5.1
+     }
+    },
+    {
+     "key": "4222",
+     "name": "児玉化学工業",
+     "fields": {
+      "sector": "化学",
+      "r20": 14.3,
+      "turnover_oku": 13.7
+     }
+    },
+    {
+     "key": "4041",
+     "name": "日本曹達",
+     "fields": {
+      "sector": "化学",
+      "r20": 10.2,
+      "turnover_oku": 6.8
      }
     },
     {
@@ -3947,15 +4213,6 @@
       "sector": "卸売業",
       "r20": 10.1,
       "turnover_oku": 3.2
-     }
-    },
-    {
-     "key": "212A",
-     "name": "フィットイージー",
-     "fields": {
-      "sector": "サービス業",
-      "r20": 9.4,
-      "turnover_oku": 3.8
      }
     },
     {
@@ -4022,395 +4279,69 @@
      }
     }
    ],
-   "removed": [
-    {
-     "key": "4565",
-     "name": "ネクセラファーマ",
-     "fields": {
-      "sector": "医薬品",
-      "r20": 26.3,
-      "turnover_oku": 43.6
-     }
-    },
-    {
-     "key": "4912",
-     "name": "ライオン",
-     "fields": {
-      "sector": "化学",
-      "r20": 22.4,
-      "turnover_oku": 43.3
-     }
-    },
-    {
-     "key": "2331",
-     "name": "ＡＬＳＯＫ",
-     "fields": {
-      "sector": "サービス業",
-      "r20": 20.3,
-      "turnover_oku": 30.4
-     }
-    },
-    {
-     "key": "8179",
-     "name": "ロイヤルホールディングス",
-     "fields": {
-      "sector": "小売業",
-      "r20": 18.0,
-      "turnover_oku": 7.6
-     }
-    },
-    {
-     "key": "9706",
-     "name": "日本空港ビルデング",
-     "fields": {
-      "sector": "不動産業",
-      "r20": 16.5,
-      "turnover_oku": 48.2
-     }
-    },
-    {
-     "key": "256A",
-     "name": "飛島ホールディングス",
-     "fields": {
-      "sector": "建設業",
-      "r20": 13.4,
-      "turnover_oku": 5.1
-     }
-    },
-    {
-     "key": "8153",
-     "name": "モスフードサービス",
-     "fields": {
-      "sector": "卸売業",
-      "r20": 12.5,
-      "turnover_oku": 6.0
-     }
-    },
-    {
-     "key": "2820",
-     "name": "やまみ",
-     "fields": {
-      "sector": "食料品",
-      "r20": 25.4,
-      "turnover_oku": 3.3
-     }
-    },
-    {
-     "key": "4027",
-     "name": "テイカ",
-     "fields": {
-      "sector": "化学",
-      "r20": 16.2,
-      "turnover_oku": 4.4
-     }
-    },
-    {
-     "key": "3632",
-     "name": "グリーホールディングス",
-     "fields": {
-      "sector": "情報･通信業",
-      "r20": 12.5,
-      "turnover_oku": 5.1
-     }
-    },
-    {
-     "key": "9684",
-     "name": "スクウェア・エニックス・ホールディングス",
-     "fields": {
-      "sector": "情報･通信業",
-      "r20": 12.3,
-      "turnover_oku": 57.0
-     }
-    },
-    {
-     "key": "1926",
-     "name": "ライト工業",
-     "fields": {
-      "sector": "建設業",
-      "r20": 12.0,
-      "turnover_oku": 7.7
-     }
-    },
-    {
-     "key": "5142",
-     "name": "アキレス",
-     "fields": {
-      "sector": "化学",
-      "r20": 7.5,
-      "turnover_oku": 3.6
-     }
-    },
-    {
-     "key": "4958",
-     "name": "長谷川香料",
-     "fields": {
-      "sector": "化学",
-      "r20": 7.1,
-      "turnover_oku": 3.3
-     }
-    },
-    {
-     "key": "6062",
-     "name": "チャーム・ケア・コーポレーション",
-     "fields": {
-      "sector": "サービス業",
-      "r20": 36.1,
-      "turnover_oku": 11.6
-     }
-    },
-    {
-     "key": "3664",
-     "name": "ＷＩＺＥ",
-     "fields": {
-      "sector": "情報･通信業",
-      "r20": 25.0,
-      "turnover_oku": 4.5
-     }
-    },
-    {
-     "key": "7701",
-     "name": "島津製作所",
-     "fields": {
-      "sector": "精密機器",
-      "r20": 11.6,
-      "turnover_oku": 53.0
-     }
-    },
-    {
-     "key": "7745",
-     "name": "Ａ＆Ｄホロンホールディングス",
-     "fields": {
-      "sector": "精密機器",
-      "r20": 10.5,
-      "turnover_oku": 3.3
-     }
-    }
-   ],
    "changed": [
-    {
-     "key": "6145",
-     "name": "ＮＩＴＴＯＫＵ",
-     "changes": [
-      {
-       "field": "20日騰落（%）",
-       "before": 38.2,
-       "after": 26.9
-      },
-      {
-       "field": "売買代金（億円）",
-       "before": 8.9,
-       "after": 10.4
-      }
-     ]
-    },
-    {
-     "key": "3624",
-     "name": "アクセルマーク",
-     "changes": [
-      {
-       "field": "20日騰落（%）",
-       "before": 288.9,
-       "after": 217.6
-      },
-      {
-       "field": "売買代金（億円）",
-       "before": 10.0,
-       "after": 10.4
-      }
-     ]
-    },
-    {
-     "key": "7522",
-     "name": "ワタミ",
-     "changes": [
-      {
-       "field": "20日騰落（%）",
-       "before": 48.8,
-       "after": 49.4
-      },
-      {
-       "field": "売買代金（億円）",
-       "before": 6.4,
-       "after": 7.4
-      }
-     ]
-    },
-    {
-     "key": "7716",
-     "name": "ナカニシ",
-     "changes": [
-      {
-       "field": "20日騰落（%）",
-       "before": 12.9,
-       "after": 13.3
-      },
-      {
-       "field": "売買代金（億円）",
-       "before": 13.9,
-       "after": 14.4
-      }
-     ]
-    },
-    {
-     "key": "6238",
-     "name": "フリュー",
-     "changes": [
-      {
-       "field": "20日騰落（%）",
-       "before": 16.4,
-       "after": 12.9
-      },
-      {
-       "field": "売買代金（億円）",
-       "before": 6.2,
-       "after": 7.1
-      }
-     ]
-    },
-    {
-     "key": "4919",
-     "name": "ミルボン",
-     "changes": [
-      {
-       "field": "20日騰落（%）",
-       "before": 9.8,
-       "after": 11.6
-      },
-      {
-       "field": "売買代金（億円）",
-       "before": 8.0,
-       "after": 7.9
-      }
-     ]
-    },
-    {
-     "key": "8253",
-     "name": "クレディセゾン",
-     "changes": [
-      {
-       "field": "20日騰落（%）",
-       "before": 11.4,
-       "after": 10.7
-      },
-      {
-       "field": "売買代金（億円）",
-       "before": 57.5,
-       "after": 59.7
-      }
-     ]
-    },
-    {
-     "key": "7747",
-     "name": "朝日インテック",
-     "changes": [
-      {
-       "field": "20日騰落（%）",
-       "before": 10.6,
-       "after": 5.4
-      },
-      {
-       "field": "売買代金（億円）",
-       "before": 62.8,
-       "after": 63.2
-      }
-     ]
-    },
-    {
-     "key": "9989",
-     "name": "サンドラッグ",
-     "changes": [
-      {
-       "field": "20日騰落（%）",
-       "before": 7.2,
-       "after": 4.8
-      },
-      {
-       "field": "売買代金（億円）",
-       "before": 25.4,
-       "after": 23.7
-      }
-     ]
-    },
-    {
-     "key": "3932",
-     "name": "アカツキ",
-     "changes": [
-      {
-       "field": "20日騰落（%）",
-       "before": 10.0,
-       "after": 21.2
-      },
-      {
-       "field": "売買代金（億円）",
-       "before": 4.8,
-       "after": 5.1
-      }
-     ]
-    },
-    {
-     "key": "4222",
-     "name": "児玉化学工業",
-     "changes": [
-      {
-       "field": "20日騰落（%）",
-       "before": 39.7,
-       "after": 14.3
-      },
-      {
-       "field": "売買代金（億円）",
-       "before": 11.5,
-       "after": 13.7
-      }
-     ]
-    },
-    {
-     "key": "4041",
-     "name": "日本曹達",
-     "changes": [
-      {
-       "field": "20日騰落（%）",
-       "before": 8.7,
-       "after": 10.2
-      },
-      {
-       "field": "売買代金（億円）",
-       "before": 7.4,
-       "after": 6.8
-      }
-     ]
-    },
     {
      "key": "3968",
      "name": "セグエグループ",
      "changes": [
       {
        "field": "20日騰落（%）",
-       "before": 13.3,
-       "after": 5.1
+       "before": 5.1,
+       "after": 23.6
       },
       {
        "field": "売買代金（億円）",
-       "before": 7.2,
-       "after": 6.8
+       "before": 6.8,
+       "after": 5.3
+      }
+     ]
+    },
+    {
+     "key": "212A",
+     "name": "フィットイージー",
+     "changes": [
+      {
+       "field": "20日騰落（%）",
+       "before": 9.4,
+       "after": 30.8
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 3.8,
+       "after": 7.7
       }
      ]
     }
    ],
    "unchanged": 0,
    "new_words": [
-    "iFreeETF",
-    "円分",
-    "ANYCOLOR",
-    "ドリームズ",
-    "ハーモニック"
+    "Cloudbase",
+    "DAIBOUCHOU",
+    "資本業務提携",
+    "サイバートラスト株式",
+    "氏対談動画文字起",
+    "日公開",
+    "特別利益",
+    "オービス",
+    "キユソ流通",
+    "出来高変化率ランキン",
+    "時台",
+    "ランクイン",
+    "インテリ",
+    "シャープ",
+    "monoAI",
+    "JCR",
+    "オンコリス",
+    "バリュー",
+    "インベスターズ"
    ]
   },
   "macro": {
-   "hash": "a748102e7f7bcba91b07d13ab0d696bbbcf3d8845e326191daa066e156b074b7",
-   "date": "2026-12-18T21:33:10+00:00",
+   "hash": "fb63dc734756c1a8e1e588a2cc7ee97af450c728ec1747ef5afcb88308a51831",
+   "date": "2026-12-18T22:14:56+00:00",
    "count": 12,
    "comparison": true,
-   "previous_date": "2026-12-17T21:31:08+00:00",
+   "previous_date": "2026-12-18T21:33:10+00:00",
    "previous_label": "前回公開データ",
    "added": [],
    "removed": [],
@@ -4420,14 +4351,9 @@
      "name": "米10年実質金利",
      "changes": [
       {
-       "field": "観測日",
-       "before": "2026-12-16",
-       "after": "2026-12-17"
-      },
-      {
-       "field": "観測値",
-       "before": 2.81,
-       "after": 2.86
+       "field": "状態",
+       "before": "fresh",
+       "after": "cached"
       }
      ]
     },
@@ -4436,14 +4362,9 @@
      "name": "米10年国債利回り",
      "changes": [
       {
-       "field": "観測日",
-       "before": "2026-12-16",
-       "after": "2026-12-17"
-      },
-      {
-       "field": "観測値",
-       "before": 4.9,
-       "after": 4.99
+       "field": "状態",
+       "before": "fresh",
+       "after": "cached"
       }
      ]
     },
@@ -4452,14 +4373,9 @@
      "name": "米2年国債利回り",
      "changes": [
       {
-       "field": "観測日",
-       "before": "2026-12-16",
-       "after": "2026-12-17"
-      },
-      {
-       "field": "観測値",
-       "before": 4.71,
-       "after": 4.81
+       "field": "状態",
+       "before": "fresh",
+       "after": "cached"
       }
      ]
     },
@@ -4468,14 +4384,9 @@
      "name": "米10年期待インフレ（BEI）",
      "changes": [
       {
-       "field": "観測日",
-       "before": "2026-12-16",
-       "after": "2026-12-17"
-      },
-      {
-       "field": "観測値",
-       "before": 2.09,
-       "after": 2.13
+       "field": "状態",
+       "before": "fresh",
+       "after": "cached"
       }
      ]
     },
@@ -4484,14 +4395,9 @@
      "name": "米10年−2年金利差",
      "changes": [
       {
-       "field": "観測日",
-       "before": "2026-12-16",
-       "after": "2026-12-17"
-      },
-      {
-       "field": "観測値",
-       "before": 0.19,
-       "after": 0.18
+       "field": "状態",
+       "before": "fresh",
+       "after": "cached"
       }
      ]
     },
@@ -4500,14 +4406,9 @@
      "name": "米HY信用スプレッド",
      "changes": [
       {
-       "field": "観測日",
-       "before": "2026-12-16",
-       "after": "2026-12-17"
-      },
-      {
-       "field": "観測値",
-       "before": 3.89,
-       "after": 3.71
+       "field": "状態",
+       "before": "fresh",
+       "after": "cached"
       }
      ]
     },
@@ -4516,51 +4417,47 @@
      "name": "米BBB信用スプレッド",
      "changes": [
       {
-       "field": "観測日",
-       "before": "2026-12-16",
-       "after": "2026-12-17"
-      },
-      {
-       "field": "観測値",
-       "before": 1.29,
-       "after": 1.25
+       "field": "状態",
+       "before": "fresh",
+       "after": "cached"
       }
      ]
     },
     {
-     "key": "VIXCLS",
-     "name": "VIX",
+     "key": "DEXJPUS",
+     "name": "ドル円",
      "changes": [
       {
-       "field": "観測日",
-       "before": "2026-12-17",
-       "after": "2026-12-18"
-      },
-      {
-       "field": "観測値",
-       "before": 20.38,
-       "after": 17.39
+       "field": "状態",
+       "before": "fresh",
+       "after": "cached"
       }
      ]
     },
     {
-     "key": "SP500",
-     "name": "S&P 500指数",
+     "key": "FEDFUNDS",
+     "name": "米実効FF金利（月次）",
      "changes": [
       {
-       "field": "観測日",
-       "before": "2026-12-17",
-       "after": "2026-12-18"
-      },
+       "field": "状態",
+       "before": "fresh",
+       "after": "cached"
+      }
+     ]
+    },
+    {
+     "key": "UNRATE",
+     "name": "米失業率（月次）",
+     "changes": [
       {
-       "field": "観測値",
-       "before": 7196.6001,
-       "after": 7301.3301
+       "field": "状態",
+       "before": "fresh",
+       "after": "cached"
       }
      ]
     }
    ],
-   "unchanged": 3
+   "unchanged": 2
   },
   "catalysts": {
    "hash": "5102fe525872239a2cdca27cd7be6b3e15741a6eefb8ae5f008d2486b04f8ea0",
