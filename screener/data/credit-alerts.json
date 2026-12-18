@@ -1,11 +1,11 @@
 {
   "version": 3,
   "model": "credit-bank-v3",
-  "generated_at": "2026-12-17T21:31:28.900Z",
+  "generated_at": "2026-12-18T21:33:31.868Z",
   "current": {
     "model": "credit-bank-v3",
-    "score": 2,
-    "confirmed": 2,
+    "score": 1.5,
+    "confirmed": 1.5,
     "complete": true,
     "parts": [
       {
@@ -13,22 +13,22 @@
         "label": "HY",
         "threshold": 3,
         "speedThreshold": 0.5,
-        "value": 3.89,
-        "change": 0.55,
-        "date": "2026-12-16",
+        "value": 3.71,
+        "change": 0.28,
+        "date": "2026-12-17",
         "levelPoint": 0.5,
-        "speedPoint": 0.5,
+        "speedPoint": 0,
         "known": true,
-        "points": 1
+        "points": 0.5
       },
       {
         "id": "BAMLC0A4CBBB",
         "label": "BBB",
         "threshold": 1.5,
         "speedThreshold": 0.2,
-        "value": 1.29,
-        "change": 0.17,
-        "date": "2026-12-16",
+        "value": 1.25,
+        "change": 0.1,
+        "date": "2026-12-17",
         "levelPoint": 0,
         "speedPoint": 0,
         "known": true,
@@ -47,30 +47,30 @@
       {
         "label": "KBE",
         "level": 3,
-        "value": -12.087061049007612,
-        "relative": -10.12630765364575,
-        "from": "2026-11-17",
-        "to": "2026-12-17"
+        "value": -11.44054518702676,
+        "relative": -11.136054035004804,
+        "from": "2026-11-18",
+        "to": "2026-12-18"
       },
       {
         "label": "KRE",
         "level": 3,
-        "value": -13.436834446054794,
-        "relative": -11.476081050692931,
-        "from": "2026-11-17",
-        "to": "2026-12-17"
+        "value": -13.230287073357843,
+        "relative": -12.925795921335887,
+        "from": "2026-11-18",
+        "to": "2026-12-18"
       }
     ],
     "confirmation": {
       "model": "vix-margin-confirm-v1",
       "base": true,
-      "vix": true,
+      "vix": false,
       "ratio": true,
       "buy": false,
-      "ratioJoint": true,
+      "ratioJoint": false,
       "buyJoint": false,
-      "vixValue": 20.3799991607666,
-      "vixDate": "2026-12-17",
+      "vixValue": 17.389999389648438,
+      "vixDate": "2026-12-18",
       "ratioValue": 9.332533977248811,
       "buyNormalized": 0.5210989880250665,
       "buyMedian": 0.6975072058004481,
@@ -82,8 +82,8 @@
   },
   "lastConfirmed": {
     "model": "credit-bank-v3",
-    "score": 2,
-    "confirmed": 2,
+    "score": 1.5,
+    "confirmed": 1.5,
     "complete": true,
     "parts": [
       {
@@ -91,22 +91,22 @@
         "label": "HY",
         "threshold": 3,
         "speedThreshold": 0.5,
-        "value": 3.89,
-        "change": 0.55,
-        "date": "2026-12-16",
+        "value": 3.71,
+        "change": 0.28,
+        "date": "2026-12-17",
         "levelPoint": 0.5,
-        "speedPoint": 0.5,
+        "speedPoint": 0,
         "known": true,
-        "points": 1
+        "points": 0.5
       },
       {
         "id": "BAMLC0A4CBBB",
         "label": "BBB",
         "threshold": 1.5,
         "speedThreshold": 0.2,
-        "value": 1.29,
-        "change": 0.17,
-        "date": "2026-12-16",
+        "value": 1.25,
+        "change": 0.1,
+        "date": "2026-12-17",
         "levelPoint": 0,
         "speedPoint": 0,
         "known": true,
@@ -125,30 +125,30 @@
       {
         "label": "KBE",
         "level": 3,
-        "value": -12.087061049007612,
-        "relative": -10.12630765364575,
-        "from": "2026-11-17",
-        "to": "2026-12-17"
+        "value": -11.44054518702676,
+        "relative": -11.136054035004804,
+        "from": "2026-11-18",
+        "to": "2026-12-18"
       },
       {
         "label": "KRE",
         "level": 3,
-        "value": -13.436834446054794,
-        "relative": -11.476081050692931,
-        "from": "2026-11-17",
-        "to": "2026-12-17"
+        "value": -13.230287073357843,
+        "relative": -12.925795921335887,
+        "from": "2026-11-18",
+        "to": "2026-12-18"
       }
     ],
     "confirmation": {
       "model": "vix-margin-confirm-v1",
       "base": true,
-      "vix": true,
+      "vix": false,
       "ratio": true,
       "buy": false,
-      "ratioJoint": true,
+      "ratioJoint": false,
       "buyJoint": false,
-      "vixValue": 20.3799991607666,
-      "vixDate": "2026-12-17",
+      "vixValue": 17.389999389648438,
+      "vixDate": "2026-12-18",
       "ratioValue": 9.332533977248811,
       "buyNormalized": 0.5210989880250665,
       "buyMedian": 0.6975072058004481,
@@ -1132,18 +1132,180 @@
         }
       },
       "afterGap": false
+    },
+    {
+      "id": "2026-12-18T21:33:31.868Z:credit-bank-v3:1.5",
+      "confirmedAt": "2026-12-18T21:33:31.868Z",
+      "kind": "ease",
+      "snapshot": {
+        "model": "credit-bank-v3",
+        "score": 1.5,
+        "confirmed": 1.5,
+        "complete": true,
+        "parts": [
+          {
+            "id": "BAMLH0A0HYM2",
+            "label": "HY",
+            "threshold": 3,
+            "speedThreshold": 0.5,
+            "value": 3.71,
+            "change": 0.28,
+            "date": "2026-12-17",
+            "levelPoint": 0.5,
+            "speedPoint": 0,
+            "known": true,
+            "points": 0.5
+          },
+          {
+            "id": "BAMLC0A4CBBB",
+            "label": "BBB",
+            "threshold": 1.5,
+            "speedThreshold": 0.2,
+            "value": 1.25,
+            "change": 0.1,
+            "date": "2026-12-17",
+            "levelPoint": 0,
+            "speedPoint": 0,
+            "known": true,
+            "points": 0
+          },
+          {
+            "id": "BANK",
+            "label": "銀行",
+            "known": true,
+            "points": 1
+          }
+        ],
+        "warning": true,
+        "label": "早期警戒",
+        "banks": [
+          {
+            "label": "KBE",
+            "level": 3,
+            "value": -11.44054518702676,
+            "relative": -11.136054035004804,
+            "from": "2026-11-18",
+            "to": "2026-12-18"
+          },
+          {
+            "label": "KRE",
+            "level": 3,
+            "value": -13.230287073357843,
+            "relative": -12.925795921335887,
+            "from": "2026-11-18",
+            "to": "2026-12-18"
+          }
+        ],
+        "confirmation": {
+          "model": "vix-margin-confirm-v1",
+          "base": true,
+          "vix": false,
+          "ratio": true,
+          "buy": false,
+          "ratioJoint": false,
+          "buyJoint": false,
+          "vixValue": 17.389999389648438,
+          "vixDate": "2026-12-18",
+          "ratioValue": 9.332533977248811,
+          "buyNormalized": 0.5210989880250665,
+          "buyMedian": 0.6975072058004481,
+          "marginDate": "2026-12-11",
+          "published": "2026-12-15",
+          "turnoverDate": "2026-11-30",
+          "buyMillion": 5506596
+        }
+      },
+      "before": {
+        "model": "credit-bank-v3",
+        "score": 2,
+        "confirmed": 2,
+        "complete": true,
+        "parts": [
+          {
+            "id": "BAMLH0A0HYM2",
+            "label": "HY",
+            "threshold": 3,
+            "speedThreshold": 0.5,
+            "value": 3.89,
+            "change": 0.55,
+            "date": "2026-12-16",
+            "levelPoint": 0.5,
+            "speedPoint": 0.5,
+            "known": true,
+            "points": 1
+          },
+          {
+            "id": "BAMLC0A4CBBB",
+            "label": "BBB",
+            "threshold": 1.5,
+            "speedThreshold": 0.2,
+            "value": 1.29,
+            "change": 0.17,
+            "date": "2026-12-16",
+            "levelPoint": 0,
+            "speedPoint": 0,
+            "known": true,
+            "points": 0
+          },
+          {
+            "id": "BANK",
+            "label": "銀行",
+            "known": true,
+            "points": 1
+          }
+        ],
+        "warning": true,
+        "label": "早期警戒",
+        "banks": [
+          {
+            "label": "KBE",
+            "level": 3,
+            "value": -12.087061049007612,
+            "relative": -10.12630765364575,
+            "from": "2026-11-17",
+            "to": "2026-12-17"
+          },
+          {
+            "label": "KRE",
+            "level": 3,
+            "value": -13.436834446054794,
+            "relative": -11.476081050692931,
+            "from": "2026-11-17",
+            "to": "2026-12-17"
+          }
+        ],
+        "confirmation": {
+          "model": "vix-margin-confirm-v1",
+          "base": true,
+          "vix": true,
+          "ratio": true,
+          "buy": false,
+          "ratioJoint": true,
+          "buyJoint": false,
+          "vixValue": 20.3799991607666,
+          "vixDate": "2026-12-17",
+          "ratioValue": 9.332533977248811,
+          "buyNormalized": 0.5210989880250665,
+          "buyMedian": 0.6975072058004481,
+          "marginDate": "2026-12-11",
+          "published": "2026-12-15",
+          "turnoverDate": "2026-11-30",
+          "buyMillion": 5506596
+        }
+      },
+      "afterGap": false
     }
   ],
   "lastConfirmation": {
     "model": "vix-margin-confirm-v1",
     "base": true,
-    "vix": true,
+    "vix": false,
     "ratio": true,
     "buy": false,
-    "ratioJoint": true,
+    "ratioJoint": false,
     "buyJoint": false,
-    "vixValue": 20.3799991607666,
-    "vixDate": "2026-12-17",
+    "vixValue": 17.389999389648438,
+    "vixDate": "2026-12-18",
     "ratioValue": 9.332533977248811,
     "buyNormalized": 0.5210989880250665,
     "buyMedian": 0.6975072058004481,
@@ -1534,6 +1696,46 @@
         "published": "2026-12-08",
         "turnoverDate": "2026-10-31",
         "buyMillion": 5343224
+      }
+    },
+    {
+      "confirmedAt": "2026-12-18T21:33:31.868Z",
+      "kind": "change",
+      "snapshot": {
+        "model": "vix-margin-confirm-v1",
+        "base": true,
+        "vix": false,
+        "ratio": true,
+        "buy": false,
+        "ratioJoint": false,
+        "buyJoint": false,
+        "vixValue": 17.389999389648438,
+        "vixDate": "2026-12-18",
+        "ratioValue": 9.332533977248811,
+        "buyNormalized": 0.5210989880250665,
+        "buyMedian": 0.6975072058004481,
+        "marginDate": "2026-12-11",
+        "published": "2026-12-15",
+        "turnoverDate": "2026-11-30",
+        "buyMillion": 5506596
+      },
+      "before": {
+        "model": "vix-margin-confirm-v1",
+        "base": true,
+        "vix": true,
+        "ratio": true,
+        "buy": false,
+        "ratioJoint": true,
+        "buyJoint": false,
+        "vixValue": 20.3799991607666,
+        "vixDate": "2026-12-17",
+        "ratioValue": 9.332533977248811,
+        "buyNormalized": 0.5210989880250665,
+        "buyMedian": 0.6975072058004481,
+        "marginDate": "2026-12-11",
+        "published": "2026-12-15",
+        "turnoverDate": "2026-11-30",
+        "buyMillion": 5506596
       }
     }
   ]
