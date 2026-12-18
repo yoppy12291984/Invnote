@@ -11,7 +11,7 @@
   "version": 1
  },
  "recorded_at": "2026-09-19T09:39:39+09:00",
- "snapshot_count": 72,
+ "snapshot_count": 73,
  "started": "2026-09-24",
  "last_date": "2026-12-18",
  "status": "active",
@@ -11357,8 +11357,8 @@
   {
    "source": "rebound",
    "name": "反転",
-   "date": "2026-12-17",
-   "count": 20,
+   "date": "2026-12-18",
+   "count": 19,
    "members": [
     {
      "code": "5713",
@@ -11383,10 +11383,6 @@
     {
      "code": "7013",
      "name": "ＩＨＩ"
-    },
-    {
-     "code": "6594",
-     "name": "ニデック"
     },
     {
      "code": "9984",
@@ -11839,8 +11835,8 @@
    ]
   }
  ],
- "generated_at": "2026-12-18T19:01:19.651343+09:00",
- "latest_snapshot_at": "2026-12-17T19:07:24+09:00",
+ "generated_at": "2026-12-18T19:07:14.995753+09:00",
+ "latest_snapshot_at": "2026-12-18T19:07:03+09:00",
  "expected_date": "2026-12-18",
  "provenance": "retrospective_lowpbr_plus_archived_public_lists",
  "notes": [
