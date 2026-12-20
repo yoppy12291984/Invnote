@@ -1027,14 +1027,13 @@ function candidateHistorySummary(data){
   return `<article class="scanner-row">${accentHTML(r)}<div class="scanner-main"><a class="scanner-name" href="https://www.tradingview.com/chart/?symbol=TSE%3A${encodeURIComponent(r.code)}" target="_blank" rel="noopener noreferrer"><span class="muted">${esc(r.code)}</span> <strong>${esc(r.name)}</strong></a><strong>${num(r.close)}<small> 円</small></strong></div><div class="scanner-line"><span class="scanner-badge">${esc(r.ppp)}</span><span>${esc(r.sector)}</span><span>${esc(PB[r.pbState])}</span></div><div class="scanner-signals">${signals.map(s=>`<span class="scanner-signal">${esc(s.type)} <small>${s.age===0?'本日':s.age+'営業日前'} · ${esc(s.date)}</small></span>`).join('')||'<span class="muted">選択期間の主要シグナルなし</span>'}</div><div class="scanner-metrics"><span>条件 <b>${num(r.score,0)}/6</b></span><span>底練り <b>${num(r.maturity,0)}</b></span><span>乖離 <b>${num(r.devATR)}</b></span><span>損切幅 <b>${num(r.riskATR)}</b> ATR</span></div>${qualityHTML(r)}${assessmentHTML(r)}${details(r)}</article>`;
  }
  function draw(){const host=document.getElementById('scanner-view');if(!host)return;const data=latest;
-  host.innerHTML=`<div class="scanner-top"><div><h2>Scanner</h2><p class="muted">Invnoteの収録銘柄を日足で確認</p></div><button type="button" id="scanner-refresh">${pending?(data?'更新確認中…':'取得中…'):'結果を再取得'}</button></div>${error?`<p class="scanner-warning" role="status">${esc(error)}${data?' 前回成功データを表示しています。':''}</p>`:''}${!data?`<p class="muted" role="status">${pending?(pending.message||'保存済みのスキャン結果を読み込んでいます。初回は1分ほどかかることがあります。'):'保存済みの結果を取得してください。'}</p>`:`<p class="scanner-asof">対象日 <strong>${esc(data.asOf)}</strong> · 成功 ${data.successCount}/${data.targetCount}社<br><small>更新 ${esc(new Date(data.updatedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}))} JST</small></p><p class="scanner-cache-note muted">${fromCache?'端末の保存結果を表示':'最新の取得結果を表示'}${pending?' · 裏で最新版を確認しています。表示中の銘柄は操作できます。':nextCheckAt?' · 次の自動確認 '+esc(new Date(nextCheckAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}))+' JST':''}${cacheWarning?'<br>'+esc(cacheWarning):''}</p>${stale(data)?'<p class="scanner-warning">次の営業日の更新時刻を過ぎています。データが古い可能性があります。</p>':''}<p class="scanner-warning">TradingViewとの実測一致は未検証です。</p><div class="scanner-summary" aria-label="対象日のシグナルで絞り込む">${Object.entries(data.summary||{}).map(([k,v],i)=>`<button type="button" id="scanner-summary-${i}" aria-pressed="${signal===k}" aria-label="${esc(k)} ${num(v,0)}銘柄を表示"><span>${esc(k)}</span><strong>${num(v,0)}</strong></button>`).join('')}</div><p class="scanner-summary-help muted">${signal?`${esc(signal)}の対象日点灯銘柄を表示中。もう一度押すと解除。`:'件数を押すと、そのシグナルの対象日点灯銘柄を表示します。'}</p>`}<div class="scanner-focus"><button type="button" id="scanner-focus">高評価 × 点灯 ${data?assessmentRows(data.items).filter(r=>accent(r)).length:0}社</button><details><summary>強調する条件</summary><p>企業順位50位以内（同点を含む）、または3か月・12か月の投資点7点以上と、対象日の主要シグナルが重なった銘柄です。企業・投資の両方を満たす場合は金色で強調します。採点日・株価基準日も確認してください。点検中の投資点は対象外。新しい点数や売買判定ではありません。</p></details></div><div class="scanner-controls"><label>表示<select id="scanner-mode">${[['new','本日の新規シグナル'],['focus','高評価 × 点灯'],['3','直近3営業日'],['5','直近5営業日'],['10','直近10営業日'],['ppp','PPP・準PPP'],['pb','PB監視中'],['all','全銘柄']].map(([k,v])=>`<option value="${k}" ${mode===k?'selected':''}>${v}</option>`).join('')}</select></label><label>検索<input id="scanner-query" value="${esc(query)}" placeholder="コード・銘柄名・セクター"></label><label>並び順<select id="scanner-sort">${Object.entries(FIELDS).map(([k,v])=>`<option value="${k}" ${sort===k?'selected':''}>${v}</option>`).join('')}</select></label><button id="scanner-direction" type="button">${direction===1?'昇順 ↑':'降順 ↓'}</button></div><details class="scanner-filter"><summary>項目で絞り込む</summary><div class="scanner-controls"><label>項目<select id="scanner-field">${Object.entries(FIELDS).map(([k,v])=>`<option value="${k}" ${field===k?'selected':''}>${v}</option>`).join('')}</select></label><label>条件<select id="scanner-operator"><option value="contains">含む / 等しい</option><option value="gte" ${operator==='gte'?'selected':''}>以上</option><option value="lte" ${operator==='lte'?'selected':''}>以下</option></select></label><label>値<input id="scanner-filter" value="${esc(filter)}"></label></div></details><p class="muted" id="scanner-count"></p><div id="scanner-rows"></div><p class="scanner-assessment-note muted">企業順位はInvnote収録銘柄全体、投資順位は日本株ランキングと同じです（同点は同順位）。点数は採点時の保存評価で、今回のシグナルによる再採点ではありません。</p><p class="muted">設定：${data?.profile==='source'?'ソース準拠':'運用'}・順張りATR上限 ${num(data?.settings?.ENTRY_v19?.atrMultT,1)}。新規点灯はその日に成立した条件を指し、連日の点灯も含みます。注文は行いません。</p>`;
+  host.innerHTML=`<div class="scanner-top"><div><h2>Scanner</h2><p class="muted">Invnoteの収録銘柄を日足で確認</p></div><button type="button" id="scanner-refresh">結果を再取得</button></div>${pending?'<p class="muted" role="status" id="scanner-progress">'+esc(pending.message)+' <span id="scanner-elapsed">'+elapsed()+'</span></p>':''}${error?`<p class="scanner-warning" role="status">${esc(error)}${data?' 前回成功データを表示しています。':''}</p>`:''}${!data?(pending||error?'':'<p class="muted">保存済みの結果を取得してください。</p>'):`<p class="scanner-asof">対象日 <strong>${esc(data.asOf)}</strong> · 成功 ${data.successCount}/${data.targetCount}社<br><small>更新 ${esc(new Date(data.updatedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}))} JST</small></p><p class="scanner-cache-note muted">${fromCache?'端末の保存結果を表示':'最新の取得結果を表示'}${pending?' · 確認中も銘柄を操作できます。':!error&&nextCheckAt?' · 次の自動確認 '+esc(new Date(nextCheckAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}))+' JST':''}${cacheWarning?'<br>'+esc(cacheWarning):''}</p>${stale(data)?'<p class="scanner-warning">次の営業日の更新時刻を過ぎています。データが古い可能性があります。</p>':''}<p class="scanner-warning">TradingViewとの実測一致は未検証です。</p><div class="scanner-summary" aria-label="対象日のシグナルで絞り込む">${Object.entries(data.summary||{}).map(([k,v],i)=>`<button type="button" id="scanner-summary-${i}" aria-pressed="${signal===k}" aria-label="${esc(k)} ${num(v,0)}銘柄を表示"><span>${esc(k)}</span><strong>${num(v,0)}</strong></button>`).join('')}</div><p class="scanner-summary-help muted">${signal?`${esc(signal)}の対象日点灯銘柄を表示中。もう一度押すと解除。`:'件数を押すと、そのシグナルの対象日点灯銘柄を表示します。'}</p>`}<div class="scanner-focus"><button type="button" id="scanner-focus">高評価 × 点灯 ${data?assessmentRows(data.items).filter(r=>accent(r)).length:0}社</button><details><summary>強調する条件</summary><p>企業順位50位以内（同点を含む）、または3か月・12か月の投資点7点以上と、対象日の主要シグナルが重なった銘柄です。企業・投資の両方を満たす場合は金色で強調します。採点日・株価基準日も確認してください。点検中の投資点は対象外。新しい点数や売買判定ではありません。</p></details></div><div class="scanner-controls"><label>表示<select id="scanner-mode">${[['new','本日の新規シグナル'],['focus','高評価 × 点灯'],['3','直近3営業日'],['5','直近5営業日'],['10','直近10営業日'],['ppp','PPP・準PPP'],['pb','PB監視中'],['all','全銘柄']].map(([k,v])=>`<option value="${k}" ${mode===k?'selected':''}>${v}</option>`).join('')}</select></label><label>検索<input id="scanner-query" value="${esc(query)}" placeholder="コード・銘柄名・セクター"></label><label>並び順<select id="scanner-sort">${Object.entries(FIELDS).map(([k,v])=>`<option value="${k}" ${sort===k?'selected':''}>${v}</option>`).join('')}</select></label><button id="scanner-direction" type="button">${direction===1?'昇順 ↑':'降順 ↓'}</button></div><details class="scanner-filter"><summary>項目で絞り込む</summary><div class="scanner-controls"><label>項目<select id="scanner-field">${Object.entries(FIELDS).map(([k,v])=>`<option value="${k}" ${field===k?'selected':''}>${v}</option>`).join('')}</select></label><label>条件<select id="scanner-operator"><option value="contains">含む / 等しい</option><option value="gte" ${operator==='gte'?'selected':''}>以上</option><option value="lte" ${operator==='lte'?'selected':''}>以下</option></select></label><label>値<input id="scanner-filter" value="${esc(filter)}"></label></div></details><p class="muted" id="scanner-count"></p><div id="scanner-rows"></div><p class="scanner-assessment-note muted">企業順位はInvnote収録銘柄全体、投資順位は日本株ランキングと同じです（同点は同順位）。点数は採点時の保存評価で、今回のシグナルによる再採点ではありません。</p><p class="muted">設定：${data?.profile==='source'?'ソース準拠':'運用'}・順張りATR上限 ${num(data?.settings?.ENTRY_v19?.atrMultT,1)}。新規点灯はその日に成立した条件を指し、連日の点灯も含みます。注文は行いません。</p>`;
   const controls=host.querySelector('.scanner-controls');
   if(global.InvnoteVolumeDiscovery)global.InvnoteVolumeDiscovery.mount(host,typeof D==='object'?D.operationsStatus?.volumeDiscovery:null,assessmentRows);
   if(controls){const button=document.createElement('button');button.type='button';button.id='scanner-company-order';button.textContent='企業上位順';button.setAttribute('aria-pressed',String(sort==='businessRank'&&direction===1));button.onclick=()=>{sort='businessRank';direction=1;saveSort();draw();document.getElementById('scanner-company-order')?.focus();};controls.prepend(button);}
   document.getElementById('scanner-refresh').onclick=()=>load(true);
   document.getElementById('scanner-focus').onclick=()=>{mode=mode==='focus'?'new':'focus';signal='';query='';filter='';draw();};
   document.getElementById('scanner-focus').disabled=!data;
-  document.getElementById('scanner-refresh').disabled=!!pending;
   Object.keys(data?.summary||{}).forEach((key,i)=>{document.getElementById('scanner-summary-'+i).onclick=()=>{signal=signal===key?'':key;mode='new';query='';filter='';draw();document.getElementById('scanner-summary-'+i)?.focus?.();};});
   document.getElementById('scanner-mode').onchange=e=>{mode=e.target.value;signal='';draw();};
   for(const [id,set] of [['scanner-sort',v=>sort=v],['scanner-field',v=>field=v],['scanner-operator',v=>operator=v]])document.getElementById(id).onchange=e=>{set(e.target.value);saveSort();document.getElementById('scanner-company-order')?.setAttribute('aria-pressed',String(sort==='businessRank'&&direction===1));renderRows();};
@@ -1043,12 +1042,75 @@ function candidateHistorySummary(data){
   document.getElementById('scanner-direction').onclick=e=>{direction*=-1;saveSort();e.target.textContent=direction===1?'昇順 ↑':'降順 ↓';document.getElementById('scanner-company-order')?.setAttribute('aria-pressed',String(sort==='businessRank'&&direction===1));renderRows();};renderRows();
  }
  function renderRows(){const el=document.getElementById('scanner-rows');if(!el)return;if(!latest){el.innerHTML='';document.getElementById('scanner-count').textContent='';return;}const rows=select(assessmentRows(latest?.items||[]));el.innerHTML=rows.map(row).join('')||'<p class="muted">この条件に該当する銘柄はありません。</p>';document.getElementById('scanner-count').textContent=(signal?signal+'（対象日） · ':'')+rows.length+'社';}
- function expire(request,message){if(pending?.request!==request)return;pending=null;error=message;draw();}
- function sendPending(){const frame=typeof frames==='object'?frames.inv:null;if(!frameReady||!pending||pending.sent||!frame?.contentWindow)return;pending.sent=true;clearTimeout(pending.timer);const request=pending.request;pending.timer=setTimeout(()=>expire(request,'保存先からの取得が完了しませんでした。結果を再取得してください。'),150000);pending.message='保存済みのスキャン結果を読み込んでいます。初回は1分ほどかかることがあります。';frame.contentWindow.postMessage({type:'workspace:scanner-load',request,force:pending.force},location.origin);draw();}
- function load(force=false){if(pending)return;const frame=typeof frames==='object'?frames.inv:null;if(!frame?.contentWindow){error='認証付き画面の準備を待って、再取得してください。';draw();return;}const request=global.crypto.randomUUID();pending={request,force,message:'端末の認証を確認し、保存済みのスキャン結果を読み込みます。',timer:setTimeout(()=>expire(request,'端末の準備が完了していません。設定から認証状態を確認し、再取得してください。'),120000)};error='';sendPending();draw();}
- global.addEventListener('message',e=>{if(e.origin!==location.origin||typeof frames!=='object'||e.source!==frames.inv?.contentWindow)return;if(e.data?.type==='invnote:state'){const becameReady=!frameReady;frameReady=true;if(pending)sendPending();else if(becameReady&&!latest&&document.getElementById('scanner-view'))load();return;}if(e.data?.type==='invnote:locked'){frameReady=false;if(pending)clearTimeout(pending.timer);pending=null;latest=null;clearTimeout(refreshTimer);nextCheckAt=0;fromCache=false;error='端末の認証を確認してください。';draw();return;}if(e.data?.type==='workspace:scanner-cache'&&pending&&e.data.request===pending.request&&valid(e.data.data)){latest=e.data.data;fromCache=true;draw();return;}if(e.data?.type==='workspace:scanner-progress'&&e.data.request===pending?.request){pending.message=e.data.message;draw();return;}if(e.data?.type!=='workspace:scanner-result'||e.data.request!==pending?.request)return;clearTimeout(pending.timer);pending=null;if(e.data.ok&&valid(e.data.data)){latest=e.data.data;fromCache=e.data.cached===true;nextCheckAt=e.data.nextCheckAt||0;cacheWarning=e.data.cacheWarning||'';error='';scheduleCheck();}else error=e.data.message||'結果の形式を確認できません。';draw();});
- function page(){app.innerHTML='<section id="scanner-view"></section>';draw();if(!latest||Date.now()>=nextCheckAt)queueMicrotask(()=>load());}
- global.document?.addEventListener?.('visibilitychange',()=>{if(!document.hidden&&frameReady&&document.getElementById('scanner-view')&&Date.now()>=nextCheckAt)load();});
+ // Check wall time on resume as mobile browsers suspend timers in the background.
+ function elapsed(){return Math.max(0,Math.floor((Date.now()-pending.started)/1000))+'秒経過';}
+ function finish(cancel=false){
+  if(!pending)return;
+  const old=pending;pending=null;clearInterval(old.timer);
+  if(cancel&&old.sent)frames.inv?.contentWindow?.postMessage({type:'workspace:scanner-cancel',request:old.request},location.origin);
+ }
+ function tick(){
+  if(!pending)return;
+  if(Date.now()>=pending.deadline){
+   error=pending.sent?'取得が時間切れになりました。「結果を再取得」を押してください。':'端末の準備が完了していません。設定で認証状態を確認してください。';
+   finish(true);draw();return;
+  }
+  const span=document.getElementById('scanner-elapsed');
+  if(span)span.textContent=elapsed();
+ }
+ function sendPending(){
+  const frame=typeof frames==='object'?frames.inv:null;
+  if(!frameReady||!pending||pending.sent||!frame?.contentWindow)return;
+  pending.sent=true;pending.deadline=Date.now()+120000;
+  pending.message=pending.force?'再取得中です。':'最新版を確認中です。';
+  frame.contentWindow.postMessage({type:'workspace:scanner-load',request:pending.request,force:pending.force},location.origin);
+ }
+ function load(force=false){
+  if(pending&&!force)return;
+  finish(true);clearTimeout(refreshTimer);
+  const frame=typeof frames==='object'?frames.inv:null;
+  if(!frame?.contentWindow){error='認証付き画面の準備を待って、再取得してください。';draw();return;}
+  const started=Date.now();
+  pending={request:global.crypto.randomUUID(),force,started,deadline:started+20000,
+   message:'端末の認証を確認中です。',timer:setInterval(tick,1000)};
+  error='';sendPending();draw();
+ }
+ global.addEventListener('message',e=>{
+  if(e.origin!==location.origin||typeof frames!=='object'||e.source!==frames.inv?.contentWindow)return;
+  const m=e.data;
+  if(m?.type==='invnote:state'){
+   const becameReady=!frameReady;frameReady=true;
+   if(pending&&!pending.sent){sendPending();draw();}
+   else if(becameReady&&!latest&&document.getElementById('scanner-view'))load();
+   return;
+  }
+  if(m?.type==='invnote:locked'){
+   frameReady=false;finish(true);latest=null;clearTimeout(refreshTimer);nextCheckAt=0;fromCache=false;
+   error='端末の認証を確認してください。';draw();return;
+  }
+  if(!pending||m?.request!==pending.request)return;
+  if(m.type==='workspace:scanner-cache'&&valid(m.data)){
+   if(!latest||Date.parse(m.data.updatedAt)>=Date.parse(latest.updatedAt)){latest=m.data;fromCache=true;cacheWarning='';draw();}
+   return;
+  }
+  if(m.type==='workspace:scanner-progress'){pending.message=m.message;draw();return;}
+  if(m.type!=='workspace:scanner-result')return;
+  finish();
+  if(m.ok&&valid(m.data)){
+   if(latest&&Date.parse(m.data.updatedAt)<Date.parse(latest.updatedAt))error='受信した結果が古いため、現在の表示を保持しました。';
+   else{latest=m.data;fromCache=m.cached===true;nextCheckAt=m.nextCheckAt||0;cacheWarning=m.cacheWarning||'';error='';scheduleCheck();}
+  }else error=m.message||'結果の形式を確認できません。';
+  draw();
+ });
+ function checkDue(){
+  if(document.hidden||!document.getElementById('scanner-view'))return;
+  if(pending){tick();return;}
+  // Keep failures visible across redraws and foreground transitions.
+  if(!error&&(!latest||Date.now()>=nextCheckAt))load();
+ }
+ function page(){app.innerHTML='<section id="scanner-view"></section>';draw();queueMicrotask(checkDue);}
+ global.document?.addEventListener?.('visibilitychange',checkDue);
+ global.addEventListener('pageshow',checkDue);
  global.InvnoteScanner={page,valid,select,stale,assessmentRows,accent,setPreview:d=>{if(!valid(d))throw Error('invalid_scanner_preview');latest=d;draw();}};
  if(typeof module!=='undefined')module.exports={valid,select,stale,qualityHTML,readSort};
 })(globalThis);

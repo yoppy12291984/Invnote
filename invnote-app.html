@@ -371,7 +371,7 @@ textarea.aiin{width:100%;min-height:90px;border:1px solid var(--line);background
 .investment-date{flex:none;color:var(--mut);font-size:12px}
 .investment-title{flex:1;overflow-wrap:anywhere;min-width:0}
 .investment-when{color:#5fb3a3;font-size:12px;white-space:nowrap}
-</style><link rel="stylesheet" href="workspace.css?v=0bab668af381"><script src="workspace-frame.js?v=0bab668af381"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
+</style><link rel="stylesheet" href="workspace.css?v=74b1fd21b97a"><script src="workspace-frame.js?v=74b1fd21b97a"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
 (function(root){
 'use strict';
 const FORMAT='invnote-research-objects-v1',MAX=32000000,HASH=/^[a-f0-9]{64}$/;
@@ -2280,16 +2280,25 @@ function workspacePublish(){
 }
 const scannerDeviceCache=InvnoteScannerCache.create(window.indexedDB);
 let scannerCacheEpoch=0;
+let activeScannerLoad=null;
+function cancelScannerLoad(request){
+ if(!activeScannerLoad||activeScannerLoad.request!==request)return;
+ const old=activeScannerLoad;activeScannerLoad=null;
+ old.controller.abort();
+}
 async function workspaceScannerLoad(m){
+ if(typeof m.request!=='string'||!m.request||m.request.length>80)return;
+ if(activeScannerLoad)cancelScannerLoad(activeScannerLoad.request);
+ const job=activeScannerLoad={request:m.request,controller:new AbortController()};
+ const started=Date.now();
  const epoch=scannerCacheEpoch,scope=S.gas;
  const current=()=>epoch===scannerCacheEpoch&&scope===S.gas;
- const authorized=()=>current()&&!S.restorePending&&!document.documentElement.classList.contains('suite-locked');
+ const authorized=()=>activeScannerLoad===job&&current()&&!S.restorePending&&!document.documentElement.classList.contains('suite-locked');
  try{
-  if(typeof m.request!=='string'||m.request.length>80)throw Error('取得要求が不正です。');
   if(!authorized())throw Error('端末の認証・復元の完了を待ってください。');
   let cached;
   try{cached=await scannerDeviceCache.read(scope);}catch{}
-  if(!authorized())return;
+  if(!authorized())throw Error('端末の認証状態が変わりました。');
   if(cached?.version===1&&parent.InvnoteScanner.valid(cached.data)&&Number.isFinite(cached.nextCheckAt)){
    const fresh=!m.force&&cached.nextCheckAt>Date.now()&&cached.nextCheckAt<=InvnoteScannerCache.nextCheck(cached.data,Date.now());
    parent.postMessage({type:fresh?'workspace:scanner-result':'workspace:scanner-cache',request:m.request,ok:true,data:cached.data,cached:true,nextCheckAt:cached.nextCheckAt},location.origin);
@@ -2297,9 +2306,9 @@ async function workspaceScannerLoad(m){
   }
   for(let attempt=0;attempt<2;attempt++){
    if(!authorized())throw Error('端末の認証・復元の完了を待ってください。');
-   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),60000);
+   // The authenticated transport already enforces a 90 s limit per call.
    try{
-    const response=await fetch(S.gas,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'scannerV1Get'}),signal:controller.signal});
+    const response=await fetch(S.gas,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'scannerV1Get'}),signal:job.controller.signal});
     if(!response.ok)throw Error('network_error');
     const result=await response.json();
     if(!result.ok||result.protocol!=='invnote-scanner-v1'||!result.id||typeof result.text!=='string')throw Error('Scannerの保存先が未稼働、または結果が未登録です。');
@@ -2313,17 +2322,24 @@ async function workspaceScannerLoad(m){
     const nextCheckAt=InvnoteScannerCache.nextCheck(data);
     let saved=true;
     try{await scannerDeviceCache.write(scope,{version:1,data,nextCheckAt});}catch{saved=false;}
-    if(!authorized()){await scannerDeviceCache.remove(scope).catch(()=>{});return;}
+    if(!current()||document.documentElement.classList.contains('suite-locked'))await scannerDeviceCache.remove(scope).catch(()=>{});
+    if(!authorized())throw Error('端末の認証状態が変わりました。');
     parent.postMessage({type:'workspace:scanner-result',request:m.request,ok:true,data,cached:false,nextCheckAt,cacheWarning:saved?'':'端末に保存できませんでした。今回は表示できますが、次回は再取得が必要です。'},location.origin);
     return;
    }catch(error){
     const transient=['server_error','network_error','network_or_response_error'].includes(error.message)||['AbortError','TypeError'].includes(error.name);
-    if(attempt!==0||!transient||!authorized())throw error;
+    if(attempt!==0||!transient||!authorized()||Date.now()-started>18000)throw error;
     parent.postMessage({type:'workspace:scanner-progress',request:m.request,message:'保存先への接続を再試行しています。保存済みの結果は保持されています。'},location.origin);
-   }finally{clearTimeout(timer);}
+   }
    await new Promise(resolve=>setTimeout(resolve,5000));
   }
- }catch(error){parent.postMessage({type:'workspace:scanner-result',request:m.request,ok:false,message:error.name==='AbortError'?'取得が時間切れになりました。結果を再取得してください。':error.message},location.origin);}
+ }catch(error){
+  if(activeScannerLoad!==job)return;
+  const message=error.name==='AbortError'?'取得が時間切れになりました。「結果を再取得」を押してください。':
+   ['server_error','network_error','network_or_response_error','scanner_operation_failed'].includes(error.message)||error.name==='TypeError'?
+   '保存先と通信できませんでした。少し待って「結果を再取得」を押してください。':error.message;
+  parent.postMessage({type:'workspace:scanner-result',request:m.request,ok:false,message},location.origin);
+ }finally{if(activeScannerLoad===job)activeScannerLoad=null;}
 }
 function workspaceGo(){
  if(!workspaceMode)return;
@@ -2338,6 +2354,7 @@ if(workspaceMode){
  window.addEventListener('hashchange',workspaceGo);
  window.addEventListener('message',async e=>{
   if(e.origin!==location.origin||e.source!==parent||!storageReady)return;
+  if(e.data?.type==='workspace:scanner-cancel')cancelScannerLoad(e.data.request);
   if(e.data?.type==='workspace:scanner-load'){
    await workspaceScannerLoad(e.data);
   }
