@@ -1,42 +1,42 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-18T21:33:32.021142+00:00",
+  "generatedAt": "2026-12-20T21:31:20.827434+00:00",
   "items": {
     "nikkei": {
-      "date": "2026-12-17",
-      "value": 59765.9609375,
+      "date": "2026-12-18",
+      "value": 60482.3515625,
       "status": "fresh",
       "stale": false,
       "source": "https://finance.yahoo.com/quote/^N225/history/",
-      "fetchedAt": "2026-12-18T21:33:32.021142+00:00",
-      "return5": -0.0803793319320234,
-      "close": 59765.9609375,
-      "return20": 1.2565670801794049,
-      "ma20": 59070.5751953125,
+      "fetchedAt": "2026-12-20T21:31:20.827434+00:00",
+      "return5": 5.068638907097589,
+      "close": 60482.3515625,
+      "return20": 1.7464116498938864,
+      "ma20": 59122.4822265625,
       "raw": false,
       "active": true,
-      "recoveryDays": 1,
+      "recoveryDays": 2,
       "entry": "2026-12-11",
       "previous": {
-        "date": "2026-12-16",
-        "close": 58033.109375,
-        "return5": -2.227072979926059,
-        "return20": -1.4055628151075084,
-        "ma20": 59033.4912109375,
+        "date": "2026-12-17",
+        "close": 59765.9609375,
+        "return5": -0.0803793319320234,
+        "return20": 1.2565670801794049,
+        "ma20": 59070.5751953125,
         "raw": false,
         "active": true,
-        "recoveryDays": 0,
+        "recoveryDays": 1,
         "entry": "2026-12-11"
       }
     },
     "vix": {
       "date": "2026-12-18",
-      "value": 17.389999389648438,
+      "value": 17.39,
       "status": "fresh",
       "stale": false,
-      "source": "https://finance.yahoo.com/quote/^VIX/history/",
-      "fetchedAt": "2026-12-18T21:33:32.303156+00:00",
-      "return5": -25.204303700436824
+      "source": "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv",
+      "fetchedAt": "2026-12-20T21:31:21.060048+00:00",
+      "return5": -25.20430107526882
     },
     "nasdaq": {
       "date": "2026-12-18",
@@ -44,7 +44,7 @@
       "status": "fresh",
       "stale": false,
       "source": "https://finance.yahoo.com/quote/^IXIC/history/",
-      "fetchedAt": "2026-12-18T21:33:33.339734+00:00",
+      "fetchedAt": "2026-12-20T21:31:22.177243+00:00",
       "return5": 5.512213427201851
     }
   },
