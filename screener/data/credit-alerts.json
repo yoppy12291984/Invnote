@@ -1,37 +1,37 @@
 {
   "version": 3,
   "model": "credit-bank-v3",
-  "generated_at": "2026-12-18T21:33:31.868Z",
+  "generated_at": "2026-12-20T21:31:20.747Z",
   "current": {
     "model": "credit-bank-v3",
-    "score": 1.5,
-    "confirmed": 1.5,
-    "complete": true,
+    "score": null,
+    "confirmed": 1,
+    "complete": false,
     "parts": [
       {
         "id": "BAMLH0A0HYM2",
         "label": "HY",
         "threshold": 3,
         "speedThreshold": 0.5,
-        "value": 3.71,
-        "change": 0.28,
+        "value": null,
+        "change": null,
         "date": "2026-12-17",
-        "levelPoint": 0.5,
-        "speedPoint": 0,
-        "known": true,
-        "points": 0.5
+        "levelPoint": null,
+        "speedPoint": null,
+        "known": false,
+        "points": 0
       },
       {
         "id": "BAMLC0A4CBBB",
         "label": "BBB",
         "threshold": 1.5,
         "speedThreshold": 0.2,
-        "value": 1.25,
-        "change": 0.1,
+        "value": null,
+        "change": null,
         "date": "2026-12-17",
-        "levelPoint": 0,
-        "speedPoint": 0,
-        "known": true,
+        "levelPoint": null,
+        "speedPoint": null,
+        "known": false,
         "points": 0
       },
       {
@@ -41,8 +41,8 @@
         "points": 1
       }
     ],
-    "warning": true,
-    "label": "早期警戒",
+    "warning": false,
+    "label": "判定保留",
     "banks": [
       {
         "label": "KBE",
@@ -63,13 +63,13 @@
     ],
     "confirmation": {
       "model": "vix-margin-confirm-v1",
-      "base": true,
+      "base": null,
       "vix": false,
       "ratio": true,
       "buy": false,
-      "ratioJoint": false,
-      "buyJoint": false,
-      "vixValue": 17.389999389648438,
+      "ratioJoint": null,
+      "buyJoint": null,
+      "vixValue": 17.39,
       "vixDate": "2026-12-18",
       "ratioValue": 9.332533977248811,
       "buyNormalized": 0.5210989880250665,
