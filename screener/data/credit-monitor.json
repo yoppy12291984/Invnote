@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-20T21:31:13+00:00",
+  "generated_at": "2026-12-21T21:32:55+00:00",
   "items": [
     {
       "id": "NASDAQBANK",
@@ -8,33 +8,29 @@
       "unit": "pt",
       "frequency": "daily",
       "source": "https://fred.stlouisfed.org/series/NASDAQBANK",
-      "value": 4463.66,
-      "date": "2026-12-17",
+      "value": 4471.82,
+      "date": "2026-12-18",
       "stale": false,
-      "status": "cached",
-      "fetched_at": "2026-12-18T21:33:22+00:00",
+      "status": "fresh",
+      "fetched_at": "2026-12-21T21:32:54+00:00",
       "changes": {
         "1w": {
-          "value": -148.3,
-          "from": "2026-12-10",
-          "to": "2026-12-17"
+          "value": -54.48,
+          "from": "2026-12-11",
+          "to": "2026-12-18"
         },
         "1m": {
-          "value": -651.7,
-          "from": "2026-11-17",
-          "to": "2026-12-17"
+          "value": -613.05,
+          "from": "2026-11-18",
+          "to": "2026-12-18"
         },
         "3m": {
-          "value": -751.19,
+          "value": -743.03,
           "from": "2026-09-18",
-          "to": "2026-12-17"
+          "to": "2026-12-18"
         }
       },
       "history": [
-        {
-          "date": "2026-09-08",
-          "value": 5340.67
-        },
         {
           "date": "2026-09-09",
           "value": 5272.56
@@ -318,13 +314,15 @@
         {
           "date": "2026-12-17",
           "value": 4463.66
+        },
+        {
+          "date": "2026-12-18",
+          "value": 4471.82
         }
       ],
-      "percentile": 35.8,
-      "sample_count": 501,
-      "sample_start": "2024-12-18",
-      "error": "取得失敗。保存値を現在の信号判定に使わない。",
-      "error_type": "HTTPError"
+      "percentile": null,
+      "sample_count": 499,
+      "sample_start": "2024-12-23"
     },
     {
       "id": "BAMLH0A0HYM2EY",
@@ -332,33 +330,29 @@
       "unit": "%",
       "frequency": "daily",
       "source": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2EY",
-      "value": 8.52,
-      "date": "2026-12-17",
+      "value": 8.45,
+      "date": "2026-12-18",
       "stale": false,
-      "status": "cached",
-      "fetched_at": "2026-12-18T21:33:20+00:00",
+      "status": "fresh",
+      "fetched_at": "2026-12-21T21:32:54+00:00",
       "changes": {
         "1w": {
-          "value": -0.03,
-          "from": "2026-12-10",
-          "to": "2026-12-17"
+          "value": -0.11,
+          "from": "2026-12-11",
+          "to": "2026-12-18"
         },
         "1m": {
-          "value": 0.21,
-          "from": "2026-11-17",
-          "to": "2026-12-17"
+          "value": 0.12,
+          "from": "2026-11-18",
+          "to": "2026-12-18"
         },
         "3m": {
-          "value": 1.0,
+          "value": 0.93,
           "from": "2026-09-18",
-          "to": "2026-12-17"
+          "to": "2026-12-18"
         }
       },
       "history": [
-        {
-          "date": "2026-09-08",
-          "value": 7.22
-        },
         {
           "date": "2026-09-09",
           "value": 7.29
@@ -646,13 +640,15 @@
         {
           "date": "2026-12-17",
           "value": 8.52
+        },
+        {
+          "date": "2026-12-18",
+          "value": 8.45
         }
       ],
-      "percentile": 98.9,
-      "sample_count": 523,
-      "sample_start": "2024-12-18",
-      "error": "取得失敗。保存値を現在の信号判定に使わない。",
-      "error_type": "HTTPError"
+      "percentile": 97.2,
+      "sample_count": 521,
+      "sample_start": "2024-12-23"
     },
     {
       "id": "BAMLC0A4CBBBEY",
@@ -660,33 +656,29 @@
       "unit": "%",
       "frequency": "daily",
       "source": "https://fred.stlouisfed.org/series/BAMLC0A4CBBBEY",
-      "value": 6.22,
-      "date": "2026-12-17",
+      "value": 6.19,
+      "date": "2026-12-18",
       "stale": false,
-      "status": "cached",
-      "fetched_at": "2026-12-18T21:33:20+00:00",
+      "status": "fresh",
+      "fetched_at": "2026-12-21T21:32:54+00:00",
       "changes": {
         "1w": {
-          "value": 0.09,
-          "from": "2026-12-10",
-          "to": "2026-12-17"
+          "value": 0.06,
+          "from": "2026-12-11",
+          "to": "2026-12-18"
         },
         "1m": {
-          "value": 0.04,
-          "from": "2026-11-17",
-          "to": "2026-12-17"
+          "value": 0.03,
+          "from": "2026-11-18",
+          "to": "2026-12-18"
         },
         "3m": {
-          "value": 0.31,
+          "value": 0.28,
           "from": "2026-09-18",
-          "to": "2026-12-17"
+          "to": "2026-12-18"
         }
       },
       "history": [
-        {
-          "date": "2026-09-08",
-          "value": 5.71
-        },
         {
           "date": "2026-09-09",
           "value": 5.75
@@ -974,13 +966,15 @@
         {
           "date": "2026-12-17",
           "value": 6.22
+        },
+        {
+          "date": "2026-12-18",
+          "value": 6.19
         }
       ],
-      "percentile": 99.0,
-      "sample_count": 523,
-      "sample_start": "2024-12-18",
-      "error": "取得失敗。保存値を現在の信号判定に使わない。",
-      "error_type": "HTTPError"
+      "percentile": 98.1,
+      "sample_count": 521,
+      "sample_start": "2024-12-23"
     },
     {
       "id": "DRTSCIS",
@@ -991,8 +985,8 @@
       "value": 5.1,
       "date": "2026-10-01",
       "stale": false,
-      "status": "cached",
-      "fetched_at": "2026-12-18T21:33:21+00:00",
+      "status": "fresh",
+      "fetched_at": "2026-12-21T21:32:54+00:00",
       "changes": {
         "1w": null,
         "1m": null,
@@ -1035,9 +1029,7 @@
           "date": "2026-10-01",
           "value": 5.1
         }
-      ],
-      "error": "取得失敗。保存値を現在の信号判定に使わない。",
-      "error_type": "HTTPError"
+      ]
     },
     {
       "id": "DRTSCILM",
@@ -1048,8 +1040,8 @@
       "value": 1.7,
       "date": "2026-10-01",
       "stale": false,
-      "status": "cached",
-      "fetched_at": "2026-12-18T21:33:20+00:00",
+      "status": "fresh",
+      "fetched_at": "2026-12-21T21:32:54+00:00",
       "changes": {
         "1w": null,
         "1m": null,
@@ -1092,9 +1084,7 @@
           "date": "2026-10-01",
           "value": 1.7
         }
-      ],
-      "error": "取得失敗。保存値を現在の信号判定に使わない。",
-      "error_type": "HTTPError"
+      ]
     },
     {
       "id": "KBE",
@@ -1102,41 +1092,29 @@
       "unit": "USD",
       "frequency": "daily",
       "source": "https://finance.yahoo.com/quote/KBE/history/",
-      "value": 57.04999923706055,
-      "date": "2026-12-18",
+      "value": 56.65999984741211,
+      "date": "2026-12-21",
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-20T21:31:12.517100+00:00",
+      "fetched_at": "2026-12-21T21:32:54.643884+00:00",
       "changes": {
         "1w": {
-          "value": -0.740002,
-          "from": "2026-12-11",
-          "to": "2026-12-18"
+          "value": -0.25,
+          "from": "2026-12-14",
+          "to": "2026-12-21"
         },
         "1m": {
-          "value": -7.369999,
-          "from": "2026-11-18",
-          "to": "2026-12-18"
+          "value": -5.670002,
+          "from": "2026-11-20",
+          "to": "2026-12-21"
         },
         "3m": {
-          "value": -9.570004,
-          "from": "2026-09-18",
-          "to": "2026-12-18"
+          "value": -8.570004,
+          "from": "2026-09-22",
+          "to": "2026-12-21"
         }
       },
       "history": [
-        {
-          "date": "2026-09-09",
-          "value": 67.66999816894531
-        },
-        {
-          "date": "2026-09-10",
-          "value": 67.95999908447266
-        },
-        {
-          "date": "2026-09-11",
-          "value": 68.04000091552734
-        },
         {
           "date": "2026-09-14",
           "value": 68.13999938964844
@@ -1412,12 +1390,16 @@
         {
           "date": "2026-12-18",
           "value": 57.04999923706055
+        },
+        {
+          "date": "2026-12-21",
+          "value": 56.65999984741211
         }
       ],
       "price_basis": "Completed US daily close, dividends excluded; 15-minute post-close buffer.",
-      "percentile": 67.1,
-      "sample_count": 1255,
-      "sample_start": "2021-12-20"
+      "percentile": 66.0,
+      "sample_count": 1254,
+      "sample_start": "2021-12-22"
     },
     {
       "id": "KRE",
@@ -1425,41 +1407,29 @@
       "unit": "USD",
       "frequency": "daily",
       "source": "https://finance.yahoo.com/quote/KRE/history/",
-      "value": 61.189998626708984,
-      "date": "2026-12-18",
+      "value": 60.70000076293945,
+      "date": "2026-12-21",
       "stale": false,
       "status": "fresh",
-      "fetched_at": "2026-12-20T21:31:12.517100+00:00",
+      "fetched_at": "2026-12-21T21:32:54.643884+00:00",
       "changes": {
         "1w": {
-          "value": -1.350002,
-          "from": "2026-12-11",
-          "to": "2026-12-18"
+          "value": -0.849998,
+          "from": "2026-12-14",
+          "to": "2026-12-21"
         },
         "1m": {
-          "value": -9.329998,
-          "from": "2026-11-18",
-          "to": "2026-12-18"
+          "value": -7.619999,
+          "from": "2026-11-20",
+          "to": "2026-12-21"
         },
         "3m": {
-          "value": -11.560001,
-          "from": "2026-09-18",
-          "to": "2026-12-18"
+          "value": -10.490002,
+          "from": "2026-09-22",
+          "to": "2026-12-21"
         }
       },
       "history": [
-        {
-          "date": "2026-09-09",
-          "value": 73.44999694824219
-        },
-        {
-          "date": "2026-09-10",
-          "value": 73.80999755859375
-        },
-        {
-          "date": "2026-09-11",
-          "value": 73.9000015258789
-        },
         {
           "date": "2026-09-14",
           "value": 74.11000061035156
@@ -1735,12 +1705,16 @@
         {
           "date": "2026-12-18",
           "value": 61.189998626708984
+        },
+        {
+          "date": "2026-12-21",
+          "value": 60.70000076293945
         }
       ],
       "price_basis": "Completed US daily close, dividends excluded; 15-minute post-close buffer.",
-      "percentile": 51.6,
-      "sample_count": 1255,
-      "sample_start": "2021-12-20"
+      "percentile": 50.0,
+      "sample_count": 1254,
+      "sample_start": "2021-12-22"
     }
   ],
   "note": "米国中心。KBEは銀行セクター代理で全銀行の網羅ではなく地銀も多く含む。KREは地銀ETFでKBEと重複する。ETFは日次終値・配当なし。SLOOS観測日は対象四半期。社債利回りは個社の借換え金利・成否ではない。"
