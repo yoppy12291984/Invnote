@@ -4192,11 +4192,11 @@
    ]
   },
   "macro": {
-   "hash": "f4ecfa32b5f0c5d04989a94075b805d743a349147f68415902fb76435b63abcd",
-   "date": "2026-12-20T21:31:02+00:00",
+   "hash": "974473fe4cf101bdeca0b52df5fb8c819b25197ede18ded07f6c9e8b4da2239b",
+   "date": "2026-12-21T21:32:52+00:00",
    "count": 12,
    "comparison": true,
-   "previous_date": "2026-12-18T21:33:10+00:00",
+   "previous_date": "2026-12-20T21:31:02+00:00",
    "previous_label": "前回公開データ",
    "added": [],
    "removed": [],
@@ -4206,9 +4206,19 @@
      "name": "米10年実質金利",
      "changes": [
       {
+       "field": "観測日",
+       "before": "2026-12-17",
+       "after": "2026-12-18"
+      },
+      {
        "field": "状態",
-       "before": "fresh",
-       "after": "cached"
+       "before": "cached",
+       "after": "fresh"
+      },
+      {
+       "field": "観測値",
+       "before": 2.86,
+       "after": 2.84
       }
      ]
     },
@@ -4217,9 +4227,19 @@
      "name": "米10年国債利回り",
      "changes": [
       {
+       "field": "観測日",
+       "before": "2026-12-17",
+       "after": "2026-12-18"
+      },
+      {
        "field": "状態",
-       "before": "fresh",
-       "after": "cached"
+       "before": "cached",
+       "after": "fresh"
+      },
+      {
+       "field": "観測値",
+       "before": 4.99,
+       "after": 4.98
       }
      ]
     },
@@ -4228,9 +4248,14 @@
      "name": "米2年国債利回り",
      "changes": [
       {
+       "field": "観測日",
+       "before": "2026-12-17",
+       "after": "2026-12-18"
+      },
+      {
        "field": "状態",
-       "before": "fresh",
-       "after": "cached"
+       "before": "cached",
+       "after": "fresh"
       }
      ]
     },
@@ -4239,9 +4264,19 @@
      "name": "米10年期待インフレ（BEI）",
      "changes": [
       {
+       "field": "観測日",
+       "before": "2026-12-17",
+       "after": "2026-12-18"
+      },
+      {
        "field": "状態",
-       "before": "fresh",
-       "after": "cached"
+       "before": "cached",
+       "after": "fresh"
+      },
+      {
+       "field": "観測値",
+       "before": 2.13,
+       "after": 2.14
       }
      ]
     },
@@ -4250,9 +4285,19 @@
      "name": "米10年−2年金利差",
      "changes": [
       {
+       "field": "観測日",
+       "before": "2026-12-17",
+       "after": "2026-12-18"
+      },
+      {
        "field": "状態",
-       "before": "fresh",
-       "after": "cached"
+       "before": "cached",
+       "after": "fresh"
+      },
+      {
+       "field": "観測値",
+       "before": 0.18,
+       "after": 0.17
       }
      ]
     },
@@ -4261,9 +4306,19 @@
      "name": "米HY信用スプレッド",
      "changes": [
       {
+       "field": "観測日",
+       "before": "2026-12-17",
+       "after": "2026-12-18"
+      },
+      {
        "field": "状態",
-       "before": "fresh",
-       "after": "cached"
+       "before": "cached",
+       "after": "fresh"
+      },
+      {
+       "field": "観測値",
+       "before": 3.71,
+       "after": 3.65
       }
      ]
     },
@@ -4272,9 +4327,51 @@
      "name": "米BBB信用スプレッド",
      "changes": [
       {
+       "field": "観測日",
+       "before": "2026-12-17",
+       "after": "2026-12-18"
+      },
+      {
        "field": "状態",
-       "before": "fresh",
-       "after": "cached"
+       "before": "cached",
+       "after": "fresh"
+      },
+      {
+       "field": "観測値",
+       "before": 1.25,
+       "after": 1.22
+      }
+     ]
+    },
+    {
+     "key": "VIXCLS",
+     "name": "VIX",
+     "changes": [
+      {
+       "field": "観測日",
+       "before": "2026-12-18",
+       "after": "2026-12-21"
+      },
+      {
+       "field": "観測値",
+       "before": 17.39,
+       "after": 17.0
+      }
+     ]
+    },
+    {
+     "key": "SP500",
+     "name": "S&P 500指数",
+     "changes": [
+      {
+       "field": "観測日",
+       "before": "2026-12-18",
+       "after": "2026-12-21"
+      },
+      {
+       "field": "観測値",
+       "before": 7301.3301,
+       "after": 7349.1602
       }
      ]
     },
@@ -4283,9 +4380,19 @@
      "name": "ドル円",
      "changes": [
       {
+       "field": "観測日",
+       "before": "2026-12-11",
+       "after": "2026-12-18"
+      },
+      {
        "field": "状態",
-       "before": "fresh",
-       "after": "cached"
+       "before": "cached",
+       "after": "fresh"
+      },
+      {
+       "field": "観測値",
+       "before": 161.33,
+       "after": 161.67
       }
      ]
     },
@@ -4295,8 +4402,8 @@
      "changes": [
       {
        "field": "状態",
-       "before": "fresh",
-       "after": "cached"
+       "before": "cached",
+       "after": "fresh"
       }
      ]
     },
@@ -4306,13 +4413,13 @@
      "changes": [
       {
        "field": "状態",
-       "before": "fresh",
-       "after": "cached"
+       "before": "cached",
+       "after": "fresh"
       }
      ]
     }
    ],
-   "unchanged": 2
+   "unchanged": 0
   },
   "catalysts": {
    "hash": "5102fe525872239a2cdca27cd7be6b3e15741a6eefb8ae5f008d2486b04f8ea0",
