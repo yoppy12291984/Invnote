@@ -4133,11 +4133,11 @@
    ]
   },
   "macro": {
-   "hash": "974473fe4cf101bdeca0b52df5fb8c819b25197ede18ded07f6c9e8b4da2239b",
-   "date": "2026-12-21T21:32:52+00:00",
+   "hash": "015b0e880c28627cedcc4320e4dab49a682158a39507be2969a59b9d48f5c311",
+   "date": "2026-12-22T21:32:07+00:00",
    "count": 12,
    "comparison": true,
-   "previous_date": "2026-12-20T21:31:02+00:00",
+   "previous_date": "2026-12-21T21:32:52+00:00",
    "previous_label": "前回公開データ",
    "added": [],
    "removed": [],
@@ -4148,18 +4148,13 @@
      "changes": [
       {
        "field": "観測日",
-       "before": "2026-12-17",
-       "after": "2026-12-18"
-      },
-      {
-       "field": "状態",
-       "before": "cached",
-       "after": "fresh"
+       "before": "2026-12-18",
+       "after": "2026-12-21"
       },
       {
        "field": "観測値",
-       "before": 2.86,
-       "after": 2.84
+       "before": 2.84,
+       "after": 2.87
       }
      ]
     },
@@ -4169,18 +4164,13 @@
      "changes": [
       {
        "field": "観測日",
-       "before": "2026-12-17",
-       "after": "2026-12-18"
-      },
-      {
-       "field": "状態",
-       "before": "cached",
-       "after": "fresh"
+       "before": "2026-12-18",
+       "after": "2026-12-21"
       },
       {
        "field": "観測値",
-       "before": 4.99,
-       "after": 4.98
+       "before": 4.98,
+       "after": 5.02
       }
      ]
     },
@@ -4190,13 +4180,13 @@
      "changes": [
       {
        "field": "観測日",
-       "before": "2026-12-17",
-       "after": "2026-12-18"
+       "before": "2026-12-18",
+       "after": "2026-12-21"
       },
       {
-       "field": "状態",
-       "before": "cached",
-       "after": "fresh"
+       "field": "観測値",
+       "before": 4.81,
+       "after": 4.86
       }
      ]
     },
@@ -4206,18 +4196,13 @@
      "changes": [
       {
        "field": "観測日",
-       "before": "2026-12-17",
-       "after": "2026-12-18"
-      },
-      {
-       "field": "状態",
-       "before": "cached",
-       "after": "fresh"
+       "before": "2026-12-18",
+       "after": "2026-12-21"
       },
       {
        "field": "観測値",
-       "before": 2.13,
-       "after": 2.14
+       "before": 2.14,
+       "after": 2.15
       }
      ]
     },
@@ -4227,18 +4212,13 @@
      "changes": [
       {
        "field": "観測日",
-       "before": "2026-12-17",
-       "after": "2026-12-18"
-      },
-      {
-       "field": "状態",
-       "before": "cached",
-       "after": "fresh"
+       "before": "2026-12-18",
+       "after": "2026-12-21"
       },
       {
        "field": "観測値",
-       "before": 0.18,
-       "after": 0.17
+       "before": 0.17,
+       "after": 0.16
       }
      ]
     },
@@ -4248,18 +4228,13 @@
      "changes": [
       {
        "field": "観測日",
-       "before": "2026-12-17",
-       "after": "2026-12-18"
-      },
-      {
-       "field": "状態",
-       "before": "cached",
-       "after": "fresh"
+       "before": "2026-12-18",
+       "after": "2026-12-21"
       },
       {
        "field": "観測値",
-       "before": 3.71,
-       "after": 3.65
+       "before": 3.65,
+       "after": 3.57
       }
      ]
     },
@@ -4269,18 +4244,13 @@
      "changes": [
       {
        "field": "観測日",
-       "before": "2026-12-17",
-       "after": "2026-12-18"
-      },
-      {
-       "field": "状態",
-       "before": "cached",
-       "after": "fresh"
+       "before": "2026-12-18",
+       "after": "2026-12-21"
       },
       {
        "field": "観測値",
-       "before": 1.25,
-       "after": 1.22
+       "before": 1.22,
+       "after": 1.21
       }
      ]
     },
@@ -4290,13 +4260,13 @@
      "changes": [
       {
        "field": "観測日",
-       "before": "2026-12-18",
-       "after": "2026-12-21"
+       "before": "2026-12-21",
+       "after": "2026-12-22"
       },
       {
        "field": "観測値",
-       "before": 17.39,
-       "after": 17.0
+       "before": 17.0,
+       "after": 17.35
       }
      ]
     },
@@ -4306,61 +4276,18 @@
      "changes": [
       {
        "field": "観測日",
-       "before": "2026-12-18",
-       "after": "2026-12-21"
+       "before": "2026-12-21",
+       "after": "2026-12-22"
       },
       {
        "field": "観測値",
-       "before": 7301.3301,
-       "after": 7349.1602
-      }
-     ]
-    },
-    {
-     "key": "DEXJPUS",
-     "name": "ドル円",
-     "changes": [
-      {
-       "field": "観測日",
-       "before": "2026-12-11",
-       "after": "2026-12-18"
-      },
-      {
-       "field": "状態",
-       "before": "cached",
-       "after": "fresh"
-      },
-      {
-       "field": "観測値",
-       "before": 161.33,
-       "after": 161.67
-      }
-     ]
-    },
-    {
-     "key": "FEDFUNDS",
-     "name": "米実効FF金利（月次）",
-     "changes": [
-      {
-       "field": "状態",
-       "before": "cached",
-       "after": "fresh"
-      }
-     ]
-    },
-    {
-     "key": "UNRATE",
-     "name": "米失業率（月次）",
-     "changes": [
-      {
-       "field": "状態",
-       "before": "cached",
-       "after": "fresh"
+       "before": 7349.1602,
+       "after": 7318.0698
       }
      ]
     }
    ],
-   "unchanged": 0
+   "unchanged": 3
   },
   "catalysts": {
    "hash": "5102fe525872239a2cdca27cd7be6b3e15741a6eefb8ae5f008d2486b04f8ea0",
