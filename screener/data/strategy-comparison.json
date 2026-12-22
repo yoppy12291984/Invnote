@@ -11,7 +11,7 @@
   "version": 1
  },
  "recorded_at": "2026-09-19T09:39:39+09:00",
- "snapshot_count": 75,
+ "snapshot_count": 76,
  "started": "2026-09-24",
  "last_date": "2026-12-22",
  "status": "active",
@@ -11560,8 +11560,8 @@
   {
    "source": "candidates",
    "name": "清原式・機械候補",
-   "date": "2026-12-21",
-   "count": 22,
+   "date": "2026-12-22",
+   "count": 21,
    "members": [
     {
      "code": "6619",
@@ -11616,12 +11616,16 @@
      "name": "オプトラン"
     },
     {
-     "code": "8158",
-     "name": "ソーダニッカ"
-    },
-    {
      "code": "7018",
      "name": "内海造船"
+    },
+    {
+     "code": "3374",
+     "name": "内外テック"
+    },
+    {
+     "code": "8158",
+     "name": "ソーダニッカ"
     },
     {
      "code": "3302",
@@ -11632,16 +11636,8 @@
      "name": "椿本興業"
     },
     {
-     "code": "3374",
-     "name": "内外テック"
-    },
-    {
      "code": "6730",
      "name": "アクセル"
-    },
-    {
-     "code": "3632",
-     "name": "グリーホールディングス"
     },
     {
      "code": "4973",
@@ -12130,8 +12126,8 @@
    ]
   }
  ],
- "generated_at": "2026-12-22T19:01:18.960218+09:00",
- "latest_snapshot_at": "2026-12-21T19:08:39+09:00",
+ "generated_at": "2026-12-22T19:04:40.123321+09:00",
+ "latest_snapshot_at": "2026-12-22T19:04:27+09:00",
  "expected_date": "2026-12-22",
  "provenance": "retrospective_lowpbr_plus_archived_public_lists",
  "notes": [
