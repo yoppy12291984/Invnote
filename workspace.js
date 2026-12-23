@@ -691,6 +691,32 @@ function replaceResearch(d){
  D=d;notes=D.notes;R=D.ratings;ratings=Object.fromEntries(R.rows.map(x=>[x.code,x]));all=Object.entries(notes);themes=[...new Set(all.flatMap(([,n])=>n.themes))].sort((a,b)=>a.localeCompare(b,'ja'));
  try{const saved=JSON.parse(localStorage.getItem(KEY)||'[]');watch=new Set((Array.isArray(saved)?saved:[]).filter(c=>Object.hasOwn(notes,c)));}catch{watch=new Set([...watch].filter(c=>Object.hasOwn(notes,c)));}
 }
+// Background packets can arrive in any order after the reader has started
+// scrolling. Do not navigate, recreate the calendar frame or reset the tabs.
+function refreshMarketBriefing(){
+ const box=document.getElementById('market-briefing');
+ if(!box)return false;
+ const next=box.cloneNode(false);
+ next.innerHTML=marketNewsBriefing();
+ const openStories=new Set(Array.from(box.querySelectorAll('details.news-story[open]'),el=>el.dataset.newsId));
+ for(const el of next.querySelectorAll('details.news-story'))if(openStories.has(el.dataset.newsId))el.open=true;
+ const panels=box.querySelectorAll(':scope > details');
+ next.querySelectorAll(':scope > details').forEach((el,i)=>{if(panels[i]?.open)el.open=true;});
+ if(box.isEqualNode(next))return true;
+
+ // A correction or a new paragraph may shift the section currently in view.
+ const sections=el=>Array.from(el.querySelectorAll('.market-briefing-section'));
+ const line=Math.min(160,window.innerHeight/3);
+ const anchor=sections(box).find(el=>el.getBoundingClientRect().bottom>line);
+ const top=anchor?.getBoundingClientRect().top;
+ const matching=top<=line?sections(next).find(el=>el.firstElementChild.textContent===anchor.firstElementChild.textContent):null;
+ box.replaceChildren(...next.childNodes);
+ if(matching){
+  const delta=matching.getBoundingClientRect().top-top;
+  if(delta)window.scrollBy({top:delta,behavior:'instant'});
+ }
+ return true;
+}
 function companyTools(code,mode){
  if(!/^[0-9A-Z]{4,5}$/.test(code||''))return;
  const p=personalStocks.find(s=>s.code===code);
@@ -735,10 +761,10 @@ window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.source!==frames.inv?.contentWindow)return;
  const m=e.data;
  if(m?.type==='workspace:recent-news'){
-  if(receiveRecentNews(m)){renderFreshness();if(['#today/updates','#notebook/news'].includes(location.hash))route();else{const box=document.getElementById('market-briefing');if(box)box.innerHTML=marketNewsBriefing();}refreshUpdateStatus();}return;
+  if(receiveRecentNews(m)){renderFreshness();if(['#today/updates','#notebook/news'].includes(location.hash))route();else refreshMarketBriefing();refreshUpdateStatus();}return;
  }
  if(m?.type==='workspace:briefings'){
-  if(receivePriorityBriefings(m)){renderFreshness();const box=document.getElementById('market-briefing');if(box)box.innerHTML=marketNewsBriefing();refreshUpdateStatus();}return;
+  if(receivePriorityBriefings(m)){renderFreshness();refreshMarketBriefing();refreshUpdateStatus();}return;
  }
  if(m?.type==='workspace:memo-result'&&m.request===memoRequest){memoBusy=false;memoDialog.querySelectorAll('button').forEach(b=>b.disabled=false);memoDialog.querySelector('[role=status]').textContent=String(m.message||'');if(m.ok){memoEditing=null;memoDialog.querySelector('textarea').value='';}renderCompanyMemos();return;}
  if(m?.type==='invnote:company'&&/^[0-9A-Z]{4,5}$/.test(m.code)){location.hash='company/'+m.code;return;}
@@ -757,7 +783,10 @@ window.addEventListener('message',e=>{
  else {replaceResearch(initialData);researchHash='';status.textContent=m.bundle?'四季報の形式を確認できませんでした。設定・同期を確認してください。':'四季報はまだ同期されていません。設定・同期から読み込めます。';}
  // Keep active search text and personal edits intact when only sync time changed.
  renderFreshness();
- if(changed&&!['#settings','#import'].includes(location.hash))route();
+ if(changed&&!['#settings','#import'].includes(location.hash)){
+  if(refreshMarketBriefing())window.InvnoteMarketCalendar?.setHoldings(personalPositions,notes,invReady&&!invLocked);
+  else route();
+ }
  if(validBundle(m.bundle)&&!ninePriceSyncRequested&&!Object.values(m.bundle.notes).some(n=>n.ninePointPrice)){ninePriceSyncRequested=true;queueMicrotask(syncWorkspace);}
 });
 // A single header owns appearance, sync, import and settings for all four areas.

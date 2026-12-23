@@ -371,7 +371,7 @@ textarea.aiin{width:100%;min-height:90px;border:1px solid var(--line);background
 .investment-date{flex:none;color:var(--mut);font-size:12px}
 .investment-title{flex:1;overflow-wrap:anywhere;min-width:0}
 .investment-when{color:#5fb3a3;font-size:12px;white-space:nowrap}
-</style><link rel="stylesheet" href="workspace.css?v=74b1fd21b97a"><script src="workspace-frame.js?v=74b1fd21b97a"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
+</style><link rel="stylesheet" href="workspace.css?v=2cd75c2f5df7"><script src="workspace-frame.js?v=2cd75c2f5df7"></script><script>/* Authenticated, immutable research objects. Old whole-bundle readers remain supported. */
 (function(root){
 'use strict';
 const FORMAT='invnote-research-objects-v1',MAX=32000000,HASH=/^[a-f0-9]{64}$/;
@@ -549,7 +549,16 @@ function mount(){
  const overdue=holdingEvents.filter(e=>e.date<dateJST(now)).map(e=>e.name+'（'+e.date+'・再確認）');
  const missing=[...holdingUnknown,...overdue];
  const body='<div class="market-kicker">Market Calendar <span class="market-zone">日本時間 · 今後14日</span></div>'+(expired?'<p>経済日程の対象期間が終了しています。</p>':'')+(rows.length?rows.map(item).join(''):'<p>今後14日以内の登録済み予定はありません。</p>')+(!holdingsLoaded?'<p>保有銘柄の決算予定は保有情報の同期後に表示します。</p>':'<p>保有銘柄の決算予定を自動表示。14日より先は下の投資カレンダーで確認できます。</p>')+(missing.length?'<details><summary>決算予定の確認待ち '+missing.length+'社</summary><p>'+missing.map(esc).join('、')+'</p><small>未確認の日程を推測してカレンダーには載せません。</small></details>':'');
- if(el.dataset.signature!==body){el.innerHTML=body;el.dataset.signature=body;}
+ if(el.dataset.signature!==body){
+  // The agenda sits above the article. Keep its first line fixed relative
+  // to the viewport if a late holdings update changes the agenda height.
+  const before=newsTop?.getBoundingClientRect().top;
+  el.innerHTML=body;el.dataset.signature=body;
+  if(before<0){
+   const delta=newsTop.getBoundingClientRect().top-before;
+   if(delta)root.scrollBy({top:delta,behavior:'instant'});
+  }
+ }
 
 }
 document.addEventListener('click',e=>{if(!e.target.closest('[data-market-export]'))return;const url=URL.createObjectURL(new Blob([calendar()],{type:'text/calendar;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='Invnote-market-2026.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);});
