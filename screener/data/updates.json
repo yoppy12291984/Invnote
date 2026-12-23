@@ -2,29 +2,14 @@
  "version": 1,
  "sources": {
   "candidates": {
-   "hash": "956fab7a032dd21363595102bdfd58b9a8946231acce1d8538063aa09eb83f06",
-   "date": "20261222",
+   "hash": "1e36949a285ee1716ad85923bde0965d0bb663a2933bccd8918223b2cb0ffb76",
+   "date": "20261223",
    "count": 21,
    "comparison": true,
-   "previous_date": "20261221",
+   "previous_date": "20261222",
    "previous_label": "前回公開データ",
    "added": [],
-   "removed": [
-    {
-     "key": "3632",
-     "name": "グリーホールディングス",
-     "fields": {
-      "sector": "情報･通信業",
-      "nc": 0.53,
-      "pbr": 1.08,
-      "mcap_oku": 992.46,
-      "price": 577.0,
-      "turnover_oku": 5.24,
-      "bs_date": "2026-11-11",
-      "ma200_slope_improvement": 7.6683
-     }
-    }
-   ],
+   "removed": [],
    "changed": [
     {
      "key": "6619",
@@ -32,28 +17,23 @@
      "changes": [
       {
        "field": "時価総額（億円）",
-       "before": 44.04,
-       "after": 42.23
+       "before": 42.23,
+       "after": 41.02
       },
       {
        "field": "NC比率",
-       "before": 2.7,
-       "after": 2.82
-      },
-      {
-       "field": "PBR",
-       "before": 0.13,
-       "after": 0.12
+       "before": 2.82,
+       "after": 2.9
       },
       {
        "field": "株価",
-       "before": 73.0,
-       "after": 70.0
+       "before": 70.0,
+       "after": 68.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 1.74,
-       "after": 1.73
+       "before": 1.73,
+       "after": 1.76
       }
      ]
     },
@@ -63,23 +43,28 @@
      "changes": [
       {
        "field": "時価総額（億円）",
-       "before": 246.86,
-       "after": 250.25
+       "before": 250.25,
+       "after": 252.37
       },
       {
        "field": "NC比率",
-       "before": 1.82,
-       "after": 1.79
+       "before": 1.79,
+       "after": 1.78
+      },
+      {
+       "field": "PBR",
+       "before": 0.29,
+       "after": 0.3
       },
       {
        "field": "株価",
-       "before": 582.0,
-       "after": 590.0
+       "before": 590.0,
+       "after": 595.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 1.21,
-       "after": 1.2
+       "before": 1.2,
+       "after": 1.1
       }
      ]
     },
@@ -89,23 +74,23 @@
      "changes": [
       {
        "field": "時価総額（億円）",
-       "before": 736.38,
-       "after": 742.2
+       "before": 742.2,
+       "after": 750.93
       },
       {
-       "field": "PBR",
-       "before": 0.36,
-       "after": 0.37
+       "field": "NC比率",
+       "before": 0.66,
+       "after": 0.65
       },
       {
        "field": "株価",
-       "before": 2025.0,
-       "after": 2041.0
+       "before": 2041.0,
+       "after": 2065.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 2.53,
-       "after": 2.49
+       "before": 2.49,
+       "after": 2.42
       }
      ]
     },
@@ -115,23 +100,23 @@
      "changes": [
       {
        "field": "時価総額（億円）",
-       "before": 281.32,
-       "after": 283.5
+       "before": 283.5,
+       "after": 289.51
       },
       {
        "field": "NC比率",
-       "before": 0.6,
-       "after": 0.59
+       "before": 0.59,
+       "after": 0.58
+      },
+      {
+       "field": "PBR",
+       "before": 0.39,
+       "after": 0.4
       },
       {
        "field": "株価",
-       "before": 515.0,
-       "after": 519.0
-      },
-      {
-       "field": "売買代金（億円）",
-       "before": 1.31,
-       "after": 1.18
+       "before": 519.0,
+       "after": 530.0
       }
      ]
     },
@@ -141,13 +126,23 @@
      "changes": [
       {
        "field": "時価総額（億円）",
-       "before": 685.8,
-       "after": 684.44
+       "before": 684.44,
+       "after": 681.38
+      },
+      {
+       "field": "NC比率",
+       "before": 1.06,
+       "after": 1.07
       },
       {
        "field": "株価",
-       "before": 2017.0,
-       "after": 2013.0
+       "before": 2013.0,
+       "after": 2004.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.32,
+       "after": 1.06
       }
      ]
     },
@@ -157,29 +152,18 @@
      "changes": [
       {
        "field": "時価総額（億円）",
-       "before": 379.57,
-       "after": 381.13
+       "before": 381.13,
+       "after": 379.74
       },
       {
        "field": "株価",
-       "before": 2182.0,
-       "after": 2191.0
+       "before": 2191.0,
+       "after": 2183.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 3.4,
-       "after": 3.17
-      }
-     ]
-    },
-    {
-     "key": "6675",
-     "name": "サクサ",
-     "changes": [
-      {
-       "field": "売買代金（億円）",
-       "before": 1.83,
-       "after": 1.93
+       "before": 3.17,
+       "after": 3.13
       }
      ]
     },
@@ -189,18 +173,49 @@
      "changes": [
       {
        "field": "時価総額（億円）",
-       "before": 542.43,
-       "after": 541.89
+       "before": 541.89,
+       "after": 538.69
       },
       {
        "field": "株価",
-       "before": 1016.0,
-       "after": 1015.0
+       "before": 1015.0,
+       "after": 1009.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 1.19,
-       "after": 1.12
+       "before": 1.12,
+       "after": 1.1
+      }
+     ]
+    },
+    {
+     "key": "6675",
+     "name": "サクサ",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 306.8,
+       "after": 315.55
+      },
+      {
+       "field": "NC比率",
+       "before": 0.76,
+       "after": 0.74
+      },
+      {
+       "field": "PBR",
+       "before": 0.64,
+       "after": 0.66
+      },
+      {
+       "field": "株価",
+       "before": 1754.0,
+       "after": 1804.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.93,
+       "after": 1.94
       }
      ]
     },
@@ -210,18 +225,18 @@
      "changes": [
       {
        "field": "時価総額（億円）",
-       "before": 573.94,
-       "after": 578.25
+       "before": 578.25,
+       "after": 577.39
       },
       {
        "field": "株価",
-       "before": 3325.0,
-       "after": 3350.0
+       "before": 3350.0,
+       "after": 3345.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 1.53,
-       "after": 1.5
+       "before": 1.5,
+       "after": 1.42
       }
      ]
     },
@@ -231,28 +246,18 @@
      "changes": [
       {
        "field": "時価総額（億円）",
-       "before": 183.89,
-       "after": 177.18
-      },
-      {
-       "field": "NC比率",
-       "before": 0.68,
-       "after": 0.7
-      },
-      {
-       "field": "PBR",
-       "before": 0.83,
-       "after": 0.8
+       "before": 177.18,
+       "after": 177.76
       },
       {
        "field": "株価",
-       "before": 3150.0,
-       "after": 3035.0
+       "before": 3035.0,
+       "after": 3045.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 1.68,
-       "after": 1.62
+       "before": 1.62,
+       "after": 1.51
       }
      ]
     },
@@ -262,23 +267,28 @@
      "changes": [
       {
        "field": "時価総額（億円）",
-       "before": 577.27,
-       "after": 581.13
+       "before": 581.13,
+       "after": 588.84
       },
       {
        "field": "NC比率",
-       "before": 0.88,
+       "before": 0.87,
+       "after": 0.86
+      },
+      {
+       "field": "PBR",
+       "before": 0.85,
        "after": 0.87
       },
       {
        "field": "株価",
-       "before": 449.0,
-       "after": 452.0
+       "before": 452.0,
+       "after": 458.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 1.89,
-       "after": 1.83
+       "before": 1.83,
+       "after": 1.74
       }
      ]
     },
@@ -288,28 +298,28 @@
      "changes": [
       {
        "field": "時価総額（億円）",
-       "before": 137.09,
-       "after": 133.54
+       "before": 133.54,
+       "after": 134.35
       },
       {
        "field": "NC比率",
-       "before": 0.57,
-       "after": 0.59
+       "before": 0.59,
+       "after": 0.58
       },
       {
        "field": "PBR",
-       "before": 0.97,
-       "after": 0.94
+       "before": 0.94,
+       "after": 0.95
       },
       {
        "field": "株価",
-       "before": 2705.0,
-       "after": 2635.0
+       "before": 2635.0,
+       "after": 2651.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 1.3,
-       "after": 1.29
+       "before": 1.29,
+       "after": 1.25
       }
      ]
     },
@@ -319,28 +329,28 @@
      "changes": [
       {
        "field": "時価総額（億円）",
-       "before": 875.8,
-       "after": 859.84
+       "before": 859.84,
+       "after": 846.27
       },
       {
        "field": "NC比率",
-       "before": 0.63,
-       "after": 0.64
+       "before": 0.64,
+       "after": 0.65
       },
       {
        "field": "PBR",
-       "before": 0.99,
-       "after": 0.97
+       "before": 0.97,
+       "after": 0.95
       },
       {
        "field": "株価",
-       "before": 2195.0,
-       "after": 2155.0
+       "before": 2155.0,
+       "after": 2121.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 8.45,
-       "after": 8.09
+       "before": 8.09,
+       "after": 7.87
       }
      ]
     },
@@ -350,28 +360,23 @@
      "changes": [
       {
        "field": "時価総額（億円）",
-       "before": 146.59,
-       "after": 143.04
-      },
-      {
-       "field": "NC比率",
-       "before": 0.78,
-       "after": 0.8
+       "before": 143.04,
+       "after": 144.56
       },
       {
        "field": "PBR",
-       "before": 0.99,
-       "after": 0.97
+       "before": 0.97,
+       "after": 0.98
       },
       {
        "field": "株価",
-       "before": 8650.0,
-       "after": 8440.0
+       "before": 8440.0,
+       "after": 8530.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 1.33,
-       "after": 1.31
+       "before": 1.31,
+       "after": 1.3
       }
      ]
     },
@@ -381,28 +386,23 @@
      "changes": [
       {
        "field": "時価総額（億円）",
-       "before": 139.81,
-       "after": 134.41
-      },
-      {
-       "field": "NC比率",
-       "before": 0.63,
-       "after": 0.66
+       "before": 134.41,
+       "after": 133.92
       },
       {
        "field": "PBR",
-       "before": 1.04,
-       "after": 1.0
+       "before": 1.0,
+       "after": 0.99
       },
       {
        "field": "株価",
-       "before": 1995.0,
-       "after": 1918.0
+       "before": 1918.0,
+       "after": 1911.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 1.33,
-       "after": 1.31
+       "before": 1.31,
+       "after": 1.26
       }
      ]
     },
@@ -412,28 +412,28 @@
      "changes": [
       {
        "field": "時価総額（億円）",
-       "before": 371.7,
-       "after": 379.47
+       "before": 379.47,
+       "after": 373.76
       },
       {
        "field": "NC比率",
-       "before": 0.52,
-       "after": 0.51
+       "before": 0.51,
+       "after": 0.52
       },
       {
        "field": "PBR",
-       "before": 0.99,
-       "after": 1.01
+       "before": 1.01,
+       "after": 1.0
       },
       {
        "field": "株価",
-       "before": 1626.0,
-       "after": 1660.0
+       "before": 1660.0,
+       "after": 1635.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 1.32,
-       "after": 1.38
+       "before": 1.38,
+       "after": 1.42
       }
      ]
     },
@@ -443,59 +443,23 @@
      "changes": [
       {
        "field": "時価総額（億円）",
-       "before": 763.95,
-       "after": 773.15
-      },
-      {
-       "field": "NC比率",
-       "before": 0.6,
-       "after": 0.59
+       "before": 773.15,
+       "after": 769.32
       },
       {
        "field": "PBR",
-       "before": 1.03,
-       "after": 1.04
+       "before": 1.04,
+       "after": 1.03
       },
       {
        "field": "株価",
-       "before": 2989.0,
-       "after": 3025.0
-      },
-      {
-       "field": "売買代金（億円）",
-       "before": 2.01,
-       "after": 2.0
-      }
-     ]
-    },
-    {
-     "key": "8052",
-     "name": "椿本興業",
-     "changes": [
-      {
-       "field": "時価総額（億円）",
-       "before": 546.31,
-       "after": 553.67
-      },
-      {
-       "field": "NC比率",
-       "before": 0.76,
-       "after": 0.75
-      },
-      {
-       "field": "PBR",
-       "before": 1.03,
-       "after": 1.04
-      },
-      {
-       "field": "株価",
-       "before": 2970.0,
+       "before": 3025.0,
        "after": 3010.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 1.02,
-       "after": 1.04
+       "before": 2.0,
+       "after": 1.99
       }
      ]
     },
@@ -505,28 +469,54 @@
      "changes": [
       {
        "field": "時価総額（億円）",
-       "before": 168.52,
-       "after": 165.39
-      },
-      {
-       "field": "NC比率",
-       "before": 0.61,
-       "after": 0.62
+       "before": 165.39,
+       "after": 164.21
       },
       {
        "field": "PBR",
-       "before": 1.07,
+       "before": 1.05,
+       "after": 1.04
+      },
+      {
+       "field": "株価",
+       "before": 1533.0,
+       "after": 1522.0
+      },
+      {
+       "field": "売買代金（億円）",
+       "before": 1.25,
+       "after": 1.23
+      }
+     ]
+    },
+    {
+     "key": "8052",
+     "name": "椿本興業",
+     "changes": [
+      {
+       "field": "時価総額（億円）",
+       "before": 553.67,
+       "after": 554.59
+      },
+      {
+       "field": "NC比率",
+       "before": 0.75,
+       "after": 0.74
+      },
+      {
+       "field": "PBR",
+       "before": 1.04,
        "after": 1.05
       },
       {
        "field": "株価",
-       "before": 1562.0,
-       "after": 1533.0
+       "before": 3010.0,
+       "after": 3015.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 1.28,
-       "after": 1.25
+       "before": 1.04,
+       "after": 1.01
       }
      ]
     },
@@ -535,29 +525,9 @@
      "name": "日本高純度化学",
      "changes": [
       {
-       "field": "時価総額（億円）",
-       "before": 231.6,
-       "after": 228.69
-      },
-      {
-       "field": "NC比率",
-       "before": 0.76,
-       "after": 0.77
-      },
-      {
-       "field": "PBR",
-       "before": 1.11,
-       "after": 1.1
-      },
-      {
-       "field": "株価",
-       "before": 3980.0,
-       "after": 3930.0
-      },
-      {
        "field": "売買代金（億円）",
-       "before": 1.9,
-       "after": 1.87
+       "before": 1.87,
+       "after": 1.89
       }
      ]
     },
@@ -567,28 +537,23 @@
      "changes": [
       {
        "field": "時価総額（億円）",
-       "before": 410.92,
-       "after": 417.11
-      },
-      {
-       "field": "NC比率",
-       "before": 0.54,
-       "after": 0.53
+       "before": 417.11,
+       "after": 419.97
       },
       {
        "field": "PBR",
-       "before": 1.37,
-       "after": 1.39
+       "before": 1.39,
+       "after": 1.4
       },
       {
        "field": "株価",
-       "before": 4315.0,
-       "after": 4380.0
+       "before": 4380.0,
+       "after": 4410.0
       },
       {
        "field": "売買代金（億円）",
-       "before": 1.41,
-       "after": 1.38
+       "before": 1.38,
+       "after": 1.36
       }
      ]
     }
