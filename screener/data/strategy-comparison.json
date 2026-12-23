@@ -11,7 +11,7 @@
   "version": 1
  },
  "recorded_at": "2026-09-19T09:39:39+09:00",
- "snapshot_count": 77,
+ "snapshot_count": 78,
  "started": "2026-09-24",
  "last_date": "2026-12-23",
  "status": "active",
@@ -11708,9 +11708,13 @@
   {
    "source": "rebound",
    "name": "反転",
-   "date": "2026-12-18",
-   "count": 19,
+   "date": "2026-12-23",
+   "count": 18,
    "members": [
+    {
+     "code": "4755",
+     "name": "楽天グループ"
+    },
     {
      "code": "5713",
      "name": "住友金属鉱山"
@@ -11732,10 +11736,6 @@
      "name": "川崎重工業"
     },
     {
-     "code": "7013",
-     "name": "ＩＨＩ"
-    },
-    {
      "code": "9984",
      "name": "ソフトバンクグループ"
     },
@@ -11746,10 +11746,6 @@
     {
      "code": "4568",
      "name": "第一三共"
-    },
-    {
-     "code": "4755",
-     "name": "楽天グループ"
     },
     {
      "code": "5706",
@@ -12182,8 +12178,8 @@
    ]
   }
  ],
- "generated_at": "2026-12-23T19:07:14.537262+09:00",
- "latest_snapshot_at": "2026-12-23T19:07:00+09:00",
+ "generated_at": "2026-12-23T19:11:55.945364+09:00",
+ "latest_snapshot_at": "2026-12-23T19:11:42+09:00",
  "expected_date": "2026-12-23",
  "provenance": "retrospective_lowpbr_plus_archived_public_lists",
  "notes": [
