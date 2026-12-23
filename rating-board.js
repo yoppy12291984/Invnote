@@ -292,6 +292,24 @@ function boardRefreshAtControl(button,attr){
  window.scrollTo({left,top:selected?window.scrollY+selected.getBoundingClientRect().top-top:y,behavior:'instant'});
 }
 
+// Dates come from the displayed data, never from the device's last sync.
+function rankDay(value){
+ const day=String(value??'').replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3');
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day))||new Date(day).toISOString().slice(0,10)!==day)return '';
+ return day.replaceAll('-','/');
+}
+function rankEvaluationDates(rows,business,ranks){
+ const scored=rows.filter(r=>ranks.has(r.code));
+ const dates=scored.map(r=>rankDay(business?D.companyEvaluations?.companies?.[r.code]?.asOf:r.assessed));
+ const latest=dates.reduce((a,b)=>a>b?a:b,'');
+ const mixed=new Set(dates).size>1;
+ let html=`<span>評価の最終更新 ${latest||'未確認'}${mixed?'（銘柄別）':''}</span>`;
+ if(!business&&scored.length){
+  const prices=scored.map(r=>rankDay(r.rating?.baseline_price_date??r.priceDate));
+  html+=`<span>採点時の株価日 ${new Set(prices).size>1?'銘柄別':prices[0]||'未確認'}</span>`;
+ }
+ return html;
+}
 function allRankingsPage(){
  const metric=allRanksMetric,business=metric==='businessLong';
  const source=business?businessCompanyRows():boardRows(allRanksMarket==='cross');
@@ -304,7 +322,7 @@ function allRankingsPage(){
  app.innerHTML=`<section class="rb-board" data-rank-metric="${metric}" aria-label="Rank">
  <div class="rb-toolbar"><div class="rb-controls">${controls}</div>
  <label class="rb-search rb-all-search" id="all-ranks-search-panel" ${allRanksSearchOpen?'':'hidden'}><span>Search</span><input id="all-ranks-search" type="search" placeholder="会社名・コード" value="${esc(allRanksQuery)}" autocomplete="off"></label></div>
- <div class="rb-results-heading rb-all-summary"><span>${business?'四季報の銘柄 · 6項目・30点満点':'採点時の株価を含む保存投資評価'} · 同点は同順位</span><span id="all-ranks-count" role="status" aria-live="polite"></span><button type="button" class="action rb-rank-jump" id="all-ranks-last" hidden></button></div>
+ <div class="rb-results-heading rb-all-summary"><div class="rank-dates" id="all-ranks-dates"></div><span>${business?'四季報の銘柄 · 6項目・30点満点':'採点時の株価を含む保存投資評価'} · 同点は同順位</span><span id="all-ranks-count" role="status" aria-live="polite"></span><button type="button" class="action rb-rank-jump" id="all-ranks-last" hidden></button></div>
  <div id="all-ranks-results"></div></section>`;
  for(const button of app.querySelectorAll('[data-all-metric],[data-all-market],[data-all-layout]'))button.onclick=()=>{
   if(button.getAttribute('aria-pressed')==='true')return;
@@ -326,6 +344,7 @@ function allRankingsPage(){
   const query=allRanksQuery.normalize('NFKC').toLowerCase().trim();
   const visible=query?rows.filter(row=>`${row.code} ${row.name}`.normalize('NFKC').toLowerCase().includes(query)):rows;
   const assessed=query?visible.filter(row=>ranks.has(row.code)).length:ranks.size;
+  app.querySelector('#all-ranks-dates').innerHTML=rankEvaluationDates(visible,business,ranks);
   const underReview=business?0:visible.filter(row=>row.savedReview).length;
   const scope=query?`検索結果 ${visible.length} / ${rows.length}社`:`全${rows.length}社`;
   count.textContent=`${scope} · 採点済み ${assessed}社${underReview?` · 点検中 ${underReview}社`:''} · 未採点 ${visible.length-assessed-underReview}社`;
@@ -856,9 +875,11 @@ function savedCandidateHTML(saved,match){
 }
 function rankedCandidatesPage(){
  const data=currentCandidateData(),saved=!data.available?savedCandidateSnapshot():null;
+ const closeDay=rankDay(data.available?data.date:saved?.date);
+ const dateLabel=closeDay?`${saved?'保存分':'最終更新'} ${closeDay} 終値`:'終値 更新待ち';
  app.innerHTML=`<section class="candidate-board purchase-board compact-candidates">
  ${!data.available&&!saved?'<p class="purchase-warning">終値または取引日カレンダーの更新待ちです。最新価格による順位は表示していません。</p>':''}
- <details class="ranking-options"><summary>Filter & Info <small id="candidate-options-state"></small></summary>
+ <details class="ranking-options"><summary class="buy-filter">Filter & Info <small class="buy-close-date">${dateLabel}</small><small id="candidate-options-state"></small></summary>
  <p>企業上位50位・同点を含む${data.total}社 · 共通利益期間の中心価値に対する価格余地順</p>
  <div class="purchase-status"><span><i></i>株価基準 <b>${esc(data.date||'未取得')}</b> 終値</span><span>順位算定 <b>${data.ranked.length}</b>社 · 未算定 <b>${data.pending.length}</b>社</span></div>
  <p class="purchase-period">利益期間 ${esc(data.period?.start||'同期待ち')}〜${esc(data.period?.end||'')} · 順位幅・利益の仮定は各行を開いて確認</p>
