@@ -4098,71 +4098,28 @@
    ]
   },
   "macro": {
-   "hash": "28f4dba6875aeb4b4b9e631a422a53936a7006dc3a870b117fef4e1970918f57",
-   "date": "2026-12-23T21:31:14+00:00",
+   "hash": "b11e633c28f241b40a69c3868c1bca66eb932caba12e3230932ae8556a3dc8f8",
+   "date": "2026-12-24T21:31:51+00:00",
    "count": 12,
    "comparison": true,
-   "previous_date": "2026-12-22T21:32:07+00:00",
+   "previous_date": "2026-12-23T21:31:14+00:00",
    "previous_label": "前回公開データ",
    "added": [],
    "removed": [],
    "changed": [
-    {
-     "key": "DFII10",
-     "name": "米10年実質金利",
-     "changes": [
-      {
-       "field": "観測日",
-       "before": "2026-12-21",
-       "after": "2026-12-22"
-      },
-      {
-       "field": "観測値",
-       "before": 2.87,
-       "after": 2.86
-      }
-     ]
-    },
-    {
-     "key": "DGS10",
-     "name": "米10年国債利回り",
-     "changes": [
-      {
-       "field": "観測日",
-       "before": "2026-12-21",
-       "after": "2026-12-22"
-      }
-     ]
-    },
-    {
-     "key": "DGS2",
-     "name": "米2年国債利回り",
-     "changes": [
-      {
-       "field": "観測日",
-       "before": "2026-12-21",
-       "after": "2026-12-22"
-      },
-      {
-       "field": "観測値",
-       "before": 4.86,
-       "after": 4.85
-      }
-     ]
-    },
     {
      "key": "T10YIE",
      "name": "米10年期待インフレ（BEI）",
      "changes": [
       {
        "field": "観測日",
-       "before": "2026-12-21",
-       "after": "2026-12-22"
+       "before": "2026-12-22",
+       "after": "2026-12-23"
       },
       {
        "field": "観測値",
-       "before": 2.15,
-       "after": 2.16
+       "before": 2.16,
+       "after": 2.17
       }
      ]
     },
@@ -4172,13 +4129,8 @@
      "changes": [
       {
        "field": "観測日",
-       "before": "2026-12-21",
-       "after": "2026-12-22"
-      },
-      {
-       "field": "観測値",
-       "before": 0.16,
-       "after": 0.17
+       "before": "2026-12-22",
+       "after": "2026-12-23"
       }
      ]
     },
@@ -4188,13 +4140,13 @@
      "changes": [
       {
        "field": "観測日",
-       "before": "2026-12-21",
-       "after": "2026-12-22"
+       "before": "2026-12-22",
+       "after": "2026-12-23"
       },
       {
        "field": "観測値",
-       "before": 3.57,
-       "after": 3.58
+       "before": 3.58,
+       "after": 3.55
       }
      ]
     },
@@ -4204,13 +4156,13 @@
      "changes": [
       {
        "field": "観測日",
-       "before": "2026-12-21",
-       "after": "2026-12-22"
+       "before": "2026-12-22",
+       "after": "2026-12-23"
       },
       {
        "field": "観測値",
-       "before": 1.21,
-       "after": 1.22
+       "before": 1.22,
+       "after": 1.21
       }
      ]
     },
@@ -4220,13 +4172,13 @@
      "changes": [
       {
        "field": "観測日",
-       "before": "2026-12-22",
-       "after": "2026-12-23"
+       "before": "2026-12-23",
+       "after": "2026-12-24"
       },
       {
        "field": "観測値",
-       "before": 17.35,
-       "after": 15.68
+       "before": 15.68,
+       "after": 14.82
       }
      ]
     },
@@ -4236,18 +4188,18 @@
      "changes": [
       {
        "field": "観測日",
-       "before": "2026-12-22",
-       "after": "2026-12-23"
+       "before": "2026-12-23",
+       "after": "2026-12-24"
       },
       {
        "field": "観測値",
-       "before": 7318.0698,
-       "after": 7378.4399
+       "before": 7378.4399,
+       "after": 7430.9302
       }
      ]
     }
    ],
-   "unchanged": 3
+   "unchanged": 6
   },
   "catalysts": {
    "hash": "5102fe525872239a2cdca27cd7be6b3e15741a6eefb8ae5f008d2486b04f8ea0",
