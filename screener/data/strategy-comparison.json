@@ -11,7 +11,7 @@
   "version": 1
  },
  "recorded_at": "2026-09-19T09:39:39+09:00",
- "snapshot_count": 79,
+ "snapshot_count": 80,
  "started": "2026-09-24",
  "last_date": "2026-12-24",
  "status": "active",
@@ -11768,7 +11768,7 @@
   {
    "source": "rebound",
    "name": "反転",
-   "date": "2026-12-23",
+   "date": "2026-12-24",
    "count": 18,
    "members": [
     {
@@ -11800,6 +11800,14 @@
      "name": "ソフトバンクグループ"
     },
     {
+     "code": "7201",
+     "name": "日産自動車"
+    },
+    {
+     "code": "9501",
+     "name": "東京電力ホールディングス"
+    },
+    {
      "code": "4062",
      "name": "イビデン"
     },
@@ -11828,20 +11836,12 @@
      "name": "村田製作所"
     },
     {
-     "code": "7201",
-     "name": "日産自動車"
-    },
-    {
      "code": "8267",
      "name": "イオン"
     },
     {
      "code": "9412",
      "name": "スカパーＪＳＡＴ"
-    },
-    {
-     "code": "9501",
-     "name": "東京電力ホールディングス"
     }
    ]
   },
@@ -12238,8 +12238,8 @@
    ]
   }
  ],
- "generated_at": "2026-12-24T19:09:30.957844+09:00",
- "latest_snapshot_at": "2026-12-24T19:09:09+09:00",
+ "generated_at": "2026-12-24T19:14:29.208541+09:00",
+ "latest_snapshot_at": "2026-12-24T19:14:16+09:00",
  "expected_date": "2026-12-24",
  "provenance": "retrospective_lowpbr_plus_archived_public_lists",
  "notes": [
