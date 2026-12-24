@@ -11,7 +11,7 @@
   "version": 1
  },
  "recorded_at": "2026-09-19T09:39:39+09:00",
- "snapshot_count": 78,
+ "snapshot_count": 79,
  "started": "2026-09-24",
  "last_date": "2026-12-24",
  "status": "active",
@@ -11672,8 +11672,8 @@
   {
    "source": "candidates",
    "name": "清原式・機械候補",
-   "date": "2026-12-23",
-   "count": 21,
+   "date": "2026-12-24",
+   "count": 22,
    "members": [
     {
      "code": "6619",
@@ -11720,12 +11720,16 @@
      "name": "コロプラ"
     },
     {
-     "code": "6337",
-     "name": "テセック"
-    },
-    {
      "code": "6235",
      "name": "オプトラン"
+    },
+    {
+     "code": "8158",
+     "name": "ソーダニッカ"
+    },
+    {
+     "code": "6337",
+     "name": "テセック"
     },
     {
      "code": "7018",
@@ -11736,20 +11740,20 @@
      "name": "内外テック"
     },
     {
-     "code": "8158",
-     "name": "ソーダニッカ"
+     "code": "6730",
+     "name": "アクセル"
     },
     {
      "code": "3302",
      "name": "帝国繊維"
     },
     {
-     "code": "6730",
-     "name": "アクセル"
-    },
-    {
      "code": "8052",
      "name": "椿本興業"
+    },
+    {
+     "code": "6630",
+     "name": "ヤーマン"
     },
     {
      "code": "4973",
@@ -12234,8 +12238,8 @@
    ]
   }
  ],
- "generated_at": "2026-12-24T19:04:23.386646+09:00",
- "latest_snapshot_at": "2026-12-23T19:11:42+09:00",
+ "generated_at": "2026-12-24T19:09:30.957844+09:00",
+ "latest_snapshot_at": "2026-12-24T19:09:09+09:00",
  "expected_date": "2026-12-24",
  "provenance": "retrospective_lowpbr_plus_archived_public_lists",
  "notes": [
