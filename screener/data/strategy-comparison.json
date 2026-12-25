@@ -11,7 +11,7 @@
   "version": 1
  },
  "recorded_at": "2026-09-19T09:39:39+09:00",
- "snapshot_count": 80,
+ "snapshot_count": 81,
  "started": "2026-09-24",
  "last_date": "2026-12-25",
  "status": "active",
@@ -11728,8 +11728,8 @@
   {
    "source": "candidates",
    "name": "清原式・機械候補",
-   "date": "2026-12-24",
-   "count": 22,
+   "date": "2026-12-25",
+   "count": 23,
    "members": [
     {
      "code": "6619",
@@ -11772,6 +11772,10 @@
      "name": "アバールデータ"
     },
     {
+     "code": "6820",
+     "name": "アイコム"
+    },
+    {
      "code": "3668",
      "name": "コロプラ"
     },
@@ -11784,16 +11788,16 @@
      "name": "ソーダニッカ"
     },
     {
-     "code": "6337",
-     "name": "テセック"
-    },
-    {
      "code": "7018",
      "name": "内海造船"
     },
     {
      "code": "3374",
      "name": "内外テック"
+    },
+    {
+     "code": "6337",
+     "name": "テセック"
     },
     {
      "code": "6730",
@@ -12294,8 +12298,8 @@
    ]
   }
  ],
- "generated_at": "2026-12-25T19:07:11.544635+09:00",
- "latest_snapshot_at": "2026-12-24T19:14:16+09:00",
+ "generated_at": "2026-12-25T19:10:57.455555+09:00",
+ "latest_snapshot_at": "2026-12-25T19:10:40+09:00",
  "expected_date": "2026-12-25",
  "provenance": "retrospective_lowpbr_plus_archived_public_lists",
  "notes": [
