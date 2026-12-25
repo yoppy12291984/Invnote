@@ -4054,11 +4054,11 @@
    ]
   },
   "macro": {
-   "hash": "b11e633c28f241b40a69c3868c1bca66eb932caba12e3230932ae8556a3dc8f8",
-   "date": "2026-12-24T21:31:51+00:00",
+   "hash": "bab7e6c4ca9dc0b76e11c16d25567250f313b27fe1a6d9b53453eee9197f68d6",
+   "date": "2026-12-25T21:30:48+00:00",
    "count": 12,
    "comparison": true,
-   "previous_date": "2026-12-23T21:31:14+00:00",
+   "previous_date": "2026-12-24T21:31:51+00:00",
    "previous_label": "前回公開データ",
    "added": [],
    "removed": [],
@@ -4069,13 +4069,8 @@
      "changes": [
       {
        "field": "観測日",
-       "before": "2026-12-22",
-       "after": "2026-12-23"
-      },
-      {
-       "field": "観測値",
-       "before": 2.16,
-       "after": 2.17
+       "before": "2026-12-23",
+       "after": "2026-12-24"
       }
      ]
     },
@@ -4085,77 +4080,18 @@
      "changes": [
       {
        "field": "観測日",
-       "before": "2026-12-22",
-       "after": "2026-12-23"
-      }
-     ]
-    },
-    {
-     "key": "BAMLH0A0HYM2",
-     "name": "米HY信用スプレッド",
-     "changes": [
-      {
-       "field": "観測日",
-       "before": "2026-12-22",
-       "after": "2026-12-23"
-      },
-      {
-       "field": "観測値",
-       "before": 3.58,
-       "after": 3.55
-      }
-     ]
-    },
-    {
-     "key": "BAMLC0A4CBBB",
-     "name": "米BBB信用スプレッド",
-     "changes": [
-      {
-       "field": "観測日",
-       "before": "2026-12-22",
-       "after": "2026-12-23"
-      },
-      {
-       "field": "観測値",
-       "before": 1.22,
-       "after": 1.21
-      }
-     ]
-    },
-    {
-     "key": "VIXCLS",
-     "name": "VIX",
-     "changes": [
-      {
-       "field": "観測日",
        "before": "2026-12-23",
        "after": "2026-12-24"
       },
       {
        "field": "観測値",
-       "before": 15.68,
-       "after": 14.82
-      }
-     ]
-    },
-    {
-     "key": "SP500",
-     "name": "S&P 500指数",
-     "changes": [
-      {
-       "field": "観測日",
-       "before": "2026-12-23",
-       "after": "2026-12-24"
-      },
-      {
-       "field": "観測値",
-       "before": 7378.4399,
-       "after": 7430.9302
+       "before": 0.17,
+       "after": 0.19
       }
      ]
     }
    ],
-   "unchanged": 6
+   "unchanged": 10
   },
   "catalysts": {
    "hash": "5102fe525872239a2cdca27cd7be6b3e15741a6eefb8ae5f008d2486b04f8ea0",
