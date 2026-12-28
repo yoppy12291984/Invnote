@@ -11,7 +11,7 @@
   "version": 1
  },
  "recorded_at": "2026-09-19T09:39:39+09:00",
- "snapshot_count": 83,
+ "snapshot_count": 84,
  "started": "2026-09-24",
  "last_date": "2026-12-28",
  "status": "active",
@@ -12117,8 +12117,8 @@
   {
    "source": "rebound",
    "name": "反転",
-   "date": "2026-12-25",
-   "count": 18,
+   "date": "2026-12-28",
+   "count": 21,
    "members": [
     {
      "code": "4755",
@@ -12181,8 +12181,20 @@
      "name": "楽天銀行"
     },
     {
+     "code": "6723",
+     "name": "ルネサスエレクトロニクス"
+    },
+    {
+     "code": "6976",
+     "name": "太陽誘電"
+    },
+    {
      "code": "6981",
      "name": "村田製作所"
+    },
+    {
+     "code": "7735",
+     "name": "ＳＣＲＥＥＮホールディングス"
     },
     {
      "code": "8267",
@@ -12607,8 +12619,8 @@
    ]
   }
  ],
- "generated_at": "2026-12-28T19:06:26.371724+09:00",
- "latest_snapshot_at": "2026-12-28T19:06:14+09:00",
+ "generated_at": "2026-12-28T19:09:35.796602+09:00",
+ "latest_snapshot_at": "2026-12-28T19:09:29+09:00",
  "expected_date": "2026-12-28",
  "provenance": "retrospective_lowpbr_plus_archived_public_lists",
  "notes": [
