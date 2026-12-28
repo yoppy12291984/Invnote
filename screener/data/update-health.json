@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "asOf": "2026-12-26T07:19:42.288904+09:00",
+  "asOf": "2026-12-28T19:03:27.964877+09:00",
   "jobs": {
     "weekly": {
       "label": "週次スクリーニング",
       "period": "2026-12-26",
       "status": "complete",
-      "updatedAt": "2026-12-26T07:19:42.189644+09:00",
+      "updatedAt": "2026-12-26T07:19:44.102039+09:00",
       "step": null,
       "failedSteps": [],
       "heldFeeds": []
@@ -31,10 +31,10 @@
     },
     "performance": {
       "label": "同期間の手法成績",
-      "period": "2026-12-25",
+      "period": "2026-12-28",
       "status": "partial",
-      "updatedAt": "2026-12-26T07:17:58.376408+09:00",
-      "priceDate": "2026-12-25",
+      "updatedAt": "2026-12-28T19:03:21.079670+09:00",
+      "priceDate": "2026-12-28",
       "step": null
     },
     "financials": {
