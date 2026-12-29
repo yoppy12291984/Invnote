@@ -252,6 +252,21 @@ function syncWorkspace(quiet=false){
 const initialData=JSON.parse(JSON.stringify(D));
 function validBundle(d){
  if(d?.portfolioProposal!=null&&!validPortfolioProposal(d.portfolioProposal))return false;
+ if(d?.buy50Lab!==undefined){
+  const l=d.buy50Lab,arr=a=>Array.isArray(a)&&a.length===5&&a.every(Number.isFinite);
+  if(l?.schema!==1||!l.names||l.asOf!==d.purchaseCompanyQuotes?.date||!Array.isArray(l.runs)||!arr(l.study?.weights)||!Array.isArray(l.study.missingFinancialDays))return false;
+  for(const h of [63,126,252]){
+   const v=l.study.horizons?.[h];
+   if(!v?.stocks||![v.train,v.test].every(x=>arr(x?.edge)&&arr(x.wins)&&arr(x.topMissing)&&arr(x.topN)))return false;
+   if(!Object.values(v.stocks).every(r=>Array.isArray(r)&&arr(r[2])&&arr(r[3])))return false;
+  }
+  for(const r of l.runs){
+   if(!r||!['legacy','score','evidence-min3-v1'].includes(r.policy)||typeof r.captured!=='string'||!Number.isInteger(r.age)||!r.results||!/^[a-f0-9]{64}$/.test(r.id))return false;
+   if(r.members&&!Array.isArray(r.members)||r.curve&&(!Array.isArray(r.curve)||!r.curve.every(p=>Array.isArray(p)&&p.length===2)))return false;
+   if(r.members&&!r.members.every(p=>Array.isArray(p)&&Number.isInteger(p[1])&&(p[2]===null||Number.isInteger(p[2]))))return false;
+   if(!Object.values(r.results).every(x=>x&&(!r.members||Array.isArray(x.returns)&&r.members.length===x.returns.length)&&(!x.blend||arr(x.blend))))return false;
+  }
+ }
  if(d?.purchaseCompanyHistory!==undefined){
   const h=d.purchaseCompanyHistory,valid=s=>s&&typeof s.capturedAt==='string'&&Number.isFinite(Date.parse(s.capturedAt))&&typeof s.fingerprint==='string'&&s.fingerprint.length===64&&Array.isArray(s.rows)&&s.rows.length<=1000&&new Set(s.rows.map(r=>r.code)).size===s.rows.length&&s.rows.every(r=>r&&/^[0-9A-Z]{4,5}$/.test(r.code)&&(r.rank===null||(Number.isInteger(r.rank)&&r.rank>0))&&(r.price===null||(Number.isFinite(r.price)&&r.price>0)));
   if(!h||h.schema!==1||!valid(h.current)||(h.previous!==null&&!valid(h.previous)))return false;
