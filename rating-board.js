@@ -1305,15 +1305,20 @@ function bindBuy50Dashboard(){
   const box=document.getElementById('today-alerts');if(!box)return;
   const data=latest,expanded=box.querySelector('details')?.open;
   const rows=data?alertRows(data):[],priority=rows.filter(x=>x.priority).length;
+  const shortcut=document.getElementById('jump-alerts');
+  if(shortcut)shortcut.textContent=data?(stale(data)?'前回 ':'')+(priority?'優先 '+priority+'社':'連続 '+rows.length+'社'):'取得待ち';
   const info=data?[data.asOf+' 引け',fromCache?'端末保存分':'',stale(data)?'次の取引日分は未取得':'',data.targetCount>data.successCount?'未判定 '+(data.targetCount-data.successCount)+'社':''].filter(Boolean):[];
   if(pending)info.push('更新確認中…');
   else if(error)info.push(error);
   else if(!data)info.push('認証済みの結果を確認中…');
   const heading=data?`<strong>${rows.length}社</strong>${priority?' · 優先 '+priority+'社':''}`:'';
+  const breaks=rows.filter(x=>!x.priority&&x.hits.some(h=>h.age===0&&h.type==='ブレイク')).length;
+  const groups=[['優先',priority,'teal'],['ブレイク',breaks,'blue'],['その他',rows.length-priority-breaks,'violet']];
+  const bars=rows.length?`<div class="alert-bars">${groups.map(([label,n,color])=>`<div><span>${label}</span><i><b class="fill-${color}" style="width:${100*n/rows.length}%"></b></i><strong>${n}</strong></div>`).join('')}</div>`:'';
   const rest=rows.length>2?`<details ${expanded?'open':''}><summary>ほか${rows.length-2}社の連続点灯</summary>${rows.slice(2).map(alertLine).join('')}</details>`:'';
   box.innerHTML=`<div class="today-alert-head"><h2>重要アラート</h2><span>${heading}</span><a href="#discover/scanner">Scanner ↗</a></div>
    <div class="today-alert-meta">${info.map(esc).join(' · ')}${error&&!pending?'<button type="button">結果を再取得</button>':''}</div>
-   ${data?'<p>直近5営業日の連続点灯 · PPP成立後の順張りBUY・BUY+を優先</p>':''}
+   ${bars}${data?'<p>5営業日の連続点灯 · PPP成立後の順張りBUY・BUY+を優先</p>':''}
    ${rows.slice(0,2).map(alertLine).join('')}${rest}`;
   const retry=box.querySelector('button');if(retry)retry.onclick=()=>load(true);
  }

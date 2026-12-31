@@ -715,8 +715,10 @@ function refreshMarketBriefing(){
  next.innerHTML=marketNewsBriefing();
  const openStories=new Set(Array.from(box.querySelectorAll('details.news-story[open]'),el=>el.dataset.newsId));
  for(const el of next.querySelectorAll('details.news-story'))if(openStories.has(el.dataset.newsId))el.open=true;
- const panels=box.querySelectorAll(':scope > details');
- next.querySelectorAll(':scope > details').forEach((el,i)=>{if(panels[i]?.open)el.open=true;});
+ const key=el=>el.classList.contains('brief-full')?'brief-full':el.dataset.topic||el.querySelector('summary')?.textContent;
+ const panels=new Set(Array.from(box.querySelectorAll('details[open]'),key));
+ next.querySelectorAll('details').forEach(el=>{if(panels.has(key(el)))el.open=true;});
+ updateBriefToggle(next);
  if(box.isEqualNode(next))return true;
 
  // A correction or a new paragraph may shift the section currently in view.
@@ -799,6 +801,7 @@ window.addEventListener('message',e=>{
  // Keep active search text and personal edits intact when only sync time changed.
  renderFreshness();
  if(changed&&!['#settings','#import'].includes(location.hash)){
+  renderTodayRelative();
   if(refreshMarketBriefing())window.InvnoteMarketCalendar?.setHoldings(personalPositions,notes,invReady&&!invLocked);
   else route();
  }
@@ -933,6 +936,7 @@ route=function(){
  window.InvnoteMarketCalendar?.setHoldings(personalPositions,notes,invReady&&!invLocked);
  renderNewsMacro();
  renderMarketRisk();
+ renderTodayThemes();
  window.scrollTo(0,0);
 };
 // Replace the original event listener; otherwise an old route can overwrite settings.
@@ -1328,15 +1332,42 @@ function marketRiskHTML(d,now=Date.now()){
 }
 async function renderMarketRisk(){
  const el=document.getElementById('market-risk');if(!el)return;
- try{const r=await fetch('screener/data/market-risk.json',{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();if(el.isConnected)el.innerHTML=marketRiskHTML(d);}
- catch{if(el.isConnected)el.innerHTML='<h2>下落速度 · 取得待ち</h2><p>補助情報を取得できませんでした。3点スコアとは別に確認が必要です。</p>';}
+ try{const r=await fetch('screener/data/market-risk.json',{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();if(el.isConnected){el.innerHTML=marketRiskHTML(d);renderTodaySpeed(d);}}
+ catch{if(el.isConnected)renderTodaySpeed(null);if(el.isConnected)el.innerHTML='<h2>下落速度 · 取得待ち</h2><p>補助情報を取得できませんでした。3点スコアとは別に確認が必要です。</p>';}
 }
 
+function updateBriefToggle(box){
+ const button=box.querySelector('[data-brief-toggle]');
+ if(!button)return;
+ const text=box.querySelector('.market-briefing-section:not([open])')?'すべて開く':'すべて閉じる';
+ if(button.textContent!==text)button.textContent=text;
+}
+function todayBreadth(d){
+ const missing='<span>騰落データを取得できません</span>';
+ if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d.asOf)||!Number.isInteger(d.evaluated)||d.evaluated<1||
+    ![d.up,d.down,d.unchanged].every(n=>Number.isInteger(n)&&n>=0)||d.up+d.down+d.unchanged!==d.evaluated)return missing;
+ const count=n=>n.toLocaleString('ja-JP'),share=n=>n/d.evaluated*100;
+ const slices=[['上昇',d.up,'#59e1c2'],['下落',d.down,'#ff8c87'],['横ばい',d.unchanged,'#92a9cc']];
+ let offset=0;
+ const arcs=slices.map(([,n,color])=>{
+  const size=share(n),gap=Math.min(size*.1,.85);
+  const arc=n?`<circle cx="56" cy="56" r="49" pathLength="100" stroke="${color}" stroke-dasharray="${size-gap} 100" stroke-dashoffset="${-offset}"/>`:'';
+  offset+=size;return arc;
+ }).join('');
+ const median=Number.isFinite(d.medianReturnPct)?(d.medianReturnPct>0?'+':'')+d.medianReturnPct.toFixed(2)+'%':'—';
+ const value=Number.isFinite(d.turnoverRatio20)?d.turnoverRatio20.toFixed(2)+'倍':'—';
+ return `<header><b>日本株の騰落</b><time>${esc(d.asOf)} 引け</time></header>
+ <div class="breadth-body"><div class="breadth-dial"><svg viewBox="0 0 112 112" aria-hidden="true">${arcs}</svg><small>上昇比率</small><b>${share(d.up).toFixed(1)}<small>%</small></b></div>
+ <div class="breadth-key">${slices.map(([label,n,color])=>`<div><i style="background:${color}"></i>${label}<b>${count(n)}</b><small>銘柄</small></div>`).join('')}</div></div>
+ <footer><div><small>騰落率の中央値</small><strong>${median}</strong></div><div><small>売買代金 / 20日平均</small><strong>${value}</strong></div></footer>`;
+}
 async function renderNewsMacro(){
  const el=document.getElementById('news-macro')||document.getElementById('news-market-alerts');if(!el)return;
  const fmt=v=>{const d=new Date(v);return Number.isFinite(+d)?new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(d):'未取得';};
  try{
   const [data,engine,configModule,extra,alertFeed,marginFeed,japanFeed]=await Promise.all([fetch('screener/data/macro.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json();}),import('./screener/macro-engine.js?v=2.18'),import('./screener/macro-config.js?v=2.18'),fetch('screener/data/credit-monitor.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json();}).catch(()=>null),fetch('screener/data/credit-alerts.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json();}).catch(()=>null),fetch('screener/data/margin-monitor.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json();}).catch(()=>null),fetch('screener/data/japan-market.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json();}).catch(()=>null)]);
+  const breadth=el.id==='news-macro'&&document.getElementById('today-breadth');
+  if(el.isConnected&&breadth)breadth.innerHTML=todayBreadth(japanFeed);
   marketArrival={updated:data.generated_at,received:Date.now(),partial:!extra||!alertFeed||!marginFeed||!japanFeed||(data.items||[]).some(x=>x.status!=='fresh'),stale:!Number.isFinite(Date.parse(data.generated_at))||Date.now()-Date.parse(data.generated_at)>36*3600000};renderFreshness();
   if(!el.isConnected)return;
   let config=configModule.DEFAULTS;try{const v=localStorage.getItem('screener_macro_config_v2');if(v)config=configModule.validateConfig(JSON.parse(v));}catch{}
@@ -1350,10 +1381,12 @@ async function renderNewsMacro(){
    const score=pulseScoreContext(data.items,context,Date.now(),late);
    score.confirmation=pulseConfirmationContext(score,data.items,marginFeed,Date.now(),late);
   el.dataset.pulse=String(!score.complete?0:score.score>=2?5:score.warning?3:1);
+   if(el.id==='news-macro'&&typeof renderTodayCredit==='function')renderTodayCredit(score,alertFeed,curve,r,late);
    if(el.id==='news-market-alerts'){el.innerHTML=pulseScoreAlertHTML(score,alertFeed);return;}
    el.innerHTML=`${pulseScoreAlertHTML(score,alertFeed)}<div class="pulse-header"><strong>Market Pulse</strong><span>DAILY DIGEST · 毎朝更新</span></div>${pulseScoreHeadlineHTML(score,metrics,signals,alertFeed)}${japanMarketHTML(japanFeed)}${marginPressureHTML(marginFeed)}${portfolioImpactHTML(personalPositions,notes,ratings,positionMeta)}${pulseConfirmationHTML(score.confirmation,alertFeed)}<section class="pulse-details"><h3>指標・判定の詳細</h3><div class="pulse-metrics" aria-label="主要な市場指標">${metrics.map((x,i)=>`<div><span>${esc(x.label)}</span><strong class="pulse-signal is-${signals[i].color}" title="${esc(signals[i].reason)}">${signals[i].label}</strong><b>${esc(x.value)}${x.value==='—'?'':`<small>${esc(x.unit)}</small>`}</b><em>${esc(x.date)}${x.saved?' · 保存値':''}${x.change===null?'':` · <i class="${x.change>0?'is-wider':x.change<0?'is-narrower':''}">1か月 ${x.change>0?'+':''}${x.change.toFixed(2)}%pt</i>`}</em></div>`).join('')}</div><p class="pulse-legend">緑＝基準内 ／ 黄＝注意 ／ 赤＝警戒 ／ 灰＝未判定。HY・BBBの色は水準のみ。上昇速度は下欄で別判定します。値は国債に対する上乗せ幅（社債利回りではありません）。</p>${pulseScoreHTML(score)}${pulseVixMacdHTML(data.items,speed,context,Date.now(),late)}<div class="pulse-curve"><span>米国イールドカーブ</span><b>${esc(curve.label)}</b><small>${esc(curve.detail)}</small></div>${pulseCreditHTML(context,extra)}${pulseResearchHTML()}<details class="news-story"><summary><span class="news-category">判定の背景</span><span class="news-headline">指標ごとの基準と更新日</span><span class="news-expand">＋</span></summary><div class="news-body"><p>金利・信用スプレッド（企業の資金調達への警戒）・VIX（相場への不安の目安）などを、決めた条件で自動分類しています。社債スプレッドは拡大が警戒、縮小が改善の方向です。個別信号は今回の暫定監視基準で、公式な危機判定や検証済み売買ルールではありません。HY：3%未満緑／3〜5%未満黄／5%以上赤、BBB：1.5%未満緑／1.5〜2.5%未満黄／2.5%以上赤。</p><h4>警戒スコアの加点条件（合計3点）</h4><ul><li><b>HY：最大1点</b><br>水準が3%以上で＋0.5点。<br><b>速度：1か月前より＋0.50ポイント以上で＋0.5点。</b></li><li><b>BBB：最大1点</b><br>水準が1.5%以上で＋0.5点。<br><b>速度：1か月前より＋0.20ポイント以上で＋0.5点。</b></li><li><b>銀行：最大1点</b>。KBE・KREの悪い方を採用します。</li></ul><p><b>速度＝現在のスプレッド − 約1か月前のスプレッド。</b>当日だけの上昇幅や、何％増えたかという変化率ではありません。<br>例：HYが2.70%→3.20%なら＋0.50ポイントで、速度に＋0.5点。BBBが0.90%→1.10%なら＋0.20ポイントで、速度に＋0.5点。</p><p>水準と速度の両方を満たすと、その指標は1点です。合計1.5点以上で早期警戒します。水準色は速度で変更しません。欠測は採点を保留し、前回確定値があれば現在値と区別して示します。</p><h4>その他の指標の色分け</h4><p>VIX：20未満緑／20〜30未満黄／30以上赤。米2年・10年金利：1か月上昇+0.25/+0.50%ptで黄/赤。銀行株（KBE・KRE各々）：1か月−5/−10%以下、または銀行株下落かつS&P500比−3/−7%pt以下で黄/赤。逆イールドは黄。緑も買い信号や安全保証ではありません。金利・VIXは加点せず、補助情報として表示します。カーブ分類は1か月の2年・10年金利の共通日比較です。今日や明日の株価を予言する表示ではありません。</p><p>最終取得処理：${esc(fmt(data.generated_at))} 日本時間 · 毎朝7時</p><p>日次指標：${esc(dates[0]||'未取得')}〜${esc(dates.at(-1)||'未取得')}<br>月次統計：${esc([...new Set(monthly)].join(' / ')||'未取得')}</p><p>${late?'取得処理が古いため、直近の変動を反映していない可能性があります。':''}${bad.length?esc(bad.map(x=>x.name).join('・'))+'は未取得または保存値です。':''}</p><small>取得可能な指標による暫定判定。発表直後のニュース、企業利益、日本市場全体の需給は別途調査します。灰は安全の意味ではありません。</small><p><a href="#review/scr:macro">指標と判定根拠</a> · <a href="#review/history">月次分類の履歴</a></p></div></details></section>`;
 
- }catch{marketArrival={...marketArrival,failed:true};renderFreshness();if(el.isConnected)el.innerHTML='<p class="muted">市場環境を取得できません。自動判定は未確認です。</p>';}
+  }catch{if(el.isConnected&&el.id==='news-macro'&&typeof renderTodayCredit==='function')renderTodayCredit(null);
+  const box=el.id==='news-macro'&&document.getElementById('today-breadth');if(el.isConnected&&box&& !box.querySelector?.('header'))box.innerHTML=todayBreadth(null);marketArrival={...marketArrival,failed:true};renderFreshness();if(el.isConnected)el.innerHTML='<p class="muted">市場環境を取得できません。自動判定は未確認です。</p>';}
 }
 
 function kiyoharaEvaluatedRows(rows,feed,orderPolicy){
@@ -1520,3 +1553,115 @@ function operationsStatusHTML(){
  return intro+buy50ReviewHTML(s.buy50Review)+`<details class="operations-schedule"><summary>毎日・週次・月次の更新予定</summary><p>すべて日本時間・起動予定です。完了時刻ではありません。実行PCとアプリ、通信が利用可能なことが前提です。</p><p class="muted">予約・終了状態の確認 ${esc(freshnessTime(s.observedAt))}${age>6*3600000?'／確認から6時間以上経過。現在の稼働状況は未確認です。':''}</p>${s.error?'<p class="purchase-warning">'+esc(s.error)+'</p>':''}<ul class="operations-jobs">${rows}</ul><p>下の「データ更新状況」は成果物側の確認です。手動復旧でデータが更新済みでも、古い定時実行の失敗コードは残ります。定時の自動実行が直った証明にはなりません。</p></details>`;
 }
 
+
+document.addEventListener('click',e=>{
+ const jump=e.target.closest?.('[data-overview]');
+ if(jump){document.getElementById(jump.dataset.overview)?.scrollIntoView({block:'start'});return;}
+ const button=e.target.closest?.('[data-brief-toggle]');
+ if(!button)return;
+ const box=button.closest('#market-briefing');
+ const open=!!box.querySelector('.market-briefing-section:not([open])');
+ box.querySelectorAll('.market-briefing-section').forEach(el=>el.open=open);
+ updateBriefToggle(box);
+});
+document.addEventListener('toggle',e=>{
+ if(e.target.matches?.('.market-briefing-section'))updateBriefToggle(e.target.parentElement);
+},true);
+
+// Today reads the same results as Market Pulse, Relative and Theme Analysis.
+function curveGuide(label){
+ return ({
+  'ベア・フラットニング':'米金利は短期のほうが大きく上昇。借り換えの多い企業では、利払いが利益を圧迫しないかに注目。',
+  'ベア・スティープニング':'米金利は長期のほうが大きく上昇。遠い将来の利益を見込む成長株ほど、金利上昇が株価の重荷になりやすい局面です。',
+  'ブル・スティープニング':'米金利は短期のほうが大きく低下。資金調達には追い風でも、景気減速を織り込んでいないか社債市場で確認します。',
+  'ブル・フラットニング':'米金利は長期のほうが大きく低下。成長株の評価には追い風ですが、需要の鈍化がないか受注も確認します。',
+  'ベア・パラレル':'米国の短期・長期金利がそろって上昇。企業の借入負担と成長株の評価に注意します。',
+  'ブル・パラレル':'米国の短期・長期金利がそろって低下。企業の借入負担が軽くなるか、社債の金利も確認します。',
+  '長短差は概ね横ばい':'米国の長期と短期の金利差はほぼ同じです。金利の水準と企業の利払い負担を確認します。',
+  '金利の方向が混在':'短期と長期で動きが異なります。借入への影響と、成長株の評価への影響を分けて見ます。'
+ })[label]||'同じ期間で比較できる米金利のデータを待っています。';
+}
+function renderTodayCredit(score,feed,curve,r,late,now=Date.now()){
+ const el=document.getElementById('today-credit'),rates=document.getElementById('today-curve');
+ if(!el||!rates)return;
+ const valid=score?.complete&&!late&&Number.isFinite(score.score);
+ const jump=document.getElementById('jump-risk');
+ if(jump){jump.textContent=valid?(score.warning?'警戒 ':'')+score.score+' / 3':score?.warning?'一部警戒':'更新待ち';jump.classList.toggle('warn',!!score?.warning);}
+ const saved=score&&feed?.model===score.model&&feed.lastConfirmed?.complete?feed.lastConfirmed:null;
+ const evt=feed?.events?.at(-1),age=now-Date.parse(feed?.generated_at);
+ const matched=valid&&feed?.model===score.model&&age>=0&&age<=36*3600000&&feed.current?.score===score.score&&
+  evt?.snapshot?.model===score.model&&evt.snapshot.score===score.score&&evt.before?.model===score.model&&evt.before.complete&&
+  Number.isFinite(evt.before.score)&&evt.before.score!==score.score&&Number.isFinite(Date.parse(evt.confirmedAt))&&Date.parse(evt.confirmedAt)<=now&&!evt.afterGap;
+ const dates=saved?[...(saved.parts||[]).map(x=>x.date),...(saved.banks||[]).map(x=>x.to)].filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)).sort():[];
+ const date=matched?new Date(evt.confirmedAt).toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo'}):'';
+ const rising=matched&&score.score>evt.before.score;
+ const delta=matched?'前回の変化 '+date+'　'+evt.before.score+(rising?' ↗ ':' ↘ ')+score.score+(rising?' 上昇':' 低下'):'変化の比較は未確認';
+ if(jump&&matched&&now-Date.parse(evt.confirmedAt)<7*86400000)jump.textContent+=(rising?' ↑':' ↓');
+ const missing=score?.parts?.filter(x=>!x.known).map(x=>x.id==='BANK'?'米銀行株':x.label).join('・');
+ const last=Number.isFinite(saved?.score)&&dates.length?'前回確定 '+saved.score+' / 3（観測 '+dates[0]+'〜'+dates.at(-1)+'）':'前回確定値なし';
+ const bars=Array.from({length:6},(_,i)=>`<i class="${valid&&i<score.score*2?'on':''}"></i>`).join('');
+ el.innerHTML=`<div class="credit-level ${score?.warning?'warn':''}"><div><b>資金調達の不安</b><strong>${valid?score.score+' / 3':'更新待ち'}</strong></div><div class="credit-scale" aria-hidden="true">${bars}</div><span>${esc(valid?score.label:score?.warning?'一部未判定・確認分で早期警戒':'現在の判定は保留')} · 1.5点から早期警戒</span></div>
+ <small>${esc(valid?delta:(missing?missing+'のデータ待ち · ':'')+last)}</small>`;
+ const stamp=r?.curve?.to;
+ rates.innerHTML=`<div><b>米金利</b> <span>${esc(curve?.label||'未取得')}${late?' · 更新待ち':''}</span></div><p>${esc(late?'保存時の解釈 · ':'')}${esc(curveGuide(curve?.label))}</p><small>${esc(stamp||'')} ${esc(curve?.detail||'')}</small>`;
+}
+function renderTodaySpeed(d,now=Date.now()){
+ const el=document.getElementById('today-speed');if(!el)return;
+ const n=d?.items?.nikkei,age=now-Date.parse(d?.generatedAt);
+ const usable=n?.status==='fresh'&&!n.stale&&age>=0&&age<36*3600000;
+ const state=!usable?'判定保留':n.raw?'下落が加速・警戒':n.active?'速度は鈍化・警告継続':'警戒基準未満';
+ const diff=usable&&n.previous?(n.raw!==n.previous.raw?(n.raw?'前日から警戒へ':'前日より鈍化'):n.active!==n.previous.active?(n.active?'警告開始':'警告解除'):'前日と同じ警告区分'):'前日比較は未確認';
+ el.innerHTML=`<div><b>日経平均の下落速度</b><span class="${usable&&(n.raw||n.active)?'warn':''}">${state}</span></div><small>${esc(n?.date||'未取得')} · ${diff}</small>`;
+}
+function todayRelativeHTML(data){
+ const stamp=data?.asOf;
+ const rows=(Array.isArray(data?.entries)?data.entries:[]).filter(t=>stamp&&t.status==='observed'&&t.asOf===stamp&&Number.isFinite(t.excess20Pct)).slice().sort((a,b)=>b.excess20Pct-a.excess20Pct);
+ if(!rows.length)return '<p class="muted">TOPIXとの強さの比較は同期を待っています。</p>';
+ const fmt=v=>Number.isFinite(v)?(v>0?'+':'')+v.toFixed(1)+'pt':'—';
+ const line=t=>{
+  const points=(Array.isArray(t.ratioSeries)?t.ratioSeries:[]).slice(-60);
+  const values=points.map(p=>p.value),n=values.length;
+  const usable=n>=2&&points.at(-1).date===stamp&&points.every((p,i)=>Number.isFinite(p.value)&&p.value>0&&(!i||p.date>points[i-1].date));
+  let streak=0,spark='';
+  if(usable){
+   for(let i=n-1;i>=5&&streak<4&&values[i]>values[i-5];i-=5)streak++;
+   const low=Math.min(...values),range=Math.max(...values)-low;
+   const coords=values.map((v,i)=>[i*96/(n-1),range?30-27*(v-low)/range:16]);
+   const path=coords.map(p=>p.map(x=>x.toFixed(1)).join(',')).join(' ');
+   spark=`<svg viewBox="0 0 100 34" role="img" aria-label="TOPIXに対する強さの推移"><polygon points="0,34 ${path} 96,34" opacity=".1" fill="currentColor"/><polyline points="${path}" fill="none" stroke="currentColor" stroke-width="1.8"/><circle r="2.5" cx="96" cy="${coords.at(-1)[1]}" fill="currentColor"/></svg>`;
+  }
+  const tag=streak>=2?`<em>5日間 × ${streak}期連続</em>`:'';
+  return {streak,html:`<a class="relative-row ${t.excess20Pct>0?'positive':t.excess20Pct<0?'negative':'flat'}" href="#discover/themes/${encodeURIComponent(t.id)}"><div><b>${esc(t.title)}</b>${tag}</div>${spark||'<span>—</span>'}<div><strong>${fmt(t.excess20Pct)}</strong><small>60日 ${fmt(t.excess60Pct)}</small></div></a>`};
+ };
+ const output=rows.map(line);
+ const visible=output.filter((x,i)=>i<3||x.streak>=2),more=output.filter(x=>!visible.includes(x));
+ return `<p>対TOPIX · 20営業日の超過幅順　${esc(stamp)}</p>${visible.map(x=>x.html).join('')}
+ ${more.length?`<details><summary>ほか${more.length}テーマ</summary>${more.map(x=>x.html).join('')}</details>`:''}
+ <small>折れ線は各テーマの相対指数（最大60営業日、縦軸は個別）。直近から5営業日ずつ、TOPIXを上回った連続回数を2〜4期で表示。株価が下がっても市場より強い場合があります。</small>`;
+}
+function renderTodayRelative(){
+ const box=document.getElementById('today-relative');if(!box)return;
+ const html=todayRelativeHTML(D.demandMaps?.relativeStrength);
+ if(box._relativeHTML===html)return;
+ const open=box.querySelector('details')?.open;
+ box.innerHTML=html;box._relativeHTML=html;
+ const jump=document.getElementById('jump-theme');
+ if(jump)jump.textContent=box.querySelector('.relative-row b')?.textContent||'同期待ち';
+ if(open&&box.querySelector('details'))box.querySelector('details').open=true;
+}
+function todayClusters(data){
+ if(!/^\d{8}$/.test(data?.date)||!Array.isArray(data.items))return '<a href="#discover/scr:theme">週次テーマの取得待ち · Theme Analysis ↗</a>';
+ const date=data.date.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1/$2/$3');
+ return `<header><b>週次の注目テーマ</b><a href="#discover/scr:theme">Theme Analysis ↗</a></header><small>${date} · 同じ動きをした銘柄群</small>
+ ${data.items.map(x=>`<details><summary>${esc(x.theme_name||x.title)}<span>${esc((x.stage||'').split('（')[0])}</span></summary>
+ <p>${esc(x.stage||'')}</p><p>${esc(x.summary||x.driver||'')}</p><small>${esc((x.leaders||[]).join(' / '))}</small><p>${esc(x.caution||'')}</p></details>`).join('')||'<p>該当なし</p>'}`;
+}
+async function renderTodayThemes(){
+ const box=document.getElementById('today-clusters');if(!box)return;
+ renderTodayRelative();
+ try{
+  const response=await fetch('screener/data/themes.json',{cache:'no-store'});
+  if(!response.ok)throw Error();
+  const data=await response.json();if(box.isConnected)box.innerHTML=todayClusters(data);
+ }catch{if(box.isConnected)box.innerHTML=todayClusters(null);}
+}
