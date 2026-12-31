@@ -1474,6 +1474,12 @@ main:has(.company-list) .list-help[open]>summary::before{content:"−"}
 .chance-caption{justify-content:space-between}
 .chance-caption span{color:var(--read-blue);font-size:12px;font-weight:700}
 .chance-label small{background:#205895;color:#fff;font-size:11px;border-radius:5px;padding:2px 6px}
+.watch-tier{padding:3px 9px;border-radius:6px;font-size:13px;font-weight:800;letter-spacing:.02em}
+.watch-tier.tier-s{background:linear-gradient(110deg,#ffdb77,#f2bd46);color:#412900}
+.watch-tier.tier-a{background:#d8edff;color:#123e6d;border:1px solid #8fbcea}
+#today-special .special-jump.tier-a,#today-alerts .follow-alert.entry.tier-a:not(.past){background:linear-gradient(118deg,#172745,#124f74);border-color:#86bdeb}
+#today-special .tier-a strong,#today-special .tier-a svg,.tier-a .special-tag{color:#c4e7ff}
+.tier-a .special-tag span{border-color:#96c5f9}
 #today-alerts .chance-row{margin-top:8px;border-top:1px solid var(--line);display:grid;min-width:0;padding:10px 0 3px;gap:4px;color:var(--mut);font-size:12px;text-decoration:none}
 .chance-price{color:var(--ink);font-size:13px}
 .chance-fin{display:grid;gap:6px;margin:4px 0;color:var(--ink);font-variant-numeric:tabular-nums}
