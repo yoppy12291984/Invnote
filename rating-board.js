@@ -1380,17 +1380,43 @@ function bindBuy50Dashboard(){
    '<p>翌営業日の寄りに50%、初日から10営業日以内に抵抗線まで戻れば残り50%。10日目の終値が元の抵抗線未満なら次の売却可能な寄りで保有分の半分を売却。同値は継続。残りは60日目引け。片道0.1%・現金込み、税と配当を除く。</p>'+
    rows.slice().reverse().map(log).join('')+'</details></section>';
  }
+ function nearRows(data){
+  if(data?.breakChanceRule?.version!=='near-resistance-v1')return [];
+  return data.items.filter(r=>r.status==='ok'&&r.asOf===data.asOf&&r.breakChance?.date===data.asOf&&
+    r.breakChance.span>=120&&r.breakChance.tests>=3&&Number.isFinite(r.breakChance.upper)&&
+    r.breakChance.upper>=r.close&&r.close>0&&Math.round(r.close*10)*100>=Math.round(r.breakChance.upper*10)*98)
+   .sort((a,b)=>a.breakChance.distancePct-b.breakChance.distancePct||a.code.localeCompare(b.code));
+ }
+ function chancePanel(data,near){
+  if(!data)return '';
+  if(!data.breakChanceRule)return '<p>ブレイクチャンスの判定は更新待ちです。</p>';
+  const old=stale(data),next=data.nextExpectedSession;
+  const when=old?'前回分':next?esc(next.slice(5).replace('-','/'))+' に注目':'次の営業日';
+  const line=r=>{
+   const v=r.breakChance,gap=v.upper-r.close,pct=100*gap/v.upper;
+   return '<a class="chance-row" target="_blank" rel="noopener noreferrer" href="https://www.tradingview.com/chart/?symbol=TSE%3A'+encodeURIComponent(r.code)+'">'+
+    '<span class="chance-label"><small>'+(v.continuing?'継続':'新規')+'</small><b>'+esc(r.code)+' '+esc(r.name)+' ↗</b></span>'+
+    '<span class="chance-price"><b>'+num(v.upper,1)+'円</b>を終値で超えるか</span>'+
+    '<span>終値 '+num(r.close,1)+'円 · '+(gap===0?'抵抗線と同値':'差 '+num(gap,1)+'円（'+num(pct,2)+'%）')+'</span>'+
+    '<span class="chance-band" aria-hidden="true"><i style="left:'+Math.max(0,Math.min(100,100-50*pct))+'%"></i></span>'+
+    '<span>形成 '+num(v.span,0)+'本 · 反落 '+num(v.tests,0)+'回</span></a>';
+  };
+  return '<section class="chance-panel"><div class="chance-caption"><b>ブレイクチャンス '+near.length+'社</b><span>'+when+'</span></div>'+
+   near.map(line).join('')+'<p>長期抵抗線の下2%以内を監視。財務条件は問いません。突破前の候補です。</p></section>';
+ }
  function drawToday(){
   const box=document.getElementById('today-alerts');if(!box)return;
   const data=latest,expanded=box.querySelector('.other-alerts')?.open,logs=box.querySelector('.follow-history')?.open;
   specialBanner(data);
   const rows=data?alertRows(data):[],priority=rows.filter(x=>x.priority).length;
   const active=data?.breakFollow?.records?.filter?.(r=>r.trim&&r.review===data.asOf&&r.state==='tracking')||[];
-  const count=new Set([...rows.map(x=>x.r.code),...active.map(r=>r.code)]).size;
+  const near=nearRows(data);
+  const count=new Set([...rows.map(x=>x.r.code),...active.map(r=>r.code),...near.map(r=>r.code)]).size;
   const shortcut=document.getElementById('jump-alerts');
-  if(shortcut)shortcut.textContent=data?(stale(data)?'前回 ':'')+('点灯 '+count+'社'):'取得待ち';
+  if(shortcut)shortcut.textContent=data?(stale(data)?'前回 ':'')+(near.length?'接近 '+near.length+'社':'点灯 '+count+'社'):'取得待ち';
   const info=data?[data.asOf+' 引け',fromCache?'端末保存分':'',stale(data)?'次の取引日分は未取得':'',data.targetCount>data.successCount?'未判定 '+(data.targetCount-data.successCount)+'社':''].filter(Boolean):[];
   if(data?.longResistanceBackfill)info.push('長期線は'+data.longResistanceBackfill.derivedOn+'に再計算');
+  if(data?.breakChanceBackfill)info.push('接近は'+data.breakChanceBackfill.derivedOn+'に再計算');
   if(pending)info.push('更新確認中…');
   else if(error)info.push(error);
   else if(!data)info.push('認証済みの結果を確認中…');
@@ -1406,6 +1432,7 @@ function bindBuy50Dashboard(){
   box.innerHTML=`<div class="today-alert-head"><h2>重要アラート</h2><span>${heading}</span><a href="#discover/scanner">Scanner ↗</a></div>
    <div class="today-alert-meta">${info.map(esc).join(' · ')}${error&&!pending?'<button type="button">結果を再取得</button>':''}</div>
    ${breakPanel(data,logs)}
+   ${chancePanel(data,near)}
    ${bars}${data?'<p>直近5営業日で、以前と違うシグナルが今日点灯した銘柄です。長期抵抗線の突破は単独でも掲載します。</p><p>PPP成立後に順張りBUYかBUY+が出た銘柄を先頭に表示します。複数に該当する場合は上の分類から1社1回だけ数えます。</p>':''}
    ${first.map(alertLine).join('')}${rest}${link}`;
   const shortcutLong=box.querySelector('.long-link');
@@ -1484,7 +1511,7 @@ function bindBuy50Dashboard(){
   }
   if(m.type==='workspace:scanner-progress'){pending.message=m.message;draw();return;}
   if(m.type!=='workspace:scanner-result')return;
-  const upgradeCache=!pending.force&&m.ok&&m.cached===true&&m.data?.longResistanceRule&&!m.data.breakFollow;
+  const upgradeCache=!pending.force&&m.ok&&m.cached===true&&m.data?.longResistanceRule&&(!m.data.breakFollow||!m.data.breakChanceRule);
   finish();
   if(m.ok&&valid(m.data)){
    if(latest&&Date.parse(m.data.updatedAt)<Date.parse(latest.updatedAt))error='受信した結果が古いため、現在の表示を保持しました。';

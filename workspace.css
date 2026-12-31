@@ -1469,6 +1469,16 @@ main:has(.company-list) .list-help[open]>summary::before{content:"−"}
 #today-alerts .follow-alert.reduce{border-color:#c45322}
 #today-alerts .follow-alert.reduce strong{background:#a13916}
 #today-special:empty{display:none}
+#today-alerts .chance-panel{margin:10px 0 14px;padding:10px 12px 6px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--read-blue) 5%,var(--paper));overflow-wrap:anywhere}
+.chance-caption,.chance-label{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;line-height:1.5;color:var(--ink);font-size:14px}
+.chance-caption{justify-content:space-between}
+.chance-caption span{color:var(--read-blue);font-size:12px;font-weight:700}
+.chance-label small{background:#205895;color:#fff;font-size:11px;border-radius:5px;padding:2px 6px}
+#today-alerts .chance-row{margin-top:8px;border-top:1px solid var(--line);display:grid;min-width:0;padding:10px 0 3px;gap:4px;color:var(--mut);font-size:12px;text-decoration:none}
+.chance-price{color:var(--ink);font-size:13px}
+.chance-price b{font-size:19px;margin-right:4px;color:var(--read-blue)}
+.chance-band{position:relative;height:5px;border-radius:4px;margin:4px 5px;background:linear-gradient(90deg,#9ab6cc,#2778ca);border-right:2px solid var(--ink)}
+.chance-band i{position:absolute;top:50%;transform:translate(-50%,-50%);border:2px solid var(--paper);height:8px;width:8px;border-radius:50%;background:#1262a8;box-shadow:0 0 0 1px var(--read-blue)}
 #today-special .special-jump{border:1px solid #dea934;box-shadow:0 3px 14px #182f4815;background:linear-gradient(112deg,#102538,#0a4949);display:flex;align-items:center;gap:10px;text-align:left;font:inherit;color:#ffe297;cursor:pointer;width:100%;margin:0 0 12px;padding:13px 15px;border-radius:15px}
 .special-jump svg{flex:none;color:#ffcf52}
 .special-jump strong,.special-jump small{display:block;line-height:1.45;overflow-wrap:anywhere}
