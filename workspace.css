@@ -1708,3 +1708,11 @@ nav[aria-label="メインナビゲーション"] a span{max-width:100%;overflow:
 .allocation-review p{margin:5px 0;font-size:13px}
 .allocation-review a{display:grid;grid-template-columns:minmax(0,1fr) auto 6em;align-items:center;gap:5px;padding:7px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
 .allocation-review small{text-align:right}
+#today-special .special-jump.fast-jump,#today-alerts .fast-cross{background:linear-gradient(108deg,#1a2340,#43265a);color:#fff;border:1px solid #daa250}
+#today-special .fast-jump{justify-content:space-between}
+#today-special .fast-jump strong,#today-alerts .fast-cross strong{color:#ffda80}
+#today-alerts .fast-cross{display:grid;gap:5px;border-radius:14px;padding:14px;margin:8px 0;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+#today-alerts .fast-cross b{font-size:17px;color:white}
+#today-alerts .fast-cross.past{background:#3b4857;border-color:#657485}
+#today-alerts .market-count{font-size:12px;font-variant-numeric:tabular-nums;line-height:1.65;margin:6px 0}
+#today-alerts .more-chances summary{font-weight:700;cursor:pointer;padding:12px 0}
