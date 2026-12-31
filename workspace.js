@@ -134,7 +134,7 @@ function stockDirectory(){
  });
  const columns=[['overall','企業'],['buy','Buy 50'],['short','3か月'],['long','12か月']];
  const methods=[['kiyohara','清原・調査'],['cand','清原・抽出'],['reb','逆張り'],['cs','CAN-SLIM']];
- app.innerHTML=`<section class="stock-directory"><div class="us-switch"><strong>日本株</strong><a href="#ranking/us">米国株</a></div><div class="directory-tools">
+ app.innerHTML=`<section class="stock-directory"><div class="us-switch"><strong>JP Stocks</strong><a href="#ranking/us">US Stocks</a></div><div class="directory-tools">
  <input type="search" id="directory-query" placeholder="銘柄名・コードで検索" aria-label="銘柄名・コードで検索" autocomplete="off" value="${esc(directoryQuery)}">
  <select aria-label="表示順">${[['code','コード'],...columns].map(([k,label])=>`<option value="${k}">${label}順</option>`).join('')}</select></div>
  <div class="directory-summary"><strong role="status"></strong><details><summary>順位の見方</summary>
@@ -930,7 +930,7 @@ document.getElementById('workspace-theme').onclick=()=>setAppearance(effectiveAp
 frameHost.className='workspace-frame-host';frameHost.removeAttribute('style');
 sections.notebook=sections.notebook.filter(([id])=>!['inv:vSet','inv:vImport'].includes(id));
 const defaultSections=JSON.parse(JSON.stringify(sections));
-const defaultAreaLabels={today:'Today',ranking:'Ranking',discover:'Search',stocks:'銘柄一覧',notebook:'Note',review:'Review'};
+const defaultAreaLabels={today:'Today',ranking:'Ranking',discover:'Search',stocks:'Stocks',notebook:'Note',review:'Review'};
 const tabSettingsKey='invnote-workspace-tabs-v1';
 let tabSettings={};
 try{const value=JSON.parse(localStorage.getItem(tabSettingsKey)||'{}');if(value&&typeof value==='object'&&!Array.isArray(value))tabSettings=value;}catch{}

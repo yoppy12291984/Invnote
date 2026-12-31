@@ -1746,9 +1746,9 @@ function usResearchPage(code){
  const u=D.usResearch, f=usFilters, money=v=>Number.isFinite(v)?'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'未算定';
  const star=n=>`<span class="us-stars" aria-label="調査充実度 ${n} / 5">${'★'.repeat(n)}<i>${'☆'.repeat(5-n)}</i></span>`;
  const signed=n=>(n>=0?'+':'')+n.toFixed(1)+'%';
- const head='<div class="us-switch"><a href="#stocks">日本株</a><strong>米国株</strong></div>';
+ const head='<h2>US Stock Ranking</h2>';
  if(!u?.rows?.length){
-  app.innerHTML=head+'<div class="us-panel"><h2>米国株の調査データを未受信</h2><p>保存済みの研究を同期すると、ランキングと企業別の分析を表示します。</p><button class="action" id="us-sync">研究データを同期</button></div>';
+  app.innerHTML='<div class="us-panel">'+head+'<p>調査データを未受信</p><p>保存済みの研究を同期すると、ランキングと企業別の分析を表示します。</p><button class="action" id="us-sync">研究データを同期</button></div>';
   app.querySelector('#us-sync').onclick=()=>document.getElementById('workspace-sync')?.click();return;
  }
  const rows=u.rows, link=k=>'#ranking/us/'+encodeURIComponent(k);
@@ -1757,7 +1757,7 @@ function usResearchPage(code){
  const label=(key,v)=>`<div><small>${esc(key)}</small><b>${esc(v)}</b></div>`;
  const dateInfo=r=>`最終調査 ${esc(r.date)}　次回決算 ${esc(r.nextDate?r.nextDate+'（米国）':'未確認')}`;
  if(code){
-  const back='<a class="us-back" href="#ranking/us">← 米国株ランキング</a>';
+  const back='<a class="us-back" href="#ranking/us">← US Stock Ranking</a>';
   if(!r){app.innerHTML=back+'<p>この銘柄の調査は未登録です。</p>';return;}
   const s=r.screen, v=usPending(r)?null:r.values, q=r.forecast;
   const a=r.live, sDate=(s?.factors&&s.liveDay)||s?.basis||'2026-12-30';
