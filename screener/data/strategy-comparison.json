@@ -11,7 +11,7 @@
   "version": 1
  },
  "recorded_at": "2026-09-19T09:39:39+09:00",
- "snapshot_count": 87,
+ "snapshot_count": 88,
  "started": "2026-09-24",
  "last_date": "2026-12-30",
  "status": "active",
@@ -12141,8 +12141,8 @@
   {
    "source": "candidates",
    "name": "清原式・機械候補",
-   "date": "2026-12-29",
-   "count": 22,
+   "date": "2026-12-30",
+   "count": 21,
    "members": [
     {
      "code": "6619",
@@ -12165,12 +12165,12 @@
      "name": "長府製作所"
     },
     {
-     "code": "5541",
-     "name": "大平洋金属"
-    },
-    {
      "code": "6118",
      "name": "アイダエンジニアリング"
+    },
+    {
+     "code": "5541",
+     "name": "大平洋金属"
     },
     {
      "code": "6675",
@@ -12185,12 +12185,12 @@
      "name": "アバールデータ"
     },
     {
-     "code": "3668",
-     "name": "コロプラ"
-    },
-    {
      "code": "5122",
      "name": "オカモト"
+    },
+    {
+     "code": "3668",
+     "name": "コロプラ"
     },
     {
      "code": "8158",
@@ -12211,10 +12211,6 @@
     {
      "code": "3302",
      "name": "帝国繊維"
-    },
-    {
-     "code": "8052",
-     "name": "椿本興業"
     },
     {
      "code": "6730",
@@ -12743,8 +12739,8 @@
    ]
   }
  ],
- "generated_at": "2026-12-30T19:14:07.860901+09:00",
- "latest_snapshot_at": "2026-12-30T19:13:53+09:00",
+ "generated_at": "2026-12-31T21:05:00.947746+09:00",
+ "latest_snapshot_at": "2026-12-31T21:04:43+09:00",
  "expected_date": "2026-12-30",
  "provenance": "retrospective_lowpbr_plus_archived_public_lists",
  "notes": [
