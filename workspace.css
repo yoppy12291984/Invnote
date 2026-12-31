@@ -1496,6 +1496,18 @@ main:has(.company-list) .list-help[open]>summary::before{content:"−"}
 .chance-price{color:var(--ink);font-size:13px}
 .chance-fin{display:grid;gap:6px;margin:4px 0;color:var(--ink);font-variant-numeric:tabular-nums}
 .cf-head{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:space-between;font-size:13px}
+.heat-box{display:grid;gap:6px;color:var(--mut);padding:9px 0 8px;margin:4px 0;border-block:1px solid var(--line);font-variant-numeric:tabular-nums;line-height:1.5}
+.heat-title{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;color:var(--ink);font-size:13px}
+.heat-title strong{padding:3px 8px;border-radius:6px;color:#fff;background:#395369;white-space:nowrap}
+.heat-2 .heat-title strong{background:#914007}
+.heat-3 .heat-title strong{background:#a52c26}
+.heat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.heat-metric{display:flex;flex-direction:column;align-items:center;text-align:center;background:var(--paper);border-radius:7px;padding:6px 2px;border-top:3px solid var(--line);font-size:11px}
+.heat-metric b{font-size:clamp(12px,3.6vw,15px);color:var(--ink)}
+.heat-metric small{font-size:11px}
+.heat-metric.met{border-color:#1d9b7f;background:color-mix(in srgb,#23ad86 10%,var(--paper))}
+.heat-metric.met b{color:#097457}
+[data-theme=dark] .heat-metric.met b{color:#6de1be}
 .cf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(116px,100%),1fr));gap:5px}
 .cf-cell{display:grid;align-content:start;background:var(--paper);border-radius:8px;padding:6px 8px;line-height:1.45}
 .cf-cell b{font-size:15px}

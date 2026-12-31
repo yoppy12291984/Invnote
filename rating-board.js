@@ -1398,13 +1398,34 @@ function bindBuy50Dashboard(){
      f.checks?.[k]?.passed===true&&Number.isFinite(f.checks[k].value)))return null;
   return tierOrder(f.tier)<2?f.tier:null;
  }
+ function watchHeat(e,date,tier){
+  if(!e||e.asOf!==date||!tier||e.tier!==tier||!Number.isInteger(e.streak5)||e.streak5<1||e.streak5>5)return 0;
+  const flags=[e.volumePass,e.buyPass,e.spanPass];
+  if(flags.some(v=>typeof v!=='boolean')||flags.filter(Boolean).length!==e.count||!Number.isFinite(e.volumeRatio))return 0;
+  const heat=e.count<2?1:e.streak5>=3?3:2;
+  return e.label===['','通常監視','優先監視','特別注目'][heat]?heat:0;
+ }
+ function heatPanel(v,tier){
+  if(!tier)return '';
+  const e=v.expectation,heat=watchHeat(e,v.date,tier);
+  if(!heat)return '<span class="heat-box">ブレイク期待度 · '+(e?.asOf===v.date?'未判定':'更新待ち')+'</span>';
+  const buy=e.buyDate?esc(e.buyDate.slice(5).replace('-','/')):'なし';
+  const checks=[['出来高',num(e.volumeRatio,2)+'倍','前20本比1.5倍以上',e.volumePass],
+    ['順張りBUY',buy,'直近5本以内',e.buyPass],['形成期間',num(v.span,0)+'本','180本以上',e.spanPass]];
+  return '<span class="heat-box heat-'+heat+'"><span class="heat-title"><b>ブレイク期待度</b><strong>'+
+    '<span aria-hidden="true">'+'🔥'.repeat(heat)+'</span> '+esc(e.label)+'　'+e.count+'/3</strong></span>'+
+    '<span class="heat-grid">'+checks.map(([name,val,rule,ok])=>'<span class="heat-metric'+(ok?' met':'')+'">'+
+     '<span>'+name+'</span><b>'+(ok?'✓ ':'× ')+val+'</b><small>'+rule+'</small></span>').join('')+'</span>'+
+    '<span>2条件以上で優先監視。同じ線・ランクで3営業日以上連続なら特別注目。</span></span>';
+ }
+ const rowHeat=r=>watchHeat(r.breakChance.expectation,r.breakChance.date,watchTier(r.breakChance));
  function nearRows(data){
   if(data?.breakChanceRule?.version!=='near-resistance-v1')return [];
   return data.items.filter(r=>r.status==='ok'&&r.asOf===data.asOf&&r.breakChance?.date===data.asOf&&
     r.breakChance.span>=120&&r.breakChance.tests>=3&&Number.isFinite(r.breakChance.upper)&&
     r.breakChance.upper>=r.close&&r.close>0&&Math.round(r.close*10)*100>=Math.round(r.breakChance.upper*10)*98)
    .sort((a,b)=>tierOrder(watchTier(a.breakChance))-tierOrder(watchTier(b.breakChance))||
-    a.breakChance.distancePct-b.breakChance.distancePct||a.code.localeCompare(b.code));
+    rowHeat(b)-rowHeat(a)||a.breakChance.distancePct-b.breakChance.distancePct||a.code.localeCompare(b.code));
  }
  function chanceFinance(v){
   const f=v.finance,checks=f?.asOf===v.date?f.checks:null;
@@ -1443,7 +1464,7 @@ function bindBuy50Dashboard(){
     '<span class="chance-price"><b>'+num(v.upper,1)+'円</b>を終値で超えるか</span>'+
     '<span>終値 '+num(r.close,1)+'円 · '+(gap===0?'抵抗線と同値':'差 '+num(gap,1)+'円（'+num(pct,2)+'%）')+'</span>'+
     '<span class="chance-band" aria-hidden="true"><i style="left:'+Math.max(0,Math.min(100,100-50*pct))+'%"></i></span>'+
-    '<span>形成 '+num(v.span,0)+'本 · 反落 '+num(v.tests,0)+'回</span>'+chanceFinance(v)+'</a>';
+    '<span>形成 '+num(v.span,0)+'本 · 反落 '+num(v.tests,0)+'回</span>'+heatPanel(v,tier)+chanceFinance(v)+'</a>';
   };
   return '<section class="chance-panel"><div class="chance-caption"><b>ブレイクチャンス '+near.length+'社</b><span>'+when+'</span></div>'+
    near.map(line).join('')+'<p>抵抗線の下2%以内を監視。財務は表示日の終値と開示済み決算で仮判定。前期収益性は純利益÷期末純資産。終値が抵抗線を超え、突破幅が2%未満のときに再判定します。</p></section>';
@@ -1470,7 +1491,7 @@ function bindBuy50Dashboard(){
    const entries=w.dates.map(d=>w.scans[d]?.entries?.find(e=>e.code===r.code));
    let run=0;
    for(let j=4;j>=0&&entries[j]?.tier===r.tier&&entries[j]?.upper===r.upper;j--)run++;
-   const total=entries.filter(Boolean).length;
+   const total=entries.filter(Boolean).length,heat=watchHeat(r.expectation,r.seen,r.tier);
    const status=r.crossed?short(r.crossed)+' 終値突破':r.missing||!Number.isFinite(price)?'株価未確認':
     live?(run===5?'5日すべて点灯':run>=2?run+'日連続':entries[3]?'条件変更':total>1?'再点灯':'候補入り'):
     price<level*.98?'2%圏外':'直近の候補';
@@ -1478,6 +1499,7 @@ function bindBuy50Dashboard(){
     '<span class="watch-title"><b>'+esc(r.code)+' '+esc(r.name)+' ↗</b><strong class="'+(r.crossed?'watch-cross':live?'watch-on':'')+'">'+status+'</strong></span>'+
     '<span class="watch-strip">'+w.dates.map(d=>chip(r,d)).join('')+'</span>'+
     '<span>最終点灯 '+short(r.seen)+' · '+tierTitle(r.tier)+'候補</span>'+
+    (heat?'<span>点灯時の期待度 · <b>'+esc(r.expectation.label)+' '+r.expectation.count+'/3</b></span>':'')+
     '<span>'+(r.missing?'点灯時の':'')+'抵抗線 '+num(level,2)+'円 · 終値 '+(Number.isFinite(price)?num(price,1)+'円':'未取得')+'</span></a>';
   };
   const gaps=w.dates.filter(d=>!w.scans[d]),partial=w.dates.filter(d=>w.scans[d]?.incomplete);
@@ -1599,7 +1621,8 @@ function bindBuy50Dashboard(){
   if(m.type!=='workspace:scanner-result')return;
   const upgradeCache=!pending.force&&m.ok&&m.cached===true&&m.data?.longResistanceRule&&
    (m.data.breakFollow?.version!=='break-2-d10-v2'||!m.data.breakFollow?.watchWindow||!m.data.breakChanceRule||Array.isArray(m.data.items)&&
-    m.data.items.some(r=>r?.breakChance&&r.breakChance.date===m.data.asOf&&!Object.hasOwn(r.breakChance.finance||{},'tier')));
+    m.data.items.some(r=>r?.breakChance&&r.breakChance.date===m.data.asOf&&
+      (!Object.hasOwn(r.breakChance.finance||{},'tier')||watchTier(r.breakChance)&&!r.breakChance.expectation)));
   finish();
   if(m.ok&&valid(m.data)){
    if(latest&&Date.parse(m.data.updatedAt)<Date.parse(latest.updatedAt))error='受信した結果が古いため、現在の表示を保持しました。';
