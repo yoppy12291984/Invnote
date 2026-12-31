@@ -1387,6 +1387,28 @@ function bindBuy50Dashboard(){
     r.breakChance.upper>=r.close&&r.close>0&&Math.round(r.close*10)*100>=Math.round(r.breakChance.upper*10)*98)
    .sort((a,b)=>a.breakChance.distancePct-b.breakChance.distancePct||a.code.localeCompare(b.code));
  }
+ function chanceFinance(v){
+  const f=v.finance,checks=f?.asOf===v.date?f.checks:null;
+  const specs=[['per','実績PER','15倍未満'],['growth','営業増益予想','10%以上'],
+   ['cashYield','営業CF利回り','5%以上'],['profitability','前期収益性','10%以上']];
+  const valid=m=>m?.passed===false||m?.passed===true&&Number.isFinite(m.value);
+  const known=specs.filter(([k])=>valid(checks?.[k]));
+  if(!known.length)return '<span class="chance-fin">超絶買いの財務条件 · 未判定</span>';
+  const passed=known.filter(([k])=>checks[k].passed).length;
+  const cells=specs.map(([k,name,rule])=>{
+   const m=checks[k],ok=valid(m)?m.passed:null;
+   const label=ok===null?'未判定':ok?'合格':'未達';
+   const unit=k==='per'?'倍':'%';
+   const val=ok===null?'未判定':Number.isFinite(m.value)?num(m.value,2)+unit:'対象外';
+   return '<span class="cf-cell '+(ok===null?'':ok?'cf-ok':'cf-ng')+'"><span>'+name+'</span>'+
+    '<b aria-label="'+name+' '+val+' '+label+'">'+(ok===null?'':ok?'✓ ':'× ')+val+'</b><small>'+rule+'</small></span>';
+  }).join('');
+  const note=passed!==4?'':f.room==='none'?'抵抗線を超えるとPERかCF利回りが基準外となる試算です。':
+   f.room==='partial'?'突破幅が2%未満でも、株価次第で財務条件を外れます。':'突破待ち · 終値で再判定';
+  return '<span class="chance-fin"><span class="cf-head"><b>超絶買いの財務条件</b><strong class="'+(passed===4?'cf-ok':'')+'">'+
+   passed+'/4 合格'+(known.length<4?' · 未判定 '+(4-known.length):'')+'</strong></span>'+
+   '<span class="cf-grid">'+cells+'</span>'+(note?'<span class="cf-note">'+note+'</span>':'')+'</span>';
+ }
  function chancePanel(data,near){
   if(!data)return '';
   if(!data.breakChanceRule)return '<p>ブレイクチャンスの判定は更新待ちです。</p>';
@@ -1399,10 +1421,10 @@ function bindBuy50Dashboard(){
     '<span class="chance-price"><b>'+num(v.upper,1)+'円</b>を終値で超えるか</span>'+
     '<span>終値 '+num(r.close,1)+'円 · '+(gap===0?'抵抗線と同値':'差 '+num(gap,1)+'円（'+num(pct,2)+'%）')+'</span>'+
     '<span class="chance-band" aria-hidden="true"><i style="left:'+Math.max(0,Math.min(100,100-50*pct))+'%"></i></span>'+
-    '<span>形成 '+num(v.span,0)+'本 · 反落 '+num(v.tests,0)+'回</span></a>';
+    '<span>形成 '+num(v.span,0)+'本 · 反落 '+num(v.tests,0)+'回</span>'+chanceFinance(v)+'</a>';
   };
   return '<section class="chance-panel"><div class="chance-caption"><b>ブレイクチャンス '+near.length+'社</b><span>'+when+'</span></div>'+
-   near.map(line).join('')+'<p>長期抵抗線の下2%以内を監視。財務条件は問いません。突破前の候補です。</p></section>';
+   near.map(line).join('')+'<p>抵抗線の下2%以内を監視。財務は表示日の終値と開示済み決算で仮判定。前期収益性は純利益÷期末純資産。終値が抵抗線を超え、突破幅が2%未満のときに再判定します。</p></section>';
  }
  function drawToday(){
   const box=document.getElementById('today-alerts');if(!box)return;
@@ -1511,7 +1533,9 @@ function bindBuy50Dashboard(){
   }
   if(m.type==='workspace:scanner-progress'){pending.message=m.message;draw();return;}
   if(m.type!=='workspace:scanner-result')return;
-  const upgradeCache=!pending.force&&m.ok&&m.cached===true&&m.data?.longResistanceRule&&(!m.data.breakFollow||!m.data.breakChanceRule);
+  const upgradeCache=!pending.force&&m.ok&&m.cached===true&&m.data?.longResistanceRule&&
+   (!m.data.breakFollow||!m.data.breakChanceRule||Array.isArray(m.data.items)&&
+    m.data.items.some(r=>r?.breakChance?.date===m.data.asOf&&r?.breakChance&&!r.breakChance.finance));
   finish();
   if(m.ok&&valid(m.data)){
    if(latest&&Date.parse(m.data.updatedAt)<Date.parse(latest.updatedAt))error='受信した結果が古いため、現在の表示を保持しました。';
