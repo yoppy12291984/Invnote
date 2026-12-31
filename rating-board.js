@@ -1411,7 +1411,10 @@ function bindBuy50Dashboard(){
    const group=done.filter(r=>entryTier(r,book)===t);
    return group.length?'<div>'+tierTitle(t)+' · '+group.length+'件 · 勝率 '+num(100*group.filter(r=>r.mark.pnl>0).length/group.length,1)+'% · 平均 '+pct(group.reduce((n,r)=>n+r.mark.pnl,0)/group.length)+'</div>':'';
   }).join('');
-  return '<section class="follow-panel"><div class="follow-title"><b>長期突破 × 財務</b><span>'+(stale(data)?'前回分 · ':'')+'突破確定 '+buy.length+'件　半分売却 '+trim.length+'件</span></div>'+
+  const wait=stale(data)?'前回分 · 買いシグナルなし':book.unknown?.length||data.targetCount>data.successCount?'判定済みの銘柄に買いシグナルなし':'本日の買いシグナルなし';
+  const status=buy.length||trim.length?'<div class="follow-title"><b>長期突破 × 財務</b><span>'+(stale(data)?'前回分 · ':'')+'突破確定 '+buy.length+'件　半分売却 '+trim.length+'件</span></div>':
+    '<div class="follow-title"><b>'+wait+'</b></div>';
+  return '<section class="follow-panel">'+status+
    trim.map(reduce).join('')+buy.map(entry).join('')+
    ((book.unknown?.length||missing.length)?'<p>財務未判定 '+(book.unknown?.length||0)+'件 · 追跡データ不足 '+missing.length+'件</p>':'')+
    '<details class="follow-history" '+(open?'open':'')+'><summary>仮想売買の記録 · 追跡中 '+tracking.length+'件 · '+stats+'</summary>'+
@@ -1497,10 +1500,17 @@ function bindBuy50Dashboard(){
   const market=marketScope(data),c=market?.counts||{};
   const coverage=market?'<p class="market-count">東証普通株 '+num(market.total,0)+'銘柄 · 判定 '+num(c.ok||0,0)+
    ' · 250本未満 '+num(c.short||0,0)+' · 当日売買なし '+num(c.noTrade||0,0)+' · データ不足 '+num((c.missing||0)+(c.gap||0),0)+'</p>':'';
-  const cap=Math.max(4,near.filter(r=>watchTier(r.breakChance)).length);
-  return '<section class="chance-panel"><div class="chance-caption"><b>ブレイクチャンス '+near.length+'社</b><span>'+when+'</span></div>'+
-   coverage+near.slice(0,cap).map(line).join('')+(near.length>cap?'<details class="more-chances"><summary>ほか'+(near.length-cap)+'社を表示</summary>'+near.slice(cap).map(line).join('')+'</details>':'')+
-   '<p>抵抗線の下2%以内を監視。財務は表示日の終値と開示済み決算で仮判定。前期収益性は純利益÷期末純資産。終値が抵抗線を超え、突破幅が2%未満のときに再判定します。</p></section>';
+  const empty=near.length?'':'<p>'+(old?'前回分 · ':'')+'S・A候補なし</p>';
+  return '<section class="chance-panel"><div class="chance-caption"><b>S・A ブレイクチャンス '+near.length+'社</b><span>'+when+'</span></div>'+
+   empty+near.map(line).join('')+'<details class="more-chances"><summary>探索範囲と条件</summary>'+coverage+
+   '<p>抵抗線まで2%以内で、終値と開示済み決算から財務4条件を満たす候補です。終値で突破後、突破幅2%未満で再判定します。</p></details></section>';
+ }
+ function scannerExtras(data){
+  if(!data)return '';
+  const rows=alertRows(data),other=nearRows(data).filter(r=>!watchTier(r.breakChance));
+  const more=(title,list,render)=>list.length?'<details class="scanner-extra"><summary>'+title+' · '+list.length+'社</summary>'+list.map(render).join('')+'</details>':'';
+  return more('連続点灯・長期抵抗線ブレイク',rows,alertLine)+more('抵抗線に接近 · S・A以外と未判定',other,r=>
+   '<a class="today-hit" target="_blank" rel="noopener noreferrer" href="https://www.tradingview.com/chart/?symbol=TSE%3A'+encodeURIComponent(r.code)+'"><b>'+esc(r.code)+' '+esc(r.name)+'</b><strong>'+num(r.close)+'円</strong><span class="today-trail">抵抗線 '+num(r.breakChance.upper)+'円 · あと'+num(100*(1-r.close/r.breakChance.upper))+'%</span>'+chanceFinance(r.breakChance)+'</a>');
  }
  function recentWatchPanel(data){
   if(!data)return '';
@@ -1545,50 +1555,36 @@ function bindBuy50Dashboard(){
  }
  function drawToday(){
   const box=document.getElementById('today-alerts');if(!box)return;
-  const data=latest,expanded=box.querySelector('.other-alerts')?.open,logs=box.querySelector('.follow-history')?.open;
+  const data=latest,logs=box.querySelector('.follow-history')?.open;
   specialBanner(data);
-  const rows=data?alertRows(data):[],priority=rows.filter(x=>x.priority).length;
-  const active=data?.breakFollow?.records?.filter?.(r=>r.trim&&r.review===data.asOf&&r.state==='tracking')||[];
-  const near=nearRows(data);
-  const fast=fastRows(data);
-  const count=new Set([...rows.map(x=>x.r.code),...active.map(r=>r.code),...specialPicks(data).map(r=>r.code),...near.map(r=>r.code),...fast.map(r=>r.code)]).size;
+  const book=data?.breakFollow,ready=tierBook(book)&&book.asOf===data.asOf&&Array.isArray(book.records);
+  const active=ready?book.records.filter(r=>r.trim&&r.review===data.asOf&&r.state==='tracking'):[];
+  const near=nearRows(data).filter(r=>watchTier(r.breakChance)),fast=fastRows(data),picks=specialPicks(data);
+  const count=new Set([...active,...picks,...fast].map(r=>r.code)).size;
   const shortcut=document.getElementById('jump-alerts');
   const tiers=['S','A'].map(t=>[t,near.filter(r=>watchTier(r.breakChance)===t).length]).filter(([,n])=>n).map(([t,n])=>t+n).join(' · ');
-  if(shortcut)shortcut.textContent=data?(stale(data)?'前回 ':'')+(tiers?'候補 '+tiers:near.length?'接近 '+near.length+'社':'点灯 '+count+'社'):'取得待ち';
+  if(shortcut)shortcut.textContent=data?(stale(data)?'前回 ':'')+(count?'最重要 '+count+'社':tiers?'候補 '+tiers:ready?'最重要 0社':'更新待ち'):'取得待ち';
   const info=data?[data.asOf+' 引け',fromCache?'端末保存分':'',stale(data)?'次の取引日分は未取得':'',data.targetCount>data.successCount?'未判定 '+(data.targetCount-data.successCount)+'社':''].filter(Boolean):[];
   if(fast.length&&shortcut)shortcut.textContent=(stale(data)?'前回 ':'')+'⚡ 早期突破 '+fast.length+'件';
   if(data?.breakFollow?.priorityMissing?.length)info.push('優先監視の追跡未判定 '+data.breakFollow.priorityMissing.length+'社');
-  if(data?.longResistanceBackfill)info.push('長期線は'+data.longResistanceBackfill.derivedOn+'に再計算');
-  if(data?.breakChanceBackfill)info.push('接近は'+data.breakChanceBackfill.derivedOn+'に再計算');
   if(pending)info.push('更新確認中…');
   else if(error)info.push(error);
   else if(!data)info.push('認証済みの結果を確認中…');
-  const heading=data?`<strong>${count}社</strong>`:'';
-  const long=rows.filter(x=>!x.priority&&x.longBreak).length;
-  const breaks=rows.filter(x=>!x.priority&&!x.longBreak&&x.hits.some(h=>h.age===0&&h.type==='ブレイク')).length;
-  const groups=[['PPP → BUY',priority,'teal'],...(long?[['長期抵抗線突破',long,'gold']]:[]),['本日ブレイク',breaks,'blue'],['別の組み合わせ',rows.length-priority-long-breaks,'violet']];
-  const bars=rows.length?`<div class="alert-bars">${groups.map(([label,n,color])=>`<div><span>${label}</span><i><b class="fill-${color}" style="width:${100*n/rows.length}%"></b></i><strong>${n}</strong></div>`).join('')}</div>`:'';
-  const first=rows.filter((x,i)=>i<2||x.priority||x.longBreak),others=rows.filter(x=>!first.includes(x));
-  const rest=others.length?`<details class="other-alerts" ${expanded?'open':''}><summary>残り${others.length}社を表示（全${rows.length}社）</summary>${others.map(alertLine).join('')}</details>`:'';
-  const lastTen=data?.longResistanceRule?data.items.filter(r=>r.status==='ok'&&mainSignals(r).some(s=>s.type===LONG&&s.age<10)).length:null;
-  const link=lastTen===null?'':`<a href="#discover/scanner" class="long-link">長期抵抗線ブレイク · 直近10営業日 <b>${lastTen}社 ↗</b></a>`;
-  box.innerHTML=`<div class="today-alert-head"><h2>重要アラート</h2><span>${heading}</span><a href="#discover/scanner">Scanner ↗</a></div>
+  const heading=ready?'<strong>'+count+'社</strong>':'';
+  box.innerHTML=`<div class="today-alert-head"><h2>最重要アラート</h2><span>${heading}</span><a href="#discover/scanner">Scanner ↗</a></div>
    <div class="today-alert-meta">${info.map(esc).join(' · ')}${error&&!pending?'<button type="button">結果を再取得</button>':''}</div>
    ${fastPanel(data)}
    ${breakPanel(data,logs)}
    ${chancePanel(data,near)}
    ${recentWatchPanel(data)}
-   ${bars}${data?'<p>直近5営業日で、以前と違うシグナルが今日点灯した銘柄です。長期抵抗線の突破は単独でも掲載します。</p><p>PPP成立後に順張りBUYかBUY+が出た銘柄を先頭に表示します。複数に該当する場合は上の分類から1社1回だけ数えます。</p>':''}
-   ${first.map(alertLine).join('')}${rest}${link}`;
-  const shortcutLong=box.querySelector('.long-link');
-  if(shortcutLong)shortcutLong.onclick=()=>{mode='long';signal='';query='';filter='';};
+   `;
   const retry=box.querySelector('button');if(retry)retry.onclick=()=>load(true);
  }
  function todayAlerts(){drawToday();queueMicrotask(checkDue);}
  function draw(){drawToday();const host=document.getElementById('scanner-view');if(!host)return;const data=latest,counts=summaryCounts(data);
   host.innerHTML=`<div class="scanner-top"><div><h2>Scanner</h2><p class="muted">Invnoteの収録銘柄を日足で確認</p></div><button type="button" id="scanner-refresh">結果を再取得</button></div>${pending?'<p class="muted" role="status" id="scanner-progress">'+esc(pending.message)+' <span id="scanner-elapsed">'+elapsed()+'</span></p>':''}${error?`<p class="scanner-warning" role="status">${esc(error)}${data?' 前回成功データを表示しています。':''}</p>`:''}${!data?(pending||error?'':'<p class="muted">保存済みの結果を取得してください。</p>'):`<p class="scanner-asof">対象日 <strong>${esc(data.asOf)}</strong> · 成功 ${data.successCount}/${data.targetCount}社<br><small>更新 ${esc(new Date(data.updatedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}))} JST</small></p><p class="scanner-cache-note muted">${fromCache?'端末の保存結果を表示':'最新の取得結果を表示'}${pending?' · 確認中も銘柄を操作できます。':!error&&nextCheckAt?' · 次の自動確認 '+esc(new Date(nextCheckAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}))+' JST':''}${cacheWarning?'<br>'+esc(cacheWarning):''}</p>${stale(data)?'<p class="scanner-warning">次の営業日の更新時刻を過ぎています。データが古い可能性があります。</p>':''}<p class="scanner-warning">TradingViewとの実測一致は未検証です。</p><div class="scanner-summary" aria-label="対象日のシグナルで絞り込む">${Object.entries(counts).map(([k,v],i)=>`<button type="button" id="scanner-summary-${i}" class="${k===LONG?'long-count':''}" aria-pressed="${signal===k}" aria-label="${esc(k)} ${num(v,0)}銘柄を表示"><span>${esc(k)}</span><strong>${num(v,0)}</strong></button>`).join('')}</div><p class="scanner-summary-help muted">${signal?`${esc(signal)}の対象日点灯銘柄を表示中。もう一度押すと解除。`:'件数を押すと、そのシグナルの対象日点灯銘柄を表示します。'}</p>`}${data?.longResistanceBackfill?`<p class="muted">長期抵抗線は${esc(data.longResistanceBackfill.derivedOn)}に再計算した結果です。</p>`:''}${data?`<details class="long-note"><summary>長期抵抗線の見方 · ${data.longResistanceRule?'終値基準':'新判定の受信待ち'}</summary>
  <p>直前250本の最高終値から2%以内で、前後5本の高値となる終値から3%以上反落した回数を数えます。各回10本以上、最初と最後は60本以上離れ、最高終値を含む3回以上の反落を確認。終値がその上限を超えると点灯します。</p>
- <p>出来高は参考値です。20日高値と出来高などを使う「ブレイク」とは別の試験判定です。過去10営業日の突破は表示メニューから確認できます。${data.longResistanceRule?' 終値履歴不足 '+data.items.filter(r=>r.longResistance?.status==='short_history').length+'社。':' 保存分に長期判定がありません。結果を再取得してください。'}</p></details>`:''}<div class="scanner-focus"><button type="button" id="scanner-focus">高評価 × 点灯 ${data?assessmentRows(data.items).filter(r=>accent(r)).length:0}社</button><details><summary>強調する条件</summary><p>企業順位50位以内（同点を含む）、または3か月・12か月の投資点7点以上と、対象日の主要シグナルが重なった銘柄です。企業・投資の両方を満たす場合は金色で強調します。採点日・株価基準日も確認してください。点検中の投資点は対象外。新しい点数や売買判定ではありません。</p></details></div><div class="scanner-controls"><label>表示<select id="scanner-mode">${[['new','本日の新規シグナル'],['focus','高評価 × 点灯'],['3','直近3営業日'],['5','直近5営業日'],['10','直近10営業日'],['long','長期抵抗線ブレイク・直近10営業日'],['ppp','PPP・準PPP'],['pb','PB監視中'],['all','全銘柄']].map(([k,v])=>`<option value="${k}" ${mode===k?'selected':''}>${v}</option>`).join('')}</select></label><label>検索<input id="scanner-query" value="${esc(query)}" placeholder="コード・銘柄名・セクター"></label><label>並び順<select id="scanner-sort">${Object.entries(FIELDS).map(([k,v])=>`<option value="${k}" ${sort===k?'selected':''}>${v}</option>`).join('')}</select></label><button id="scanner-direction" type="button">${direction===1?'昇順 ↑':'降順 ↓'}</button></div><details class="scanner-filter"><summary>項目で絞り込む</summary><div class="scanner-controls"><label>項目<select id="scanner-field">${Object.entries(FIELDS).map(([k,v])=>`<option value="${k}" ${field===k?'selected':''}>${v}</option>`).join('')}</select></label><label>条件<select id="scanner-operator"><option value="contains">含む / 等しい</option><option value="gte" ${operator==='gte'?'selected':''}>以上</option><option value="lte" ${operator==='lte'?'selected':''}>以下</option></select></label><label>値<input id="scanner-filter" value="${esc(filter)}"></label></div></details><p class="muted" id="scanner-count"></p><div id="scanner-rows"></div><p class="scanner-assessment-note muted">企業順位はInvnote収録銘柄全体、投資順位は日本株ランキングと同じです（同点は同順位）。点数は採点時の保存評価で、今回のシグナルによる再採点ではありません。</p><p class="muted">設定：${data?.profile==='source'?'ソース準拠':'運用'}・順張りATR上限 ${num(data?.settings?.ENTRY_v19?.atrMultT,1)}。新規点灯はその日に成立した条件を指し、連日の点灯も含みます。注文は行いません。</p>`;
+ <p>出来高は参考値です。20日高値と出来高などを使う「ブレイク」とは別の試験判定です。過去10営業日の突破は表示メニューから確認できます。${data.longResistanceRule?' 終値履歴不足 '+data.items.filter(r=>r.longResistance?.status==='short_history').length+'社。':' 保存分に長期判定がありません。結果を再取得してください。'}</p></details>`:''}${scannerExtras(data)}<div class="scanner-focus"><button type="button" id="scanner-focus">高評価 × 点灯 ${data?assessmentRows(data.items).filter(r=>accent(r)).length:0}社</button><details><summary>強調する条件</summary><p>企業順位50位以内（同点を含む）、または3か月・12か月の投資点7点以上と、対象日の主要シグナルが重なった銘柄です。企業・投資の両方を満たす場合は金色で強調します。採点日・株価基準日も確認してください。点検中の投資点は対象外。新しい点数や売買判定ではありません。</p></details></div><div class="scanner-controls"><label>表示<select id="scanner-mode">${[['new','本日の新規シグナル'],['focus','高評価 × 点灯'],['3','直近3営業日'],['5','直近5営業日'],['10','直近10営業日'],['long','長期抵抗線ブレイク・直近10営業日'],['ppp','PPP・準PPP'],['pb','PB監視中'],['all','全銘柄']].map(([k,v])=>`<option value="${k}" ${mode===k?'selected':''}>${v}</option>`).join('')}</select></label><label>検索<input id="scanner-query" value="${esc(query)}" placeholder="コード・銘柄名・セクター"></label><label>並び順<select id="scanner-sort">${Object.entries(FIELDS).map(([k,v])=>`<option value="${k}" ${sort===k?'selected':''}>${v}</option>`).join('')}</select></label><button id="scanner-direction" type="button">${direction===1?'昇順 ↑':'降順 ↓'}</button></div><details class="scanner-filter"><summary>項目で絞り込む</summary><div class="scanner-controls"><label>項目<select id="scanner-field">${Object.entries(FIELDS).map(([k,v])=>`<option value="${k}" ${field===k?'selected':''}>${v}</option>`).join('')}</select></label><label>条件<select id="scanner-operator"><option value="contains">含む / 等しい</option><option value="gte" ${operator==='gte'?'selected':''}>以上</option><option value="lte" ${operator==='lte'?'selected':''}>以下</option></select></label><label>値<input id="scanner-filter" value="${esc(filter)}"></label></div></details><p class="muted" id="scanner-count"></p><div id="scanner-rows"></div><p class="scanner-assessment-note muted">企業順位はInvnote収録銘柄全体、投資順位は日本株ランキングと同じです（同点は同順位）。点数は採点時の保存評価で、今回のシグナルによる再採点ではありません。</p><p class="muted">設定：${data?.profile==='source'?'ソース準拠':'運用'}・順張りATR上限 ${num(data?.settings?.ENTRY_v19?.atrMultT,1)}。新規点灯はその日に成立した条件を指し、連日の点灯も含みます。注文は行いません。</p>`;
   const controls=host.querySelector('.scanner-controls');
   if(global.InvnoteVolumeDiscovery)global.InvnoteVolumeDiscovery.mount(host,typeof D==='object'?D.operationsStatus?.volumeDiscovery:null,assessmentRows);
   if(controls){const button=document.createElement('button');button.type='button';button.id='scanner-company-order';button.textContent='企業上位順';button.setAttribute('aria-pressed',String(sort==='businessRank'&&direction===1));button.onclick=()=>{sort='businessRank';direction=1;saveSort();draw();document.getElementById('scanner-company-order')?.focus();};controls.prepend(button);}

@@ -1716,3 +1716,7 @@ nav[aria-label="メインナビゲーション"] a span{max-width:100%;overflow:
 #today-alerts .fast-cross.past{background:#3b4857;border-color:#657485}
 #today-alerts .market-count{font-size:12px;font-variant-numeric:tabular-nums;line-height:1.65;margin:6px 0}
 #today-alerts .more-chances summary{font-weight:700;cursor:pointer;padding:12px 0}
+#scanner-view .scanner-extra{margin:8px 0;padding:10px 12px;background:var(--soft);border-radius:12px;min-width:0}
+#scanner-view .scanner-extra summary{cursor:pointer;font-size:14px;font-weight:700;overflow-wrap:anywhere}
+#scanner-view .scanner-extra .today-hit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;padding:10px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;overflow-wrap:anywhere;font-size:14px}
+#scanner-view .scanner-extra .today-hit>span:last-child{grid-column:1/-1}
