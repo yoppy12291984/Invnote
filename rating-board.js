@@ -1448,6 +1448,46 @@ function bindBuy50Dashboard(){
   return '<section class="chance-panel"><div class="chance-caption"><b>ブレイクチャンス '+near.length+'社</b><span>'+when+'</span></div>'+
    near.map(line).join('')+'<p>抵抗線の下2%以内を監視。財務は表示日の終値と開示済み決算で仮判定。前期収益性は純利益÷期末純資産。終値が抵抗線を超え、突破幅が2%未満のときに再判定します。</p></section>';
  }
+ function recentWatchPanel(data){
+  if(!data)return '';
+  const book=data.breakFollow,w=book?.watchWindow;
+  if(book?.asOf!==data.asOf||w?.version!==1||!Array.isArray(w.dates)||w.dates.length!==5||
+     w.dates[4]!==data.asOf||!Array.isArray(w.latest)||!w.scans)
+   return '<p class="follow-wait">直近5営業日のS・A候補は更新待ちです。</p>';
+  const short=d=>esc(String(d).slice(5).replace('-','/'));
+  const now=new Map(data.items.map(r=>[r.code,r]));
+  const rows=w.latest.filter(r=>tierOrder(r?.tier)<2&&w.dates.includes(r.seen)).slice()
+   .sort((a,b)=>tierOrder(a.tier)-tierOrder(b.tier)||b.seen.localeCompare(a.seen)||a.code.localeCompare(b.code));
+  const chip=(r,d)=>{
+   const scan=w.scans[d],day=scan?.entries?.find(e=>e.code===r.code);
+   const tier=tierOrder(day?.tier)<2?day.tier:null;
+   return '<span class="watch-day'+(tier?' tier-'+tier.toLowerCase():'')+'"><small>'+short(d)+'</small><b>'+
+     (tier||(!scan?'?':'—'))+'</b></span>';
+  };
+  const line=r=>{
+   const cur=now.get(r.code),price=cur?.status==='ok'&&cur.asOf===data.asOf?cur.close:null;
+   const level=r.currentLine??r.upper,live=r.seen===data.asOf;
+   const entries=w.dates.map(d=>w.scans[d]?.entries?.find(e=>e.code===r.code));
+   let run=0;
+   for(let j=4;j>=0&&entries[j]?.tier===r.tier&&entries[j]?.upper===r.upper;j--)run++;
+   const total=entries.filter(Boolean).length;
+   const status=r.crossed?short(r.crossed)+' 終値突破':r.missing||!Number.isFinite(price)?'株価未確認':
+    live?(run===5?'5日すべて点灯':run>=2?run+'日連続':entries[3]?'条件変更':total>1?'再点灯':'候補入り'):
+    price<level*.98?'2%圏外':'直近の候補';
+   return '<a class="watch-line" target="_blank" rel="noopener noreferrer" href="https://www.tradingview.com/chart/?symbol=TSE%3A'+encodeURIComponent(r.code)+'">'+
+    '<span class="watch-title"><b>'+esc(r.code)+' '+esc(r.name)+' ↗</b><strong class="'+(r.crossed?'watch-cross':live?'watch-on':'')+'">'+status+'</strong></span>'+
+    '<span class="watch-strip">'+w.dates.map(d=>chip(r,d)).join('')+'</span>'+
+    '<span>最終点灯 '+short(r.seen)+' · '+tierTitle(r.tier)+'候補</span>'+
+    '<span>'+(r.missing?'点灯時の':'')+'抵抗線 '+num(level,2)+'円 · 終値 '+(Number.isFinite(price)?num(price,1)+'円':'未取得')+'</span></a>';
+  };
+  const gaps=w.dates.filter(d=>!w.scans[d]),partial=w.dates.filter(d=>w.scans[d]?.incomplete);
+  const pending=(gaps.length?'<p>未取得（?） '+gaps.map(short).join('、')+'</p>':'')+
+    (partial.length?'<p>一部未判定 '+partial.map(short).join('、')+'</p>':'');
+  return '<section class="watch-five"><div class="chance-caption"><b>直近5営業日のS・A候補</b><span>'+
+    (stale(data)?'前回分 · ':'')+rows.length+'社</span></div>'+pending+
+    (rows.length?rows.map(line).join('')+'<p>各日の候補ランクを表示。終値突破は最終点灯時の抵抗線を超えた日です。S・Aの確定には突破幅と財務の再判定が必要です。</p>':
+     '<p>'+short(w.dates[0])+' 〜 '+short(w.dates[4])+' · '+(pending?'取得分に候補なし':'候補なし')+'</p>')+'</section>';
+ }
  function drawToday(){
   const box=document.getElementById('today-alerts');if(!box)return;
   const data=latest,expanded=box.querySelector('.other-alerts')?.open,logs=box.querySelector('.follow-history')?.open;
@@ -1478,6 +1518,7 @@ function bindBuy50Dashboard(){
    <div class="today-alert-meta">${info.map(esc).join(' · ')}${error&&!pending?'<button type="button">結果を再取得</button>':''}</div>
    ${breakPanel(data,logs)}
    ${chancePanel(data,near)}
+   ${recentWatchPanel(data)}
    ${bars}${data?'<p>直近5営業日で、以前と違うシグナルが今日点灯した銘柄です。長期抵抗線の突破は単独でも掲載します。</p><p>PPP成立後に順張りBUYかBUY+が出た銘柄を先頭に表示します。複数に該当する場合は上の分類から1社1回だけ数えます。</p>':''}
    ${first.map(alertLine).join('')}${rest}${link}`;
   const shortcutLong=box.querySelector('.long-link');
@@ -1557,7 +1598,7 @@ function bindBuy50Dashboard(){
   if(m.type==='workspace:scanner-progress'){pending.message=m.message;draw();return;}
   if(m.type!=='workspace:scanner-result')return;
   const upgradeCache=!pending.force&&m.ok&&m.cached===true&&m.data?.longResistanceRule&&
-   (m.data.breakFollow?.version!=='break-2-d10-v2'||!m.data.breakChanceRule||Array.isArray(m.data.items)&&
+   (m.data.breakFollow?.version!=='break-2-d10-v2'||!m.data.breakFollow?.watchWindow||!m.data.breakChanceRule||Array.isArray(m.data.items)&&
     m.data.items.some(r=>r?.breakChance&&r.breakChance.date===m.data.asOf&&!Object.hasOwn(r.breakChance.finance||{},'tier')));
   finish();
   if(m.ok&&valid(m.data)){

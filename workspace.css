@@ -1477,6 +1477,18 @@ main:has(.company-list) .list-help[open]>summary::before{content:"−"}
 .watch-tier{padding:3px 9px;border-radius:6px;font-size:13px;font-weight:800;letter-spacing:.02em}
 .watch-tier.tier-s{background:linear-gradient(110deg,#ffdb77,#f2bd46);color:#412900}
 .watch-tier.tier-a{background:#d8edff;color:#123e6d;border:1px solid #8fbcea}
+#today-alerts .watch-five{margin:10px 0 14px;padding:10px 12px 5px;border:1px solid var(--line);border-radius:12px;background:var(--paper);overflow-wrap:anywhere}
+#today-alerts .watch-line{display:grid;gap:4px;border-top:1px solid var(--line);margin-top:9px;padding:9px 0 2px;font-size:12px;color:var(--mut);text-decoration:none;font-variant-numeric:tabular-nums}
+.watch-title{display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:space-between}
+.watch-title b{color:var(--ink);font-size:14px}
+.watch-on{color:var(--read-blue)}
+.watch-cross{background:#126552;color:#fff;padding:2px 7px;border-radius:6px}
+.watch-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:3px 0}
+.watch-day{border-radius:7px;display:grid;text-align:center;line-height:1.4;padding:4px 0;background:var(--soft);color:var(--mut)}
+.watch-day b{font-size:15px}
+.watch-day small{font-size:11px}
+.watch-day.tier-s{background:#ffdf89;color:#503300}
+.watch-day.tier-a{background:#d8edff;color:#123e6d}
 #today-special .special-jump.tier-a,#today-alerts .follow-alert.entry.tier-a:not(.past){background:linear-gradient(118deg,#172745,#124f74);border-color:#86bdeb}
 #today-special .tier-a strong,#today-special .tier-a svg,.tier-a .special-tag{color:#c4e7ff}
 .tier-a .special-tag span{border-color:#96c5f9}
