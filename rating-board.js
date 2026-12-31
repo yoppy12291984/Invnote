@@ -892,18 +892,22 @@ function candidateSectorData(rows,hideDigital){
   if(!buckets.has(id))buckets.set(id,[]);
   buckets.get(id).push(row);
  }
- // Both current and saved inputs are sorted by unrounded overall rank.
- // Map insertion order therefore also orders sectors by their first company.
- const tied=(items,key)=>{
-  let rank=0;
-  return items.map((item,i)=>{
-   if(!i||key(item)!==key(items[i-1]))rank=i+1;
-   return {...item,sectorRank:rank};
+ // The directory order stays fixed when Buy 50 rankings change.
+ // Both current and saved rows are already in overall rank order.
+ const groups=[];
+ for(const id of candidateSectorOrder){
+  if(!buckets.has(id))continue;
+  let sectorRank=0;
+  const members=buckets.get(id).map((row,i,all)=>{
+   if(!i||row.rank!==all[i-1].rank)sectorRank=i+1;
+   return {...row,sectorRank};
   });
- };
- const groups=Array.from(buckets,([id,members])=>({id,label:candidateDemandGroups[id],members:tied(members,r=>r.rank)}));
- return {groups:tied(groups,g=>g.members[0].rank),unknown,excluded,count:groups.reduce((sum,g)=>sum+g.members.length,0)};
+  groups.push({id,label:candidateDemandGroups[id],members});
+ }
+ return {groups,unknown,excluded,count:groups.reduce((sum,g)=>sum+g.members.length,0)};
 }
+const candidateSectorOrder=['consumer','ip','people','health','finance','infrastructure',
+ 'transport','materials','factory','software','electronics','digital'];
 const candidateSectorView={hideDigital:true,query:''};
 function candidateSectorsPage(detail){
  const data=currentCandidateData(),saved=data.available?null:savedCandidateSnapshot();
@@ -920,14 +924,10 @@ function candidateSectorsPage(detail){
   const caption=within?'Buy 50 総合'+r.rank+'位':(candidateDemandGroups[group]||'分類未確認');
   return `<a class="sector-line sector-stock" href="#company/${esc(r.code)}"><b>${within?r.sectorRank:r.rank}位</b><span>${esc(r.name||r.code)}<small>${esc(r.code)} · ${esc(caption)}</small></span>${value(r)}</a>`;
  };
- const overview=g=>{
-  const leader=g.members[0];
-  return `<a class="sector-line sector-group" data-sector="${g.id}" href="#ranking/sectors/${g.id}"><b>${g.sectorRank}位</b>
-   <span>${esc(g.label)} <em>${g.members.length}社</em><small>${esc(leader.name||leader.code)}</small></span>${value(leader)}</a>`;
- };
+ const overview=g=>`<a class="sector-line sector-group" data-sector="${g.id}" href="#ranking/sectors/${g.id}"><span>${esc(g.label)}</span><em>${g.members.length}社</em></a>`;
  app.innerHTML=`<section class="sector-board">
  ${selected?'<a class="sector-back" href="#ranking/sectors">‹ 分野一覧に戻る</a>':''}
- <div class="sector-head"><h1>${selected?esc(candidateDemandGroups[selected]):'セクターランキング'}</h1><small>${day?(saved?'保存分 ':'')+day+' 終値':'終値 更新待ち'}</small></div>
+ <div class="sector-head"><h1>${selected?esc(candidateDemandGroups[selected]):'セクター別の銘柄ランキング'}</h1><small>${day?(saved?'保存分 ':'')+day+' 終値':'終値 更新待ち'}</small></div>
  ${saved?'<p class="purchase-warning">最新の終値を確認中です。前回保存の順位と終値を表示しています。</p>':''}
  <label class="sector-switch"><input id="sector-exclude" type="checkbox" ${view.hideDigital?'checked':''}>AI・DC・半導体を除く</label>
  ${selected?'':`<input type="search" id="sector-query" aria-label="分野・会社名・コードで検索" placeholder="分野・会社名・コードで検索" value="${esc(view.query)}">`}
@@ -935,7 +935,7 @@ function candidateSectorsPage(detail){
  <div id="sector-list"></div>
  ${saved?'':'<p class="sector-explain">価格余地は、終値と試算した中心価値との差を、終値に対する割合で示します。マイナスは終値が中心価値を上回ることを示します。</p>'}
  <details class="sector-note"><summary>順位と分類の見方</summary>
- <p>Buy 50の順位がある銘柄を最初の需要分類に1回ずつ掲載。分野の順位は各分野の首位銘柄で決まり、分野全体の平均や騰落率は使いません。同値は同順位です。</p>
+ <p>Buy 50の順位がある銘柄を最初の需要分類に1回ずつ掲載。各分野の銘柄をBuy 50の総合順位に沿って並べます。同値は同順位です。</p>
  <p>除外時は副分類も含めてAI・DC・半導体のタグを確認します。タグがない企業にも関連事業があり得ます。分野内順位は除外条件を反映します。Buy 50の総合順位は変わりません。</p>
  <a href="#ranking/candidates">Buy 50 で算定根拠を見る →</a></details></section>`;
  const list=document.getElementById('sector-list'),status=document.getElementById('sector-count');
@@ -943,10 +943,10 @@ function candidateSectorsPage(detail){
   const result=candidateSectorData(rows,view.hideDigital);
   const q=selected?'':view.query.normalize('NFKC').trim();
   const group=result.groups.find(g=>g.id===selected);
-  const waiting=!saved&&data.pending.length?' · 算定待ち '+data.pending.length+'社':'';
+  const waiting=!saved&&data.pending.length?'算定待ち '+data.pending.length+'社':'';
   const empty=msg=>`<p class="empty">${msg}</p>`;
   if(!rows.length){
-   status.textContent=waiting.slice(3);
+   status.textContent=waiting;
    list.innerHTML=empty('順位データを確認できません。Buy 50 の更新状況をご確認ください。');return;
   }
   if(selected){
@@ -955,6 +955,11 @@ function candidateSectorsPage(detail){
    return;
   }
   if(q){
+   const sectors=result.groups.filter(g=>g.label.normalize('NFKC').toLowerCase().includes(q.toLowerCase()));
+   if(sectors.length){
+    status.textContent='分野を選択 · '+sectors.length+'分野';
+    list.innerHTML=sectors.map(overview).join('');return;
+   }
    const matches=rows.filter(r=>{
     const p=candidateDemand(r.code);
     return r.rank!=null&&!(view.hideDigital&&p?.groups.includes('digital'))&&candidateDemandMatches(r,q,'all');
@@ -963,9 +968,9 @@ function candidateSectorsPage(detail){
    list.innerHTML=matches.length?columns('総合','銘柄名・分野')+matches.map(r=>company(r,false)).join(''):empty('一致する銘柄はありません。');
    return;
   }
-  status.textContent=`${result.groups.length}分野 · 首位銘柄の${saved?'保存順位順':'価格余地が大きい順'}`;
-  list.innerHTML=(result.groups.length?columns('分野順','分野名・首位銘柄')+result.groups.map(overview).join(''):empty('表示できる分類済み銘柄がありません。'))+
-   `<p class="sector-explain">${result.groups.length}分野 · ${result.count}社${result.excluded?' · 除外 '+result.excluded+'社':''}${waiting}</p>`+
+  status.textContent=`分野を選択 · ${result.groups.length}分野 · ${result.count}社`;
+  list.innerHTML=(result.groups.length?result.groups.map(overview).join(''):empty('表示できる分類済み銘柄がありません。'))+
+   (result.excluded||waiting?`<p class="sector-explain">${[result.excluded?'除外 '+result.excluded+'社':'',waiting].filter(Boolean).join(' · ')}</p>`:'')+
    (result.unknown.length?`<details class="sector-note"><summary>分類未確認 ${result.unknown.length}社</summary><p>AI関連かどうかも未確認のため、分野別の集計から外しています。</p>${columns('総合','銘柄名')}${result.unknown.map(r=>company(r,false)).join('')}</details>`:'');
  }
  document.getElementById('sector-exclude').onchange=e=>{view.hideDigital=e.target.checked;render();};

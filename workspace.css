@@ -1438,14 +1438,13 @@ main:has(.company-list) .list-help[open]>summary::before{content:"−"}
 .sector-board .sector-line{position:relative;color:var(--ink);text-decoration:none;font-size:16px;font-weight:550;border-bottom:1px solid var(--line);min-height:48px}
 .sector-board .sector-line:hover{background:var(--read-blue-bg)}
 .sector-board .sector-line b{font-size:14px;color:var(--read-blue);font-weight:600}
-.sector-board .sector-group b{background:var(--read-teal-bg);color:var(--read-teal);border-radius:7px;padding:5px 0;text-align:center;width:40px}
 .sector-board .sector-line>span{overflow-wrap:anywhere}
 .sector-board .sector-line small{display:block;margin-top:3px;font-size:13px}
-.sector-board .sector-line em{font-size:11px;font-weight:400;font-style:normal;color:var(--sub);white-space:nowrap}
+.sector-board .sector-line em{font-size:13px;font-weight:400;font-style:normal;color:var(--sub);white-space:nowrap}
 .sector-board .sector-line strong{font-size:16px;color:var(--read-teal);font-weight:600}
 .sector-board .sector-line .sector-negative{color:var(--read-red)}
-.sector-board .sector-group,.sector-board .sector-columns:has(+.sector-group){padding-right:23px}
+.sector-board .sector-line.sector-group{grid-template-columns:minmax(0,1fr) auto;padding:12px 28px 12px 6px}
 .sector-board .sector-group:after{content:"";position:absolute;right:7px;top:50%;width:7px;height:7px;border-right:2px solid var(--sub);border-top:2px solid var(--sub);transform:translateY(-50%) rotate(45deg)}
 .sector-board .sector-note>summary{font-size:14px;color:var(--read-blue);padding:13px 6px;cursor:pointer}
 .sector-board .sector-note p,.sector-board .sector-explain,.sector-board .sector-note>a:not(.sector-stock){font-size:13px;color:var(--sub);line-height:1.7;margin:10px 6px}
-@media(max-width:360px){.sector-board .sector-line,.sector-board .sector-columns{grid-template-columns:40px minmax(0,1fr) auto;padding-left:2px}.sector-board .sector-line{font-size:15px}.sector-board .sector-group b{width:36px}}
+@media(max-width:360px){.sector-board .sector-line,.sector-board .sector-columns{grid-template-columns:40px minmax(0,1fr) auto;padding-left:2px}.sector-board .sector-line{font-size:15px}}
