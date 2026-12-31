@@ -1317,31 +1317,31 @@ function bindBuy50Dashboard(){
    days.get(s.date).push(s.type);
   }
   const trail=Array.from(days,([d,types])=>esc(d.slice(5).replace('-','/'))+' '+types.map(esc).join('・')).join(' → ');
-  return `<a class="today-hit" href="https://www.tradingview.com/chart/?symbol=TSE%3A${encodeURIComponent(r.code)}" target="_blank" rel="noopener noreferrer"><span>${priority?'<em>優先</em>':''}<small>${esc(r.code)}</small> <b>${esc(r.name)}</b></span><strong>${num(r.close)}円</strong><span class="today-trail">${trail}</span>${longBreak&&r.longResistance?`<span class="today-trail long-tag">長期抵抗線 ${num(r.longResistance.upper)}円 · ${r.longResistance.tests?.length??0}回反落</span>`:''}</a>`;
+  return `<a class="today-hit" href="https://www.tradingview.com/chart/?symbol=TSE%3A${encodeURIComponent(r.code)}" target="_blank" rel="noopener noreferrer"><span>${priority?'<em>PPP → BUY</em>':''}<small>${esc(r.code)}</small> <b class="alert-company">${esc(r.name)}</b></span><strong>${num(r.close)}円</strong><span class="today-trail">${trail}</span>${longBreak&&r.longResistance?`<span class="today-trail long-tag">長期抵抗線 ${num(r.longResistance.upper)}円 · ${r.longResistance.tests?.length??0}回反落</span>`:''}</a>`;
  }
  function drawToday(){
   const box=document.getElementById('today-alerts');if(!box)return;
   const data=latest,expanded=box.querySelector('details')?.open;
   const rows=data?alertRows(data):[],priority=rows.filter(x=>x.priority).length;
   const shortcut=document.getElementById('jump-alerts');
-  if(shortcut)shortcut.textContent=data?(stale(data)?'前回 ':'')+(priority?'優先 '+priority+'社':'注目 '+rows.length+'社'):'取得待ち';
+  if(shortcut)shortcut.textContent=data?(stale(data)?'前回 ':'')+('点灯 '+rows.length+'社'):'取得待ち';
   const info=data?[data.asOf+' 引け',fromCache?'端末保存分':'',stale(data)?'次の取引日分は未取得':'',data.targetCount>data.successCount?'未判定 '+(data.targetCount-data.successCount)+'社':''].filter(Boolean):[];
   if(data?.longResistanceBackfill)info.push('長期線は'+data.longResistanceBackfill.derivedOn+'に再計算');
   if(pending)info.push('更新確認中…');
   else if(error)info.push(error);
   else if(!data)info.push('認証済みの結果を確認中…');
-  const heading=data?`<strong>${rows.length}社</strong>${priority?' · 優先 '+priority+'社':''}`:'';
+  const heading=data?`<strong>${rows.length}社</strong>`:'';
   const long=rows.filter(x=>!x.priority&&x.longBreak).length;
   const breaks=rows.filter(x=>!x.priority&&!x.longBreak&&x.hits.some(h=>h.age===0&&h.type==='ブレイク')).length;
-  const groups=[['優先',priority,'teal'],...(long?[['長期突破',long,'gold']]:[]),['ブレイク',breaks,'blue'],['その他',rows.length-priority-long-breaks,'violet']];
+  const groups=[['PPP → BUY',priority,'teal'],...(long?[['長期抵抗線突破',long,'gold']]:[]),['本日ブレイク',breaks,'blue'],['別の組み合わせ',rows.length-priority-long-breaks,'violet']];
   const bars=rows.length?`<div class="alert-bars">${groups.map(([label,n,color])=>`<div><span>${label}</span><i><b class="fill-${color}" style="width:${100*n/rows.length}%"></b></i><strong>${n}</strong></div>`).join('')}</div>`:'';
-  const first=rows.filter((x,i)=>i<2||x.longBreak),others=rows.filter(x=>!first.includes(x));
-  const rest=others.length?`<details ${expanded?'open':''}><summary>ほか${others.length}社の連続点灯</summary>${others.map(alertLine).join('')}</details>`:'';
+  const first=rows.filter((x,i)=>i<2||x.priority||x.longBreak),others=rows.filter(x=>!first.includes(x));
+  const rest=others.length?`<details ${expanded?'open':''}><summary>残り${others.length}社を表示（全${rows.length}社）</summary>${others.map(alertLine).join('')}</details>`:'';
   const lastTen=data?.longResistanceRule?data.items.filter(r=>r.status==='ok'&&mainSignals(r).some(s=>s.type===LONG&&s.age<10)).length:null;
   const link=lastTen===null?'':`<a href="#discover/scanner" class="long-link">長期抵抗線ブレイク · 直近10営業日 <b>${lastTen}社 ↗</b></a>`;
   box.innerHTML=`<div class="today-alert-head"><h2>重要アラート</h2><span>${heading}</span><a href="#discover/scanner">Scanner ↗</a></div>
    <div class="today-alert-meta">${info.map(esc).join(' · ')}${error&&!pending?'<button type="button">結果を再取得</button>':''}</div>
-   ${bars}${data?'<p>5営業日の連続点灯 · PPP成立後の順張りBUY・BUY+を優先。長期突破は単独でも表示。</p>':''}
+   ${bars}${data?'<p>直近5営業日で、以前と違うシグナルが今日点灯した銘柄です。長期抵抗線の突破は単独でも掲載します。</p><p>PPP成立後に順張りBUYかBUY+が出た銘柄を先頭に表示します。複数に該当する場合は上の分類から1社1回だけ数えます。</p>':''}
    ${first.map(alertLine).join('')}${rest}${link}`;
   const shortcutLong=box.querySelector('.long-link');
   if(shortcutLong)shortcutLong.onclick=()=>{mode='long';signal='';query='';filter='';};

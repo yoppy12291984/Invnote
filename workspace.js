@@ -2,6 +2,7 @@
 'use strict';
 const appRelease=JSON.parse(document.getElementById('app-release').textContent);
 let personalStocks=[],personalPositions=[],positionMeta={},researchHash='',syncTime=0;
+let directoryQuery='',directorySort='code';
 let priorityBriefings=null;
 let recentNewsSnapshot=null;
 function priorityNewsRows(rows){
@@ -115,18 +116,81 @@ function holdingMemoHTML(code){
  const list=companyMemos.filter(n=>n.code===code&&!n.memoDeleted).sort((a,b)=>(b.edited||b.ts)-(a.edited||a.ts));
  return list.length?list.map(n=>`<details><summary>自分のメモ · ${esc(memoDate(n.edited||n.ts))}</summary><p class="detail-body">${esc(n.text)}</p></details>`).join(''):'<p class="muted">買い増しのタイミング・条件はまだ記録されていません。</p>';
 }
-function watchedCompanyRows(stocks,positions,localWatch){
- const held=new Set(heldCompanyRows(positions,stocks).map(p=>p.code)),rows=new Map();
- for(const s of stocks){if(['監視','候補','打診','気になる'].includes(s.status)&&!held.has(s.code))rows.set(s.code,{code:s.code,name:s.name,status:s.status,source:'登録銘柄'});}
- for(const code of localWatch){if(!notes[code])continue;const old=rows.get(code);rows.set(code,{code,name:notes[code].name,status:old?.status||'監視',source:old?'登録銘柄・この端末':'この端末'});}
- return [...rows.values()].sort((a,b)=>a.code.localeCompare(b.code,'en',{numeric:true}));
+function watchedCompanyRows(localWatch){
+ return [...localWatch].filter(code=>Object.hasOwn(notes,code)).sort((a,b)=>a.localeCompare(b,'en',{numeric:true}))
+  .map(code=>({code,name:notes[code].name,status:'監視',source:'この端末'}));
+}
+function directoryKey(value){
+ return normalizeCompanyQuery(value).replace(/\s+/g,'').replace(/にっぽん|ニッポン|にほん|ニホン/g,'日本');
+}
+function stockDirectory(){
+ const business=businessRankedRows(businessCompanyRows()),domestic=boardRows(false);
+ const short=savedRankedRows(domestic,'short'),long=savedRankedRows(domestic,'long');
+ const buy=currentCandidateData(),buyRows=new Map(buy.rows.map(x=>[x.code,x]));
+ const rows=business.rows.map(r=>{
+  const key=directoryKey(r.name);
+  return {...r,key,codeKey:normalizeCompanyQuery(r.code),overall:business.ranks.get(r.code),
+   buy:buyRows.get(r.code)?.rank,short:short.ranks.get(r.code),long:long.ranks.get(r.code)};
+ });
+ const columns=[['overall','企業'],['buy','Buy 50'],['short','3か月'],['long','12か月']];
+ const methods=[['kiyohara','清原・調査'],['cand','清原・抽出'],['reb','逆張り'],['cs','CAN-SLIM']];
+ app.innerHTML=`<section class="stock-directory"><div class="directory-tools">
+ <input type="search" id="directory-query" placeholder="銘柄名・コードで検索" aria-label="銘柄名・コードで検索" autocomplete="off" value="${esc(directoryQuery)}">
+ <select aria-label="表示順">${[['code','コード'],...columns].map(([k,label])=>`<option value="${k}">${label}順</option>`).join('')}</select></div>
+ <div class="directory-summary"><strong role="status"></strong><details><summary>順位の見方</summary>
+ <p>企業は四季報全体の30点評価。3か月・12か月は国内の保存投資評価。検索しても全体の順位を表示し、同点は同順位です。各点数と調査日は銘柄をタップして確認できます。</p>
+ <p>Buy 50 ${buy.available?esc(buy.date)+' 終値':'価格確認待ち'} · 企業上位50位と同点が対象。保留は算定条件が未確認、— は順位なし。</p>
+ <p>手法別は各タブに掲載された順位のみ表示。逆張りは進行順です。未取得や保存分だけの手法は全件比較できません。</p><div id="directory-dates"></div></details></div>
+ <div id="directory-rows"></div></section>`;
+ const host=document.getElementById('directory-rows'),input=document.getElementById('directory-query');
+ const sortBox=app.querySelector('.directory-tools select'),count=app.querySelector('.directory-summary strong');
+ const indices=new Map();
+ let matches=[];
+ function paint(){
+  const q=directoryKey(directoryQuery);
+  const rank=r=>r[directorySort]??Infinity;
+  matches=rows.filter(r=>!q||r.codeKey.includes(q)||r.key.includes(q));
+  matches.sort((a,b)=>(directorySort==='code'?0:rank(a)-rank(b))||a.code.localeCompare(b.code,'en',{numeric:true}));
+  count.textContent='四季報 '+matches.length+' / '+rows.length+'社';
+  host.innerHTML=matches.map(r=>{
+   const tags=methods.map(([k,label])=>{const n=indices.get(k)?.get(r.code);return n?`<span>${label} ${n}位</span>`:'';}).join('');
+   return `<a class="directory-row" href="#company/${esc(r.code)}"><div><small>${esc(r.code)}</small><b>${esc(r.name)}</b><em>${r.businessLong==null?'未採点':r.businessLong+' / 30'}</em></div>
+   <div class="directory-ranks">${columns.map(([k,label])=>`<span>${label}<strong>${r[k]!=null?r[k]+'位':k==='buy'&&buyRows.has(r.code)?'保留':'—'}</strong></span>`).join('')}</div>
+   ${tags?`<div class="directory-tags">${tags}</div>`:''}</a>`;
+  }).join('')||(rows.length?'<p class="empty">一致する銘柄がありません。社名の一部かコードで検索してください。</p>':'<p class="empty">四季報は未同期です。<a href="#settings">設定・同期へ</a></p>');
+ }
+ sortBox.value=directorySort;
+ sortBox.onchange=()=>{directorySort=sortBox.value;paint();};
+ input.oninput=()=>{directoryQuery=input.value;paint();};
+ input.onkeydown=e=>{
+  if(e.key!=='Enter'||e.isComposing||!directoryQuery.trim())return;
+  const q=directoryKey(directoryQuery);
+  const exact=matches.filter(r=>r.key===q||r.codeKey===q);
+  const row=matches.length===1?matches[0]:exact.length===1?exact[0]:null;
+  if(row){e.preventDefault();location.hash='company/'+row.code;}
+ };
+ paint();
+ if(!rows.length)return;
+ Promise.resolve().then(loadMethodInputs).then(({feed,ranking,rebound,canslim})=>{
+  if(!host.isConnected)return;
+  const inputs={cand:feed,reb:rebound,cs:canslim},saved=D.kiyoharaRanking;
+  const dates=methods.map(([k,label])=>{
+   const group=Array.isArray(ranking?.groups)&&ranking.groups.find(g=>g.route===k);
+   const data=k==='kiyohara'?saved:group&&fullMethodRanking(group,inputs[k]);
+   if(!Array.isArray(data?.rows))return label+' 未取得';
+   const list=k==='kiyohara'?kiyoharaEvaluatedRows(data.rows,feed,data.orderPolicy):data.rows;
+   indices.set(k,new Map(list.map((r,i)=>[r.code,i+1])));
+   return label+' '+(data.priceDate||'日付未確認')+(data.summaryOnly?' 保存分':'');
+  });
+  document.getElementById('directory-dates').textContent=dates.join(' ／ ');
+  paint();
+ });
 }
 function watchlistPage(){
  priorView='today/watchlist';
- const rows=watchedCompanyRows(personalStocks,personalPositions,watch);
- app.innerHTML=title('WATCHLIST','監視銘柄','登録銘柄の監視リストと、四季報で「監視に追加」した銘柄をまとめています。')+`<p class="muted">${rows.length}銘柄 · 四季報から追加した監視はこの端末のみ。登録銘柄は既存の同期対象です。</p>`;
- if(!invReady||invLocked)app.innerHTML+='<p class="muted">登録銘柄は同期後に表示します。</p>';
- if(!rows.length){app.innerHTML+='<p class="empty">監視銘柄はありません。四季報の会社ページから追加できます。</p><a class="action" href="#notebook/companies">四季報を開く</a>';return;}
+ const rows=watchedCompanyRows(watch);
+ app.innerHTML=title('WATCHLIST','監視銘柄','四季報で「監視に追加」した銘柄をこの端末に保存します。')+`<p class="muted">${rows.length}銘柄 · 以前の登録銘柄は自動で追加しません。</p>`;
+ if(!rows.length){app.innerHTML+='<p class="empty">監視銘柄はありません。四季報の会社ページから追加できます。</p><a class="action" href="#stocks">銘柄一覧を開く</a>';return;}
  app.innerHTML+=`<div class="line-table-scroll personal-line-scroll" role="region" aria-label="監視銘柄の1行一覧" tabindex="0"><table class="line-table personal-line-table watchlist-line-table"><colgroup><col class="personal-col-code"><col class="personal-col-name"><col class="personal-col-score"><col class="personal-col-score"><col class="personal-col-status"><col class="personal-col-source"></colgroup><thead><tr><th scope="col">コード</th><th scope="col">銘柄名</th><th scope="col">3か月</th><th scope="col">12か月</th><th scope="col">登録状態</th><th scope="col">保存先</th></tr></thead><tbody>${rows.map(s=>{const r=ratings[s.code];return `<tr><td>${esc(s.code)}</td><td><a class="line-company-link" href="#company/${esc(s.code)}${notes[s.code]?'':'/personal'}" title="${esc(s.name)}">${esc(s.name)}</a></td><td class="line-number">${esc(r?.short_3m??'—')}</td><td class="line-number">${esc(r?.long_12m??'—')}</td><td>${esc(s.status)}</td><td>${esc(s.source)}</td></tr>`}).join('')}</tbody></table></div>`;
 }
 function holdingReviewHTML(code){
@@ -626,8 +690,22 @@ function portfolioProposalHTML(p){
  const all=[...p.rows.map(r=>({...r,previous:old[r.code]?.weight||0,change:old[r.code]?.reason||r.reason})),...p.previousRows.filter(r=>!p.rows.some(n=>n.code===r.code)).map(r=>({...r,previous:r.weight,weight:0,change:r.reason}))];
  return `<section class="proposal-plan"><details class="ranking-options proposal-info"><summary>Info <small>基準日・配分の考え方</small></summary><span class="eyebrow">MODEL PORTFOLIO</span><h2>${esc(p.title)}</h2><p>案の作成 ${esc(p.asOf)} · 株価基準 ${esc(p.priceDate)}</p><p>${esc(p.scope)}</p></details><div class="proposal-totals"><div><small>株式 · ${p.rows.length}銘柄</small><strong>${num(100-p.cashWeight)}％</strong></div><div><small>現金</small><strong>${num(p.cashWeight)}％</strong></div></div><p class="muted">${esc(p.method)}</p><div class="proposal-list">${p.rows.map(r=>`<details class="proposal-company"><summary><span><b>${esc(r.name)} <span class="proposal-code">(${esc(r.code)})</span></b><small>${esc(r.code)} · ${esc(r.demand)}</small></span><strong>${num(r.weight)}<small>％</small></strong></summary><div class="proposal-price"><span>基準株価 <b>${num(r.price)}円</b></span><span>比較価値 <b>${num(Math.round(r.fairValue))}円</b></span><span>価格差 <b>${pct((r.fairValue/r.price-1)*100)}</b></span></div><div class="proposal-detail"><h3>選んだ理由</h3><p>${esc(r.reason)}</p><h3>確認する前提</h3><p>${esc(r.watch)}</p><p class="muted">2027暦年EPS ${r.eps.map(num).join('〜')}円 × 通常PER ${r.per.map(num).join('〜')}倍。比較価値はそれぞれの中央から計算。</p><a class="action" href="#company/${esc(r.code)}">会社の詳細</a></div></details>`).join('')}</div><details class="proposal-changes"><summary>前の案からの変更</summary><p>${esc(p.changeReason)}</p><div class="proposal-change-list">${all.map(r=>`<div><b>${esc(r.name)} <span class="proposal-code">(${esc(r.code)})</span></b><strong>${num(r.previous)}％ → ${num(r.weight)}％</strong><p>${esc(r.change)}</p></div>`).join('')}<div><b>現金</b><strong>${num(p.previousCashWeight)}％ → ${num(p.cashWeight)}％</strong><p>現値で評価余地のある候補へ5ポイントを配分。</p></div></div></details><details class="proposal-changes"><summary>この案の前提と注意点</summary><ul>${p.cautions.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details><p class="muted">価格と評価は作成時点の記録です。最新の比較は <a href="#ranking/candidates">Buy 50</a> へ。株価更新だけで配分案を変更することはありません。</p></section>`;
 }
+function allocationReviewHTML(p){
+ if(!validPortfolioProposal(p)||p.schema!==2)return '';
+ const data=currentCandidateData(),byCode=new Map(data.rows.map(row=>[row.code,row]));
+ const items=[...p.rows,...p.alternatives];
+ const lines=items.map(r=>{
+  const current=byCode.get(r.code);
+  const rank=!data.available?'価格確認待ち':!current?'対象外':current.rank==null?'算定保留':current.rank+'位';
+  return `<a href="#company/${esc(r.code)}"><span>${esc(r.name)}</span><b>${rank}</b><small>${current?.rank!=null?boardMoney(current.quote.close,'JPY'):'—'}</small></a>`;
+ }).join('');
+ return `<section class="allocation-review"><b>配分案 · ${esc(p.asOf)}</b>
+ <p>${esc(p.reviewNote||'配分の見直しは週次。下の順位は同期したデータで再計算します。')}</p>
+ <details><summary>候補の現在地 · Buy 50 ${data.available?esc(data.date)+' 終値':'価格確認待ち'}</summary>
+ ${lines}<p>次点を含む全候補。対象外は企業上位50位と同点の範囲外です。以下の配分案の株価・順位は作成時点の記録です。</p></details></section>`;
+}
 function portfolioProposalPage(){
- app.innerHTML=title('PORTFOLIO','セクター別の配分案','配分を確認し、各枠の推奨候補から銘柄を選びます。')+portfolioProposalHTML(D.portfolioProposal);
+ app.innerHTML=title('PORTFOLIO','セクター別の配分案','各枠から1社を選ぶ研究用の案です。')+allocationReviewHTML(D.portfolioProposal)+portfolioProposalHTML(D.portfolioProposal);
  app.querySelector('[data-proposal-sync]')?.addEventListener('click',syncWorkspace);
  bindPortfolioChart(D.portfolioProposal);
 }
@@ -718,6 +796,10 @@ function refreshMarketBriefing(){
  const key=el=>el.classList.contains('brief-full')?'brief-full':el.dataset.topic||el.querySelector('summary')?.textContent;
  const panels=new Set(Array.from(box.querySelectorAll('details[open]'),key));
  next.querySelectorAll('details').forEach(el=>{if(panels.has(key(el)))el.open=true;});
+ if(box.querySelector('.brief-full[open]')&&!box.querySelector('.market-briefing-section:not([open])')){
+  next.querySelectorAll('.market-briefing-section').forEach(el=>el.open=true);
+ }
+ updateBriefCover(next);
  updateBriefToggle(next);
  if(box.isEqualNode(next))return true;
 
@@ -820,7 +902,7 @@ document.getElementById('workspace-theme').onclick=()=>setAppearance(effectiveAp
 frameHost.className='workspace-frame-host';frameHost.removeAttribute('style');
 sections.notebook=sections.notebook.filter(([id])=>!['inv:vSet','inv:vImport'].includes(id));
 const defaultSections=JSON.parse(JSON.stringify(sections));
-const defaultAreaLabels={today:'Today',ranking:'Ranking',discover:'Search',notebook:'Note',review:'Review'};
+const defaultAreaLabels={today:'Today',ranking:'Ranking',discover:'Search',stocks:'銘柄一覧',notebook:'Note',review:'Review'};
 const tabSettingsKey='invnote-workspace-tabs-v1';
 let tabSettings={};
 try{const value=JSON.parse(localStorage.getItem(tabSettingsKey)||'{}');if(value&&typeof value==='object'&&!Array.isArray(value))tabSettings=value;}catch{}
@@ -843,11 +925,11 @@ function applyTabSettings(){
 }
 function renderTabSettings(){
  const row=(key,label)=>{const value=tabOption(key,label);return `<div class="workspace-tab-row"><label><input type="checkbox" data-tab-visible="${esc(key)}" ${value.hidden?'':'checked'}> 表示</label><label class="workspace-tab-name">${esc(label)}<input aria-label="${esc(label)}の表示名" data-tab-name="${esc(key)}" value="${esc(value.label)}" maxlength="30"></label></div>`;};
- const panel=document.createElement('section');panel.className='workspace-setting';panel.innerHTML='<h2>タブの名前・表示</h2><p class="muted">下のメニューと各画面の上のタブを変更できます。この端末に保存します。非表示にしても記録は消えません。</p><form id="workspace-tab-form"><details open><summary>下のメニュー</summary>'+Object.entries(defaultAreaLabels).map(([area,label])=>row(area,label)).join('')+'</details>'+Object.entries(defaultSections).map(([area,items])=>`<details><summary>${esc(tabOption(area,defaultAreaLabels[area]).label)} の上のタブ</summary>${items.map(([id,label])=>row(area+'/'+id,label)).join('')}</details>`).join('')+'<p id="workspace-tab-result" role="status"></p><div class="workspace-setting-actions"><button class="action primary" type="submit">タブ設定を保存</button><button class="action" type="button" id="workspace-tab-reset">標準に戻す</button></div></form>';app.append(panel);
+ const panel=document.createElement('section');panel.className='workspace-setting';panel.innerHTML='<h2>タブの名前・表示</h2><p class="muted">下のメニューと各画面の上のタブを変更できます。この端末に保存します。非表示にしても記録は消えません。</p><form id="workspace-tab-form"><details open><summary>下のメニュー</summary>'+Object.entries(defaultAreaLabels).map(([area,label])=>row(area,label)).join('')+'</details>'+Object.entries(defaultSections).filter(([area])=>area!=='stocks').map(([area,items])=>`<details><summary>${esc(tabOption(area,defaultAreaLabels[area]).label)} の上のタブ</summary>${items.map(([id,label])=>row(area+'/'+id,label)).join('')}</details>`).join('')+'<p id="workspace-tab-result" role="status"></p><div class="workspace-setting-actions"><button class="action primary" type="submit">タブ設定を保存</button><button class="action" type="button" id="workspace-tab-reset">標準に戻す</button></div></form>';app.append(panel);
  panel.querySelector('form').onsubmit=e=>{
   e.preventDefault();const next={};panel.querySelectorAll('[data-tab-name]').forEach(input=>{const key=input.dataset.tabName;next[key]={label:input.value.trim().slice(0,30),hidden:!Array.from(panel.querySelectorAll('[data-tab-visible]')).find(el=>el.dataset.tabVisible===key).checked};});
   const result=panel.querySelector('#workspace-tab-result');
-  if(Object.keys(defaultAreaLabels).every(key=>next[key].hidden)||Object.entries(defaultSections).some(([area,items])=>items.every(([id])=>next[area+'/'+id].hidden))){result.textContent='下のメニューと各画面のタブは、それぞれ1つ以上表示してください。';return;}
+  if(Object.keys(defaultAreaLabels).every(key=>next[key].hidden)||Object.entries(defaultSections).some(([area,items])=>area!=='stocks'&&items.every(([id])=>next[area+'/'+id].hidden))){result.textContent='下のメニューと各画面のタブは、それぞれ1つ以上表示してください。';return;}
   try{localStorage.setItem(tabSettingsKey,JSON.stringify(next));tabSettings=next;applyTabSettings();result.textContent='タブ設定を保存しました。';}catch{result.textContent='保存できませんでした。';}
  };
  panel.querySelector('#workspace-tab-reset').onclick=()=>{try{localStorage.removeItem(tabSettingsKey);tabSettings={};applyTabSettings();route();}catch{panel.querySelector('#workspace-tab-result').textContent='保存できませんでした。';}};
@@ -869,7 +951,8 @@ function swipeFeature(direction){
  // Review contains wide tables and dense records. Horizontal finger drift must
  // not move to another review tab; use the visible tab buttons explicitly.
  if(area==='review')return;
- const index=Math.max(0,list.findIndex(([id])=>id===sub)),next=index+direction;
+ const active=area==='ranking'&&sub==='method-ranking'?(location.hash.split('/')[2]||'cand'):sub;
+ const index=Math.max(0,list.findIndex(([id])=>id===active)),next=index+direction;
  if(next>=0&&next<list.length)location.hash=(area||'today')+'/'+list[next][0];
 }
 window.addEventListener('message',e=>{if(e.origin===location.origin&&Object.values(frames).some(f=>e.source===f.contentWindow&&!f.hidden)&&e.data?.type==='workspace:swipe'&&[-1,1].includes(e.data.direction))swipeFeature(e.data.direction);});
@@ -1336,6 +1419,12 @@ async function renderMarketRisk(){
  catch{if(el.isConnected)renderTodaySpeed(null);if(el.isConnected)el.innerHTML='<h2>下落速度 · 取得待ち</h2><p>補助情報を取得できませんでした。3点スコアとは別に確認が必要です。</p>';}
 }
 
+function updateBriefCover(box){
+ const cover=box.querySelector('.brief-cover'),full=box.querySelector('.brief-full');
+ if(!cover||!full)return;
+ cover.setAttribute('aria-expanded',String(full.open));
+ cover.querySelector('.brief-hint').textContent=full.open?'タップで要約に戻る':'タップで全文を読む';
+}
 function updateBriefToggle(box){
  const button=box.querySelector('[data-brief-toggle]');
  if(!button)return;
@@ -1362,10 +1451,12 @@ function todayBreadth(d){
  <footer><div><small>騰落率の中央値</small><strong>${median}</strong></div><div><small>売買代金 / 20日平均</small><strong>${value}</strong></div></footer>`;
 }
 async function renderNewsMacro(){
+ const creditFeed=()=>fetch('screener/data/credit-alerts.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
  const el=document.getElementById('news-macro')||document.getElementById('news-market-alerts');if(!el)return;
  const fmt=v=>{const d=new Date(v);return Number.isFinite(+d)?new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(d):'未取得';};
+ const alertRequest=creditFeed();
  try{
-  const [data,engine,configModule,extra,alertFeed,marginFeed,japanFeed]=await Promise.all([fetch('screener/data/macro.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json();}),import('./screener/macro-engine.js?v=2.18'),import('./screener/macro-config.js?v=2.18'),fetch('screener/data/credit-monitor.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json();}).catch(()=>null),fetch('screener/data/credit-alerts.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json();}).catch(()=>null),fetch('screener/data/margin-monitor.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json();}).catch(()=>null),fetch('screener/data/japan-market.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json();}).catch(()=>null)]);
+  const [data,engine,configModule,extra,alertFeed,marginFeed,japanFeed]=await Promise.all([fetch('screener/data/macro.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json();}),import('./screener/macro-engine.js?v=2.18'),import('./screener/macro-config.js?v=2.18'),fetch('screener/data/credit-monitor.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json();}).catch(()=>null),alertRequest,fetch('screener/data/margin-monitor.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json();}).catch(()=>null),fetch('screener/data/japan-market.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json();}).catch(()=>null)]);
   const breadth=el.id==='news-macro'&&document.getElementById('today-breadth');
   if(el.isConnected&&breadth)breadth.innerHTML=todayBreadth(japanFeed);
   marketArrival={updated:data.generated_at,received:Date.now(),partial:!extra||!alertFeed||!marginFeed||!japanFeed||(data.items||[]).some(x=>x.status!=='fresh'),stale:!Number.isFinite(Date.parse(data.generated_at))||Date.now()-Date.parse(data.generated_at)>36*3600000};renderFreshness();
@@ -1385,7 +1476,7 @@ async function renderNewsMacro(){
    if(el.id==='news-market-alerts'){el.innerHTML=pulseScoreAlertHTML(score,alertFeed);return;}
    el.innerHTML=`${pulseScoreAlertHTML(score,alertFeed)}<div class="pulse-header"><strong>Market Pulse</strong><span>DAILY DIGEST · 毎朝更新</span></div>${pulseScoreHeadlineHTML(score,metrics,signals,alertFeed)}${japanMarketHTML(japanFeed)}${marginPressureHTML(marginFeed)}${portfolioImpactHTML(personalPositions,notes,ratings,positionMeta)}${pulseConfirmationHTML(score.confirmation,alertFeed)}<section class="pulse-details"><h3>指標・判定の詳細</h3><div class="pulse-metrics" aria-label="主要な市場指標">${metrics.map((x,i)=>`<div><span>${esc(x.label)}</span><strong class="pulse-signal is-${signals[i].color}" title="${esc(signals[i].reason)}">${signals[i].label}</strong><b>${esc(x.value)}${x.value==='—'?'':`<small>${esc(x.unit)}</small>`}</b><em>${esc(x.date)}${x.saved?' · 保存値':''}${x.change===null?'':` · <i class="${x.change>0?'is-wider':x.change<0?'is-narrower':''}">1か月 ${x.change>0?'+':''}${x.change.toFixed(2)}%pt</i>`}</em></div>`).join('')}</div><p class="pulse-legend">緑＝基準内 ／ 黄＝注意 ／ 赤＝警戒 ／ 灰＝未判定。HY・BBBの色は水準のみ。上昇速度は下欄で別判定します。値は国債に対する上乗せ幅（社債利回りではありません）。</p>${pulseScoreHTML(score)}${pulseVixMacdHTML(data.items,speed,context,Date.now(),late)}<div class="pulse-curve"><span>米国イールドカーブ</span><b>${esc(curve.label)}</b><small>${esc(curve.detail)}</small></div>${pulseCreditHTML(context,extra)}${pulseResearchHTML()}<details class="news-story"><summary><span class="news-category">判定の背景</span><span class="news-headline">指標ごとの基準と更新日</span><span class="news-expand">＋</span></summary><div class="news-body"><p>金利・信用スプレッド（企業の資金調達への警戒）・VIX（相場への不安の目安）などを、決めた条件で自動分類しています。社債スプレッドは拡大が警戒、縮小が改善の方向です。個別信号は今回の暫定監視基準で、公式な危機判定や検証済み売買ルールではありません。HY：3%未満緑／3〜5%未満黄／5%以上赤、BBB：1.5%未満緑／1.5〜2.5%未満黄／2.5%以上赤。</p><h4>警戒スコアの加点条件（合計3点）</h4><ul><li><b>HY：最大1点</b><br>水準が3%以上で＋0.5点。<br><b>速度：1か月前より＋0.50ポイント以上で＋0.5点。</b></li><li><b>BBB：最大1点</b><br>水準が1.5%以上で＋0.5点。<br><b>速度：1か月前より＋0.20ポイント以上で＋0.5点。</b></li><li><b>銀行：最大1点</b>。KBE・KREの悪い方を採用します。</li></ul><p><b>速度＝現在のスプレッド − 約1か月前のスプレッド。</b>当日だけの上昇幅や、何％増えたかという変化率ではありません。<br>例：HYが2.70%→3.20%なら＋0.50ポイントで、速度に＋0.5点。BBBが0.90%→1.10%なら＋0.20ポイントで、速度に＋0.5点。</p><p>水準と速度の両方を満たすと、その指標は1点です。合計1.5点以上で早期警戒します。水準色は速度で変更しません。欠測は採点を保留し、前回確定値があれば現在値と区別して示します。</p><h4>その他の指標の色分け</h4><p>VIX：20未満緑／20〜30未満黄／30以上赤。米2年・10年金利：1か月上昇+0.25/+0.50%ptで黄/赤。銀行株（KBE・KRE各々）：1か月−5/−10%以下、または銀行株下落かつS&P500比−3/−7%pt以下で黄/赤。逆イールドは黄。緑も買い信号や安全保証ではありません。金利・VIXは加点せず、補助情報として表示します。カーブ分類は1か月の2年・10年金利の共通日比較です。今日や明日の株価を予言する表示ではありません。</p><p>最終取得処理：${esc(fmt(data.generated_at))} 日本時間 · 毎朝7時</p><p>日次指標：${esc(dates[0]||'未取得')}〜${esc(dates.at(-1)||'未取得')}<br>月次統計：${esc([...new Set(monthly)].join(' / ')||'未取得')}</p><p>${late?'取得処理が古いため、直近の変動を反映していない可能性があります。':''}${bad.length?esc(bad.map(x=>x.name).join('・'))+'は未取得または保存値です。':''}</p><small>取得可能な指標による暫定判定。発表直後のニュース、企業利益、日本市場全体の需給は別途調査します。灰は安全の意味ではありません。</small><p><a href="#review/scr:macro">指標と判定根拠</a> · <a href="#review/history">月次分類の履歴</a></p></div></details></section>`;
 
-  }catch{if(el.isConnected&&el.id==='news-macro'&&typeof renderTodayCredit==='function')renderTodayCredit(null);
+  }catch{const savedFeed=await alertRequest;if(el.isConnected&&el.id==='news-macro'&&typeof renderTodayCredit==='function')renderTodayCredit(null,savedFeed);
   const box=el.id==='news-macro'&&document.getElementById('today-breadth');if(el.isConnected&&box&& !box.querySelector?.('header'))box.innerHTML=todayBreadth(null);marketArrival={...marketArrival,failed:true};renderFreshness();if(el.isConnected)el.innerHTML='<p class="muted">市場環境を取得できません。自動判定は未確認です。</p>';}
 }
 
@@ -1399,8 +1490,9 @@ function kiyoharaEvidenceText(b){
  const yes=v=>v===true?'あり':v===false?'なし':'不明';
  return `追加評価：${b.label} ／ 実行 ${yes(b.executed)}・株数純減 ${yes(b.shrunk)}${b.shareChangePct==null?'':'（前年比 '+b.shareChangePct.toFixed(3)+'%）'} ／ ${b.fyEnd||'—'}期・開示 ${b.disclosed||'—'}・判定基準 ${b.asof}。年次CFで判定、買付枠の発表ではありません。`;
 }
-const methodRankingFeeds={cand:'candidates',reb:'rebound',cs:'canslim'};
 
+
+const methodRankingFeeds={cand:'candidates',reb:'rebound',cs:'canslim'};
 function fullMethodRanking(group,feed){
  const summary={...group,summaryOnly:true};
  if(!Array.isArray(feed?.items)||!/^\d{4}-\d{2}-\d{2}$/.test(feed.priceDate||''))return summary;
@@ -1443,10 +1535,7 @@ function methodScreenGroupHTML(g){
  const metricLabel=route==='cs'?'Score':route==='cand'?'NC':'Stage';
  return `<section class="method-ranking-group"><div class="method-caption method-date-line"><span>${route==='reb'?'進行順':'機械抽出'} · ${g.rows.length}件${g.summaryOnly?' · 保存分のみ':''}</span>${methodDates(g.screenDate,g.priceDate,false,g.summaryOnly)}</div>${g.marketWarning?`<p class="method-caption">株価基準 ${esc(g.priceDate)} · ${esc(g.marketWarning)}</p>`:''}<details class="ranking-options"><summary>Details <small>基準日・条件</small></summary><p>${esc(label)} · ${esc(g.priceDate)} 終値基準</p><p>${esc(kind)}</p><p>${esc(g.rule)}</p>${g.summaryOnly?'<p>全件のデータを取得できなかったため、保存分を表示しています。</p>':''}</details><div class="purchase-list-heading"><span>Rank · Company</span><span>${metricLabel}</span></div>${g.rows.map((x,i)=>methodRankingRow(x,i,x.metric,`<p>${x.previousRank==null?'比較開始':x.previousRank===i+1?'→ 据置':x.previousRank>i+1?'↑ '+(x.previousRank-i-1):'↓ '+(i+1-x.previousRank)} · 前回 ${esc(g.previousDate||'比較開始')}</p><p>${esc(x.detail)}</p>${notes[x.code]?`<button class="open" data-company="${esc(x.code)}">会社の調査を読む</button>`:''}<p><a href="#discover/scr:${route}">一覧と抽出条件を見る</a></p>`)).join('')||'<p class="empty">現在の候補はありません。</p>'}</section>`;
 }
-async function renderMethodRankings(){
- const el=document.getElementById('method-rankings');if(!el)return;
- const selected=['cand','reb','cs'].includes(el.dataset.method)?el.dataset.method:'cand';
- const privateRank=D.kiyoharaRanking;
+async function loadMethodInputs(){
  const load=async name=>{
   try{
    const response=await fetch('screener/data/'+name+'.json',{cache:'no-store'});
@@ -1456,6 +1545,13 @@ async function renderMethodRankings(){
  const [feed,ranking,rebound,canslim]=await Promise.all([
   load(methodRankingFeeds.cand),load('method-rankings'),load(methodRankingFeeds.reb),load(methodRankingFeeds.cs)
  ]);
+ return {feed,ranking,rebound,canslim};
+}
+async function renderMethodRankings(){
+ const el=document.getElementById('method-rankings');if(!el)return;
+ const selected=['cand','reb','cs'].includes(el.dataset.method)?el.dataset.method:'cand';
+ const privateRank=D.kiyoharaRanking;
+ const {feed,ranking,rebound,canslim}=await loadMethodInputs();
  if(!el.isConnected)return;
  const bt=feed?.buybackBacktest,stats=bt?.rows?.buyback_and_shrink;
  const evidenceHTML=stats?`<div class="card"><b>清原式＋実行・純減：過去のプラス割合 ${stats.positive_pct.toFixed(2)}% ／ 半年平均利益率 +${stats.mean_pct.toFixed(2)}%</b><p>追加群 ${stats.evaluated}件。追加なし：プラス ${bt.rows.baseline.positive_pct.toFixed(2)}% ／ 平均 +${bt.rows.baseline.mean_pct.toFixed(2)}%。往復費用0.5%後。</p><p>${esc(bt.note)}</p></div>`:'';
@@ -1557,6 +1653,14 @@ function operationsStatusHTML(){
 document.addEventListener('click',e=>{
  const jump=e.target.closest?.('[data-overview]');
  if(jump){document.getElementById(jump.dataset.overview)?.scrollIntoView({block:'start'});return;}
+ const cover=e.target.closest?.('.brief-cover');
+ if(cover||e.target.id==='market-briefing'){
+  const panel=e.target.closest('#market-briefing'),full=panel.querySelector('.brief-full');
+  if(!full||window.getSelection()?.type==='Range')return;
+  full.open=!full.open;
+  panel.querySelectorAll('.market-briefing-section').forEach(el=>el.open=full.open);
+  updateBriefCover(panel);updateBriefToggle(panel);return;
+ }
  const button=e.target.closest?.('[data-brief-toggle]');
  if(!button)return;
  const box=button.closest('#market-briefing');
@@ -1564,7 +1668,11 @@ document.addEventListener('click',e=>{
  box.querySelectorAll('.market-briefing-section').forEach(el=>el.open=open);
  updateBriefToggle(box);
 });
+document.addEventListener('keydown',e=>{
+ if(e.target.matches?.('.brief-cover')&&['Enter',' '].includes(e.key)){e.preventDefault();if(!e.repeat)e.target.click();}
+});
 document.addEventListener('toggle',e=>{
+ if(e.target.matches?.('.brief-full'))updateBriefCover(e.target.parentElement);
  if(e.target.matches?.('.market-briefing-section'))updateBriefToggle(e.target.parentElement);
 },true);
 
@@ -1586,8 +1694,14 @@ function renderTodayCredit(score,feed,curve,r,late,now=Date.now()){
  if(!el||!rates)return;
  const valid=score?.complete&&!late&&Number.isFinite(score.score);
  const jump=document.getElementById('jump-risk');
- if(jump){jump.textContent=valid?(score.warning?'警戒 ':'')+score.score+' / 3':score?.warning?'一部警戒':'更新待ち';jump.classList.toggle('warn',!!score?.warning);}
- const saved=score&&feed?.model===score.model&&feed.lastConfirmed?.complete?feed.lastConfirmed:null;
+ const model=score?.model||'credit-bank-v3';
+ const saved=feed?.model===model&&feed?.lastConfirmed?.complete&&(!feed.lastConfirmed.model||feed.lastConfirmed.model===model)?feed.lastConfirmed:null;
+ const previous=!valid&&Number.isFinite(saved?.score)&&saved.score>=0&&saved.score<=3&&Number.isInteger(saved.score*2);
+ const value=valid?score.score:previous?saved.score:null;
+ if(jump){
+  jump.textContent=valid?(score.warning?'警戒 ':'')+value+' / 3':previous?'前回 '+value+' / 3':score?.warning?'一部警戒':'未判定';
+  jump.classList.toggle('warn',!!score?.warning);jump.classList.toggle('previous',previous);
+ }
  const evt=feed?.events?.at(-1),age=now-Date.parse(feed?.generated_at);
  const matched=valid&&feed?.model===score.model&&age>=0&&age<=36*3600000&&feed.current?.score===score.score&&
   evt?.snapshot?.model===score.model&&evt.snapshot.score===score.score&&evt.before?.model===score.model&&evt.before.complete&&
@@ -1598,10 +1712,12 @@ function renderTodayCredit(score,feed,curve,r,late,now=Date.now()){
  const delta=matched?'前回の変化 '+date+'　'+evt.before.score+(rising?' ↗ ':' ↘ ')+score.score+(rising?' 上昇':' 低下'):'変化の比較は未確認';
  if(jump&&matched&&now-Date.parse(evt.confirmedAt)<7*86400000)jump.textContent+=(rising?' ↑':' ↓');
  const missing=score?.parts?.filter(x=>!x.known).map(x=>x.id==='BANK'?'米銀行株':x.label).join('・');
- const last=Number.isFinite(saved?.score)&&dates.length?'前回確定 '+saved.score+' / 3（観測 '+dates[0]+'〜'+dates.at(-1)+'）':'前回確定値なし';
- const bars=Array.from({length:6},(_,i)=>`<i class="${valid&&i<score.score*2?'on':''}"></i>`).join('');
- el.innerHTML=`<div class="credit-level ${score?.warning?'warn':''}"><div><b>資金調達の不安</b><strong>${valid?score.score+' / 3':'更新待ち'}</strong></div><div class="credit-scale" aria-hidden="true">${bars}</div><span>${esc(valid?score.label:score?.warning?'一部未判定・確認分で早期警戒':'現在の判定は保留')} · 1.5点から早期警戒</span></div>
- <small>${esc(valid?delta:(missing?missing+'のデータ待ち · ':'')+last)}</small>`;
+ const stampText=dates.length?'観測 '+dates[0]+(dates[0]!==dates.at(-1)?'〜'+dates.at(-1):''):'観測日不明';
+ const wait=missing?missing+'のデータ待ち':late?'最新データ待ち':'取得未完了';
+ const bars=Array.from({length:6},(_,i)=>`<i class="${value!==null&&i<value*2?'on':''}"></i>`).join('');
+ const label=valid?score.label:score?.warning?'一部未判定・確認分で早期警戒':'今回の判定は保留';
+ el.innerHTML=`<div class="credit-level ${previous?'previous':score?.warning?'warn':''}"><div><b>資金調達の不安</b><strong>${previous?'前回 ':''}${value===null?'未判定':value+' / 3'}</strong></div><div class="credit-scale" aria-hidden="true">${bars}</div><span class="${score?.warning?'warn':''}">${esc(label)} · 1.5点から早期警戒</span></div>
+ <small>${esc(valid?delta:(previous?stampText:'前回確定値なし')+' · '+wait)}</small>`;
  const stamp=r?.curve?.to;
  rates.innerHTML=`<div><b>米金利</b> <span>${esc(curve?.label||'未取得')}${late?' · 更新待ち':''}</span></div><p>${esc(late?'保存時の解釈 · ':'')}${esc(curveGuide(curve?.label))}</p><small>${esc(stamp||'')} ${esc(curve?.detail||'')}</small>`;
 }
