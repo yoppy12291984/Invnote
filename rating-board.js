@@ -878,6 +878,76 @@ function savedCandidateHTML(saved,match){
  const rows=saved.rows.filter(match);
  return `<section class="purchase-saved" aria-label="前回保存の購入順位"><p><b>前回保存の順位 · 株価 ${esc(saved.date)}</b><br><small>最新価格の確認待ちです。この日付の順位を表示しています。</small></p><div class="purchase-saved-list">${rows.map(r=>`<a href="#company/${esc(r.code)}"><b>${r.rank}位</b><span>${esc(r.name||r.code)}<small> ${esc(r.code)}</small></span><small>${candidateNumber(r.price)}円</small></a>`).join('')||'<p>この条件に該当する保存順位はありません。</p>'}</div></section>`;
 }
+// Group only rows already ranked by Buy 50. The first demand tag gives one
+// placement per company, while the exclusion checks every tag, including mixed businesses.
+function candidateSectorData(rows,hideDigital){
+ const buckets=new Map(),unknown=[];
+ let excluded=0;
+ for(const row of rows){
+  if(row.rank==null)continue;
+  const profile=candidateDemand(row.code);
+  if(!profile){unknown.push(row);continue;}
+  if(hideDigital&&profile.groups.includes('digital')){excluded++;continue;}
+  const id=profile.groups[0];
+  if(!buckets.has(id))buckets.set(id,[]);
+  buckets.get(id).push(row);
+ }
+ // Both current and saved inputs are sorted by unrounded overall rank.
+ // Map insertion order therefore also orders sectors by their first company.
+ const tied=(items,key)=>{
+  let rank=0;
+  return items.map((item,i)=>{
+   if(!i||key(item)!==key(items[i-1]))rank=i+1;
+   return {...item,sectorRank:rank};
+  });
+ };
+ const groups=Array.from(buckets,([id,members])=>({id,label:candidateDemandGroups[id],members:tied(members,r=>r.rank)}));
+ return {groups:tied(groups,g=>g.members[0].rank),unknown,excluded,count:groups.reduce((sum,g)=>sum+g.members.length,0)};
+}
+const candidateSectorView={hideDigital:true,query:'',open:new Set()};
+function candidateSectorsPage(){
+ const data=currentCandidateData(),saved=data.available?null:savedCandidateSnapshot();
+ const rows=saved?saved.rows:data.ranked,day=rankDay(saved?saved.date:data.available?data.date:null);
+ const view=candidateSectorView;
+ const value=r=>saved?candidateNumber(r.price)+'円':Number.isFinite(r.normalUpside)?(r.normalUpside>0?'+':'')+(100*r.normalUpside).toFixed(1)+'%':'—';
+ const company=r=>`<a class="sector-stock" href="#company/${esc(r.code)}"><b>${r.sectorRank?r.sectorRank+'位':'—'}</b><span>${esc(r.name||r.code)}<small>${esc(r.code)} · 全体${r.rank}位</small></span><strong>${esc(value(r))}</strong></a>`;
+ app.innerHTML=`<section class="sector-board">
+ <div class="sector-head"><h1>セクターランキング</h1><small>${day?(saved?'保存分 ':'')+day+' 終値':'終値 更新待ち'}</small></div>
+ ${saved?'<p class="purchase-warning">最新の終値を確認中です。前回保存の順位と終値を表示しています。</p>':''}
+ <label class="sector-switch"><input id="sector-exclude" type="checkbox" ${view.hideDigital?'checked':''}>AI・DC・半導体を除く</label>
+ <input type="search" id="sector-query" aria-label="分野・会社名・コードで検索" placeholder="分野・会社名・コードで検索" value="${esc(view.query)}">
+ <p id="sector-count" role="status"></p>
+ <div class="sector-guide"><span>首位の全体順位順 · タップで内訳</span><span>${saved?'終値':'中心価値まで'}</span></div>
+ <div id="sector-list"></div>
+ <details class="sector-note"><summary>順位と分類の見方</summary>
+ <p>Buy 50の順位が付いた銘柄を、最初に登録された事業・需要の分類に1社1回だけ掲載。分野は首位銘柄の全体順位順で、分野全体の騰落率や平均点を示すものではありません。</p>
+ <p>除外時は副分類も含めてAI・DC・半導体のタグを確認します。タグがない企業にも関連事業があり得ます。分類未確認は別枠です。分野内順位は除外条件を反映し、検索では変わりません。同順位は同じ扱いです。</p>
+ <a href="#ranking/candidates">Buy 50 で全体順位と算定根拠を見る →</a></details></section>`;
+ const list=document.getElementById('sector-list');
+ function render(){
+  const result=candidateSectorData(rows,view.hideDigital);
+  const q=view.query.normalize('NFKC').trim().toLowerCase();
+  const matches=r=>candidateDemandMatches(r,q,'all');
+  const groups=result.groups.filter(g=>g.members.some(matches));
+  const unknown=result.unknown.filter(matches);
+  document.getElementById('sector-count').textContent=`${groups.length}分野 · ${groups.reduce((n,g)=>n+g.members.filter(matches).length,0)}社${result.unknown.length?'　未分類 '+unknown.length+'社':''}${result.excluded?'　除外 '+result.excluded+'社':''}${!saved&&data.pending.length?'　算定待ち '+data.pending.length+'社':''}`;
+  list.innerHTML=groups.map(g=>{
+   const members=g.members.filter(matches),first=members[0];
+   return `<details class="sector-group" data-sector="${g.id}" ${q||view.open.has(g.id)?'open':''}>
+    <summary><span class="sector-place">${g.sectorRank}位</span><span class="sector-label">${esc(g.label)} <small>${q?members.length+'/':''}${g.members.length}社</small></span><span class="sector-arrow" aria-hidden="true">⌄</span>
+    <span class="sector-leader">${esc(first.name||first.code)} <small>全体${first.rank}位</small></span><strong>${esc(value(first))}</strong></summary>
+    ${members.map(company).join('')}</details>`;
+  }).join('')+(!groups.length?`<p class="empty">${!rows.length?'順位データを確認できません。Buy 50 の更新状況をご確認ください。':q?'一致する分野・銘柄はありません。':'表示できる分類済み銘柄がありません。'}</p>`:'')+
+   (unknown.length?`<details class="sector-note" ${q?'open':''}><summary>分類未確認 ${unknown.length}社</summary><p>AI関連かどうかも未確認のため、分野別の集計から外しています。</p>${unknown.map(company).join('')}</details>`:'');
+  if(!q)for(const el of list.querySelectorAll('details[data-sector]'))el.ontoggle=()=>{
+   if(el.isConnected)el.open?view.open.add(el.dataset.sector):view.open.delete(el.dataset.sector);
+  };
+ }
+ document.getElementById('sector-exclude').onchange=e=>{view.hideDigital=e.target.checked;render();};
+ document.getElementById('sector-query').oninput=e=>{view.query=e.target.value;render();};
+ render();
+}
+
 function rankedCandidatesPage(){
  const data=currentCandidateData(),saved=!data.available?savedCandidateSnapshot():null;
  const closeDay=rankDay(data.available?data.date:saved?.date);
