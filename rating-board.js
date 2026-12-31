@@ -1319,6 +1319,23 @@ function bindBuy50Dashboard(){
   const trail=Array.from(days,([d,types])=>esc(d.slice(5).replace('-','/'))+' '+types.map(esc).join('・')).join(' → ');
   return `<a class="today-hit" href="https://www.tradingview.com/chart/?symbol=TSE%3A${encodeURIComponent(r.code)}" target="_blank" rel="noopener noreferrer"><span>${priority?'<em>PPP → BUY</em>':''}<small>${esc(r.code)}</small> <b class="alert-company">${esc(r.name)}</b></span><strong>${num(r.close)}円</strong><span class="today-trail">${trail}</span>${longBreak&&r.longResistance?`<span class="today-trail long-tag">長期抵抗線 ${num(r.longResistance.upper)}円 · ${r.longResistance.tests?.length??0}回反落</span>`:''}</a>`;
  }
+ function specialPicks(data){
+  const book=data?.breakFollow;
+  if(book?.version!=='break-2-d10-v1'||book.asOf!==data.asOf||!Array.isArray(book.records))return [];
+  return book.records.filter(r=>r.state==='signal'&&r.signal===data.asOf);
+ }
+ function specialBanner(data){
+  const slot=document.getElementById('today-special');
+  if(!slot)return;
+  const picks=specialPicks(data);
+  if(!picks.length||stale(data)){slot.innerHTML='';return;}
+  const first=picks[0],more=picks.length>1?' ほか'+(picks.length-1)+'社':'';
+  slot.innerHTML='<button type="button" class="special-jump" aria-controls="today-alerts">'+
+    '<svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-dasharray="76 4 29 4"/><path fill="currentColor" d="M23 5 9 23h9l-2 12 15-19h-9z"/></svg>'+
+    '<span><strong>超絶買いアラート</strong><small>'+esc(first.code)+' '+esc(first.name)+more+'</small></span>'+
+    '<span class="special-date">'+esc(data.asOf.slice(5).replace("-","/"))+' 引け<br>詳細 ↓</span></button>';
+  slot.querySelector('button').onclick=()=>document.getElementById('today-alerts')?.scrollIntoView({block:'start'});
+ }
  function breakPanel(data,open){
   if(!data)return '';
   const book=data.breakFollow;
@@ -1326,14 +1343,23 @@ function bindBuy50Dashboard(){
    return '<p class="follow-wait">長期突破の財務判定・10日目の記録は更新待ちです。</p>';
   const rows=book.records,done=rows.filter(r=>r.state==='closed'&&Number.isFinite(r.mark?.pnl)),
    tracking=rows.filter(r=>r.state==='tracking'),missing=rows.filter(r=>r.state==='unassessed'||r.missing),
-   buy=rows.filter(r=>r.signal===data.asOf&&r.state==='signal'),
+   buy=specialPicks(data),
    trim=tracking.filter(r=>r.review===data.asOf&&r.trim);
   const pct=n=>Number.isFinite(n)?(n>0?'+':'')+num(n,2)+'%':'—';
   const name=r=>'<b>'+esc(r.code)+' '+esc(r.name)+'</b>';
-  const alert=(r,sell)=>'<article class="follow-alert '+(sell?'reduce':'entry')+'"><div><strong>'+
-    (sell?'10日目 · 半分売却':'長期突破 · 買い候補')+'</strong> '+name(r)+'</div><div>'+
-    (sell?'終値 '+num(r.reviewClose)+'円 ＜ 元の抵抗線 '+num(r.reviewLine,4)+'円<br>'+esc(r.signal)+' 突破 · 翌営業日の寄りで保有分の50%を売却する想定':
-     '抵抗線 '+num(r.upper,4)+'円 → 終値 '+num(r.breakout)+'円 · '+pct(100*(r.breakout/r.upper-1))+'<br>形成 '+num(r.span,0)+'本 · 実績PER '+num(r.facts?.per)+'倍 · 収益性 '+pct(r.facts?.profitability)+'<br>翌営業日の寄りで50%購入、10営業日以内の押しで残り50%')+'</div></article>';
+  const reduce=r=>'<article class="follow-alert reduce"><div><strong>10日目 · 半分売却</strong> '+name(r)+'</div><div>'+
+   '終値 '+num(r.reviewClose)+'円 ＜ 元の抵抗線 '+num(r.reviewLine,4)+'円<br>'+esc(r.signal)+' 突破 · 翌営業日の寄りで保有分の50%を売却する想定</div></article>';
+  const entry=r=>{
+   const facts=r.facts||{},old=stale(data);
+   const measures=[['実績PER',num(facts.per)+'倍'],['営業増益予想',pct(facts.growth)],['営業CF利回り',pct(facts.cashYield)],['収益性',pct(facts.profitability)]];
+   return '<article class="follow-alert entry'+(old?' past':'')+'"><div class="special-tag">'+
+    (old?'前回の買い候補':'⚡ 超絶買いアラート')+'<span>全7条件に合致</span></div>'+
+    '<div class="special-name">'+name(r)+'</div>'+
+    '<div>抵抗線 '+num(r.upper,4)+'円 → 終値 '+num(r.breakout)+'円 <b>'+pct(100*(r.breakout/r.upper-1))+'</b></div>'+
+    '<div>形成 '+num(r.span,0)+'本 · '+esc(r.signal)+' 引け</div>'+
+    '<div class="special-grid">'+measures.map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join('')+'</div>'+
+    '<div class="special-rule">仮想売買 · 翌営業日の寄りで50%、初日から10営業日以内に抵抗線に戻れば残り50%</div></article>';
+  };
   const log=r=>{
    const status=r.state==='closed'?'完了':r.state==='unassessed'?'評価保留':r.day?r.day+'営業日目':'初回購入待ち';
    const bits=['突破 '+esc(r.signal)+' · 抵抗線 '+num(r.upper,4)+'円',r.entryDate?'初回 '+esc(r.entryDate)+' '+num(r.entry)+'円':'',
@@ -1347,7 +1373,7 @@ function bindBuy50Dashboard(){
   };
   const stats=done.length?'60日完了 '+done.length+'件 · '+done.filter(r=>r.mark.pnl>0).length+'勝 · 平均 '+pct(done.reduce((n,r)=>n+r.mark.pnl,0)/done.length):'60日完了 0件';
   return '<section class="follow-panel"><div class="follow-title"><b>長期突破 × 財務</b><span>'+(stale(data)?'前回分 · ':'')+'候補 '+buy.length+'件　半分売却 '+trim.length+'件</span></div>'+
-   trim.map(r=>alert(r,true)).join('')+buy.map(r=>alert(r,false)).join('')+
+   trim.map(reduce).join('')+buy.map(entry).join('')+
    ((book.unknown?.length||missing.length)?'<p>財務未判定 '+(book.unknown?.length||0)+'件 · 追跡データ不足 '+missing.length+'件</p>':'')+
    '<details class="follow-history" '+(open?'open':'')+'><summary>仮想売買の記録 · 追跡中 '+tracking.length+'件 · '+stats+'</summary>'+
    '<p>'+esc(book.since)+' 以降の点灯を記録。実際の保有・発注とは別です。実績PERは正で15倍未満、営業増益予想10%以上、営業CF利回り5%以上、前期純利益÷期末純資産10%以上、形成120本以上、突破幅2%未満。</p>'+
@@ -1357,6 +1383,7 @@ function bindBuy50Dashboard(){
  function drawToday(){
   const box=document.getElementById('today-alerts');if(!box)return;
   const data=latest,expanded=box.querySelector('.other-alerts')?.open,logs=box.querySelector('.follow-history')?.open;
+  specialBanner(data);
   const rows=data?alertRows(data):[],priority=rows.filter(x=>x.priority).length;
   const active=data?.breakFollow?.records?.filter?.(r=>r.trim&&r.review===data.asOf&&r.state==='tracking')||[];
   const count=new Set([...rows.map(x=>x.r.code),...active.map(r=>r.code)]).size;

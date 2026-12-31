@@ -1468,6 +1468,23 @@ main:has(.company-list) .list-help[open]>summary::before{content:"−"}
 #today-alerts .follow-alert strong{display:inline-block;background:#096658;color:white;border-radius:5px;padding:2px 7px;font-size:12px;margin:0 3px 4px 0}
 #today-alerts .follow-alert.reduce{border-color:#c45322}
 #today-alerts .follow-alert.reduce strong{background:#a13916}
+#today-special:empty{display:none}
+#today-special .special-jump{border:1px solid #dea934;box-shadow:0 3px 14px #182f4815;background:linear-gradient(112deg,#102538,#0a4949);display:flex;align-items:center;gap:10px;text-align:left;font:inherit;color:#ffe297;cursor:pointer;width:100%;margin:0 0 12px;padding:13px 15px;border-radius:15px}
+.special-jump svg{flex:none;color:#ffcf52}
+.special-jump strong,.special-jump small{display:block;line-height:1.45;overflow-wrap:anywhere}
+.special-jump strong{font-size:clamp(15px,4.7vw,20px);font-weight:800;letter-spacing:.02em}
+.special-jump small{font-size:13px;color:white;margin-top:2px}
+.special-jump .special-date{margin-left:auto;flex:none;text-align:right;font-size:12px;line-height:1.75;color:#f4f9f9}
+#today-alerts .follow-alert.entry{background:linear-gradient(125deg,#11293d,#07413e);padding:13px;border:1px solid #e5b74c;color:#eaf8f5;border-radius:12px;line-height:1.65}
+#today-alerts .follow-alert.entry.past{background:#394956;border-color:#788995}
+.special-tag{color:#ffda70;display:flex;align-items:center;gap:3px 8px;flex-wrap:wrap;justify-content:space-between;font-weight:800;font-size:15px}
+.special-tag span{font-size:11px;white-space:nowrap;border:1px solid #ffda7080;padding:1px 6px;border-radius:6px}
+.special-name{font-size:17px;color:white;margin:6px 0 2px}
+.special-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#95cdc533;border:1px solid #95cdc533;border-radius:8px;overflow:hidden;margin:9px 0}
+.special-grid span{font-size:11px;background:#102d39;padding:6px 9px;color:#b3d8d7}
+.special-grid b{display:block;font-size:16px;color:#fff;line-height:1.4}
+.special-rule{font-size:12px;color:#d9edea}
+@media(max-width:360px){#today-special .special-jump{padding:10px;gap:6px}.special-jump svg{width:30px}}
 #today-alerts .follow-history{margin-top:6px}
 #today-alerts .follow-history summary{font-size:12px;line-height:1.45;padding:6px 0}
 #today-alerts .follow-log{font-size:12px;padding:8px 0;border-top:1px solid var(--line)}
