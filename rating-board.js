@@ -324,6 +324,7 @@ function allRankingsPage(){
   boardControls('表示形式・検索','data-all-layout',allRanksLayout,[['compact','List'],['cards','Cards']],`<button type="button" id="all-ranks-search-toggle" aria-controls="all-ranks-search-panel" aria-expanded="${allRanksSearchOpen}" aria-pressed="${allRanksSearchOpen}">Search${allRanksQuery.trim()?' ·':''}</button>`)
  ].join('');
  app.innerHTML=`<section class="rb-board" data-rank-metric="${metric}" aria-label="Rank">
+ <div class="us-switch"><strong>日本株・日米欧</strong><a href="#ranking/us">米国株</a></div>
  <div class="rb-toolbar"><div class="rb-controls">${controls}</div>
  <label class="rb-search rb-all-search" id="all-ranks-search-panel" ${allRanksSearchOpen?'':'hidden'}><span>Search</span><input id="all-ranks-search" type="search" placeholder="会社名・コード" value="${esc(allRanksQuery)}" autocomplete="off"></label></div>
  <div class="rb-results-heading rb-all-summary"><div class="rank-dates" id="all-ranks-dates"></div><span>${business?'四季報の銘柄 · 6項目・30点満点':'採点時の株価を含む保存投資評価'} · 同点は同順位</span><span id="all-ranks-count" role="status" aria-live="polite"></span><button type="button" class="action rb-rank-jump" id="all-ranks-last" hidden></button></div>
@@ -1715,3 +1716,129 @@ function bindBuy50Dashboard(){
  }
  root.InvnoteThemeForesight=Object.freeze({render});
 })(globalThis);
+
+;/* US-listed research lives only in the authenticated bundle. No instrument data in this script. */
+const usFilters = {metric:'screen', query:'', sector:'', depth:'', scope:'', scroll:0};
+const usMeasures = {
+ screen:['長期比較','100',r=>r.screen?.score],quality:['株価除外','80',r=>r.screen?.quality],
+ business:['企業評価','30',r=>r.axes?.reduce((a,b)=>a+b,0)],long:['12か月','10',r=>r.long],
+ short:['3か月','10',r=>r.short],gap:['割安度','%',r=>r.values?(r.values[1]/r.price-1)*100:null],
+ depth:['調査度','5',r=>r.depth],date:['最終調査','',r=>Number(r.date.replaceAll('-',''))]
+};
+function usSorted(rows,metric){
+ const value=usMeasures[metric][2];
+ const ranked=rows.map(r=>({r,v:value(r)})).sort((a,b)=>
+  Number(Number.isFinite(b.v))-Number(Number.isFinite(a.v)) || b.v-a.v || a.r.code.localeCompare(b.r.code,'en'));
+ let last,rank;
+ ranked.forEach((a,i)=>{if(!Number.isFinite(a.v))return;
+  if(a.v!==last){last=a.v;rank=i+1;}a.rank=rank;
+ });
+ return ranked;
+}
+function usResearchPage(code){
+ const u=D.usResearch, f=usFilters, money=v=>Number.isFinite(v)?'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'未算定';
+ const star=n=>`<span class="us-stars" aria-label="調査充実度 ${n} / 5">${'★'.repeat(n)}<i>${'☆'.repeat(5-n)}</i></span>`;
+ const signed=n=>(n>=0?'+':'')+n.toFixed(1)+'%';
+ const head='<div class="us-switch"><a href="#stocks">日本株</a><strong>米国株</strong></div>';
+ if(!u?.rows?.length){
+  app.innerHTML=head+'<div class="us-panel"><h2>米国株の調査データを未受信</h2><p>保存済みの研究を同期すると、ランキングと企業別の分析を表示します。</p><button class="action" id="us-sync">研究データを同期</button></div>';
+  app.querySelector('#us-sync').onclick=()=>document.getElementById('workspace-sync')?.click();return;
+ }
+ const rows=u.rows, link=k=>'#ranking/us/'+encodeURIComponent(k);
+ const r=rows.find(x=>x.code===code);
+ const basis=['','財務データ・調査の入口','決算の基本を確認','利益の仕組みを検討','個別の価格評価・反証まで確認','調査時点の判断に必要な確認を完了'];
+ const label=(key,v)=>`<div><small>${esc(key)}</small><b>${esc(v)}</b></div>`;
+ const dateInfo=r=>`最終調査 ${esc(r.date)}　次回決算 ${esc(r.nextDate?r.nextDate+'（米国）':'未確認')}`;
+ if(code){
+  const back='<a class="us-back" href="#ranking/us">← 米国株ランキング</a>';
+  if(!r){app.innerHTML=back+'<p>この銘柄の調査は未登録です。</p>';return;}
+  const s=r.screen, v=r.values, q=r.forecast;
+  const metric=k=>usMeasures[k][2](r), rank=k=>{
+   const pos=usSorted(rows,k).find(x=>x.r===r);
+   return pos?.rank?pos.rank+'位 · '+pos.v+' / '+usMeasures[k][1]:'未採点';
+  };
+  const factors=(titles,points,limits)=>'<div class="us-bars">'+titles.map((title,i)=>
+   `<div><span>${title}</span><meter min="0" max="${limits[i]}" value="${+points[i]}"></meter><b>${+points[i]} / ${limits[i]}</b></div>`).join('')+'</div>';
+  const table=lines=>'<div class="us-table"><table>'+lines.map((line,i)=>'<tr>'+line.map(x=>i?'<td>'+esc(x)+'</td>':'<th>'+esc(x)+'</th>').join('')+'</tr>').join('')+'</table></div>';
+  function prose(text){
+   let result='',grid=[];
+   const flush=()=>{if(grid.length)result+=table(grid);grid=[]};
+   for(const line of text.split('\n')){
+    if(line.startsWith('|')){if(!/^\|[-: |]+$/.test(line))grid.push(line.slice(1,-1).split('|').map(t=>t.trim()));continue;}
+    flush();
+    result+=line.startsWith('### ')?'<h4>'+esc(line.slice(4))+'</h4>':'<p>'+esc(line)+'</p>';
+   }
+   flush();return result;
+  }
+  const num=(n,suffix='')=>Number.isFinite(n)?n.toLocaleString('en-US')+suffix:'—';
+  app.innerHTML=`<section class="us-view">${back}
+   <div class="us-panel"><div class="us-meta">${esc(r.sector)} · ${esc(r.code)} ${star(r.depth)}</div>
+   <h2>${esc(r.name)}</h2><div class="us-meta">${dateInfo(r)}</div>
+   <div class="us-values">${label('参照株価',money(r.price))}${label('適正株価',money(v?.[1]))}${label('基本価値との差',v?signed(metric('gap')):'未算定')}</div>
+   <small>株価基準　${esc(r.priceDate)}</small>
+   ${v?`<div class="us-values">${v.map((n,i)=>label(['弱気','基本','強気'][i],money(n))).join('')}</div><small>${esc(r.method)} · 根拠の確かさ ${esc(r.confidence)}。条件別の現在価値。弱気の $0 は継続利益による評価が困難なケースです。</small>`:''}
+   <p class="us-call">${esc(r.action||'個別の売買判断は未設定')}</p>
+   <div class="us-meta">調査充実度 · ${esc(r.depthDate)}　${basis[r.depth]}</div>
+   <p><b>次の確認　</b>${esc(r.task)}</p></div>
+   <div class="us-panel"><h3>ランキングと採点根拠</h3>
+   <div class="us-values pairs">${label('長期比較',rank('screen'))}${label('企業評価',rank('business'))}${label('3か月',rank('short'))}${label('12か月',rank('long'))}</div>
+   ${r.ratingDate?'<small>投資評価日 '+esc(r.ratingDate)+' · 採点時の株価を含む</small>':''}
+   ${r.axes?'<h4>企業評価 · 株価を除く6項目</h4>'+factors(['現金創出','財務','利益の質','事業の強さ','成長','資本配分'],r.axes,[5,5,5,5,5,5]):''}
+   ${s?.factors?'<h4>長期比較 · 2026-12-30 終値 '+money(s.price)+'</h4>'+factors(['安定性','収益性','成長','財務','価格'],s.factors,[30,20,20,10,20])+'<small>株価除外 '+rank('quality')+'　安定性を3年度で比較した場合 '+esc(s.r3??'—')+'位</small>':'<p>長期比較の対象外　'+esc(s?.hold||'共通の財務比較に未収録')+'</p>'}
+   ${s?.note?'<p>'+esc(s.note)+'</p>':''}</div>
+   ${r.reports.map(([title,body],i)=>`<details class="us-panel" ${i===0?'open':''}><summary>${esc(title)}</summary>${prose(body)}</details>`).join('')}
+   ${s?`<details class="us-panel" ${r.reports.length?'':'open'}><summary>財務推移と倍率</summary>
+   <p>2026-12-30 終値 ${money(s.price)} · 実績PER ${num(s.pe,'倍')} · 株価FCF倍率 ${num(s.pfcf,'倍')}</p>
+   ${table([['期末','売上等','増収率','営業利益率','EPS','FCF率'],...s.period.map((p,i)=>[p+(i===0&&s.ttm?' TTM':''),num(s.rev[i]),num(s.growth?.[i],'%'),num(s.op?.[i],'%'),num(s.eps?.[i]),s.sector==='金融'?'—':num(s.fcf?.[i],'%')])])}
+   <small>売上等は百万ドル、EPSはドル。TTMは直近12か月。欠測や金融のFCF率は —。</small></details>`:''}
+   ${q?`<div class="us-panel"><h3>市場予想 · 初期比較</h3><p>${esc(q.yr)}年${esc(q.month)}月期EPS ${money(q.x)} → 翌期 ${money(q.y)}</p><small>当時の集計 ${esc(q.last)} · 調整値を含む</small></div>`:''}
+   <details class="us-panel"><summary>出典・原資料（${r.links.length}）</summary>${r.links.map(([name,url])=>`<a class="us-source" target="_blank" rel="noopener noreferrer" href="${esc(url)}">${esc(name)} ↗</a>`).join('')}</details>${back}
+  </section>`;return;
+ }
+ const options=(entries,key)=>entries.map(([k,n])=>`<option value="${esc(k)}" ${k===key?'selected':''}>${esc(n)}</option>`).join('');
+ const sectors=[...new Set(rows.map(t=>t.sector))].sort((a,b)=>a.localeCompare(b,'ja'));
+ const n=fn=>rows.filter(fn).length;
+ app.innerHTML=`<section class="us-view">
+  <div class="us-summary">${head}<small>調査版 ${esc(u.asOf)}</small></div>
+  <div class="us-values us-totals">${label('収録',rows.length+'社')}${label('長期比較',n(t=>Number.isFinite(t.screen?.score))+'社')}${label('適正株価',n(t=>t.values)+'社')}</div>
+  <div class="us-controls"><input type="search" id="us-query" placeholder="会社名・コード" aria-label="米国株を検索" value="${esc(f.query)}">
+  <select id="us-metric" aria-label="順位の種類">${options(Object.entries(usMeasures).map(([k,v])=>[k,v[0]+(v[1]&&v[1]!='%'?' / '+v[1]:'')]),f.metric)}</select>
+  </div>
+  <details class="us-filters" ${f.sector||f.depth||f.scope?'open':''}><summary>業種・調査度・対象で絞り込み<span id="us-active"></span></summary><div class="us-controls">
+  <select id="us-sector" aria-label="業種">${options([['','全業種'],...sectors.map(k=>[k,k])],f.sector)}</select>
+  <select id="us-depth" aria-label="調査充実度">${options([['','調査度すべて'],...['5','4','3','2','1'].map(k=>[k,'★ '+k+'　'+n(t=>t.depth==k)+'社'])],f.depth)}</select>
+  <select id="us-scope" aria-label="対象">${options([['','全銘柄'],['fair','適正株価あり'],['missing','未採点・未算定'],['pending','追加調査'],['report','個別記事あり']],f.scope)}</select></div>
+  </details><div class="us-summary"><small id="us-count" role="status"></small><button type="button" id="us-clear">条件を解除</button></div>
+  <details class="us-key"><summary>順位・★の見方と基準日</summary>
+  <p>米国上場の調査対象にはADRを含みます。長期比較は2026-12-30終値と過去の財務による調査優先度。安定性30、収益性20、成長20、財務10、価格20。株価除外は前4項目。企業評価は個別調査6項目の30点。3か月・12か月は採点時の株価込みで、直近の個別分析を優先します。</p>
+  <p>割安度は基本価値÷参照株価−1。データは調査時点で固定。未算定は順位外、絞り込み後も全体順位を維持。長期比較の点数は売買推奨を表しません。</p>
+  <p>${basis.slice(1).map((s,i)=>'★'+(i+1)+' '+s).join('<br>')}</p>
+  <p>★は個別調査の進み具合。旧調査の★は評価当時の記録を利用し、財務更新だけでは引き上げません。追加調査は★4以下。★5でも再点検が必要な場合があります。</p></details>
+  <div id="us-list"></div></section>`;
+ const by=id=>app.querySelector('#us-'+id);
+ function paint(){
+  const [title,max]=usMeasures[f.metric],norm=s=>String(s).normalize('NFKC').toLowerCase().replace(/[\s.・ー-]/g,'');
+  const list=usSorted(rows,f.metric).filter(({r,rank})=>
+   (!f.depth||r.depth==f.depth)&&(!f.sector||r.sector===f.sector)&&
+   (!f.scope||({fair:r.values,missing:!rank,pending:r.depth<5,report:r.reports.length})[f.scope])&&
+   norm([r.name,r.code,r.aliases,r.sector].join(' ')).includes(norm(f.query)));
+  by('count').textContent=title+'順　'+list.length+'社 / 順位あり '+list.filter(t=>t.rank).length+'社';
+  const active=[f.sector,f.depth,f.scope].filter(Boolean).length;
+  by('active').textContent=active?'（'+active+'件適用）':'';
+  by('list').innerHTML=list.map(({r,v,rank})=>{
+   const shown=!rank?'未評価':f.metric==='gap'?signed(v):f.metric==='date'?r.date:v+' / '+max;
+   const why=!rank&&['screen','quality'].includes(f.metric)?r.screen?.hold||'共通比較に未収録':'';
+   const brief=r.values?'基本 '+money(r.values[1])+'（'+signed(usMeasures.gap[2](r))+'）':'適正株価 未算定';
+   return `<a class="us-entry" href="${link(r.code)}"><span class="us-place">${rank??'—'}</span>
+   <span class="us-company"><b>${esc(r.code)}</b> ${star(r.depth)} <span>${esc(r.name)}</span></span>
+   <strong>${esc(shown)}</strong>
+   <small class="us-line">${esc(r.sector)} · ${esc(r.date)}${r.depthDate!==r.date?'　★ '+esc(r.depthDate):''} ${r.ratingDate&&['short','long'].includes(f.metric)?'評価 '+esc(r.ratingDate):''}</small>
+   <small class="us-line">${money(r.price)} · ${brief}</small>
+   ${why||r.action?'<small class="us-line us-why">'+esc([why,r.action].filter(Boolean).join(' · '))+'</small>':''}</a>`;
+  }).join('')||'<p class="empty">条件に合う銘柄はありません。</p>';
+ }
+ for(const k of ['query','metric','scope','depth','sector'])by(k).oninput=e=>{f[k]=e.target.value;f.scroll=0;paint()};
+ by('clear').onclick=()=>{for(const k of ['query','metric','scope','depth','sector'])by(k).value=f[k]=k==='metric'?'screen':'';f.scroll=0;paint()};
+ by('list').onclick=()=>{f.scroll=window.scrollY};paint();
+ if(f.scroll)requestAnimationFrame(()=>{if(location.hash==='#ranking/us')window.scrollTo(0,f.scroll)});
+}

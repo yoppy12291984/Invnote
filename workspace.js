@@ -134,7 +134,7 @@ function stockDirectory(){
  });
  const columns=[['overall','企業'],['buy','Buy 50'],['short','3か月'],['long','12か月']];
  const methods=[['kiyohara','清原・調査'],['cand','清原・抽出'],['reb','逆張り'],['cs','CAN-SLIM']];
- app.innerHTML=`<section class="stock-directory"><div class="directory-tools">
+ app.innerHTML=`<section class="stock-directory"><div class="us-switch"><strong>日本株</strong><a href="#ranking/us">米国株</a></div><div class="directory-tools">
  <input type="search" id="directory-query" placeholder="銘柄名・コードで検索" aria-label="銘柄名・コードで検索" autocomplete="off" value="${esc(directoryQuery)}">
  <select aria-label="表示順">${[['code','コード'],...columns].map(([k,label])=>`<option value="${k}">${label}順</option>`).join('')}</select></div>
  <div class="directory-summary"><strong role="status"></strong><details><summary>順位の見方</summary>
@@ -315,6 +315,25 @@ function syncWorkspace(quiet=false){
 }
 const initialData=JSON.parse(JSON.stringify(D));
 function validBundle(d){
+ if(d?.usResearch!==undefined){
+  const u=d.usResearch, codes=new Set(), day=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s);
+  const scale=(n,max)=>Number.isInteger(n)&&n>0&&n<=max;
+  if(u?.schema!==1||!Array.isArray(u.rows)||!u.rows.length||!day(u.asOf))return false;
+  for(const r of u.rows){
+   if(!r||!(/^[A-Z][A-Z0-9.-]{0,11}$/).test(r.code)||codes.has(r.code)||!scale(r.depth,5)||!day(r.date)||!day(r.depthDate))return false;
+   codes.add(r.code);
+   if(!['name','sector','task','priceDate','aliases'].every(k=>typeof r[k]==='string')||!Number.isFinite(r.price)||r.price<=0)return false;
+   if(![r.links,r.reports].every(v=>Array.isArray(v)&&v.every(p=>Array.isArray(p)&&p.length===2&&p.every(s=>typeof s==='string'))))return false;
+   if(!r.links.every(p=>/^https:\/\/[^\s<>]+$/.test(p[1]))||(r.nextDate!=null&&!day(r.nextDate)))return false;
+   if(r.axes||r.values){
+    if(!Array.isArray(r.axes)||r.axes.length!==6||!r.axes.every(v=>scale(v,5)))return false;
+    if(!Array.isArray(r.values)||r.values.length!==3||!r.values.every((v,i,a)=>Number.isFinite(v)&&v>=0&&(!i||v>=a[i-1])))return false;
+   }
+   if(r.short!=null||r.long!=null){if(!scale(r.short,10)||!scale(r.long,10)||!day(r.ratingDate))return false;}
+   if(r.screen&&(!Array.isArray(r.screen.rev)||!Array.isArray(r.screen.period)||r.screen.k!==r.code))return false;
+   if(r.screen?.score!=null&&(!Number.isFinite(r.screen.score)||r.screen.score<0||r.screen.score>100||!Array.isArray(r.screen.factors)||r.screen.factors.length!==5))return false;
+  }
+ }
  if(d?.portfolioProposal!=null&&!validPortfolioProposal(d.portfolioProposal))return false;
  if(d?.buy50Lab!==undefined){
   const l=d.buy50Lab,arr=a=>Array.isArray(a)&&a.length===5&&a.every(Number.isFinite);
