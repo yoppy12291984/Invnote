@@ -139,7 +139,7 @@ function stockDirectory(){
  <select aria-label="表示順">${[['code','コード'],...columns].map(([k,label])=>`<option value="${k}">${label}順</option>`).join('')}</select></div>
  <div class="directory-summary"><strong role="status"></strong><details><summary>順位の見方</summary>
  <p>企業は四季報全体の30点評価。3か月・12か月は国内の保存投資評価。検索しても全体の順位を表示し、同点は同順位です。各点数と調査日は銘柄をタップして確認できます。</p>
- <p>Buy 50 ${buy.available?esc(buy.date)+' 終値':'価格確認待ち'} · 企業上位50位と同点が対象。保留は算定条件が未確認、— は順位なし。</p>
+ <p>Buy 50 ${buy.available?esc(buy.date)+' 終値':'価格確認待ち'} · 企業点23点以上が対象。保留は算定条件が未確認、— は順位なし。</p>
  <p>手法別は各タブに掲載された順位のみ表示。逆張りは進行順です。未取得や保存分だけの手法は全件比較できません。</p><div id="directory-dates"></div></details></div>
  <div id="directory-rows"></div></section>`;
  const host=document.getElementById('directory-rows'),input=document.getElementById('directory-query');
@@ -344,7 +344,7 @@ function validBundle(d){
    if(!Object.values(v.stocks).every(r=>Array.isArray(r)&&arr(r[2])&&arr(r[3])))return false;
   }
   for(const r of l.runs){
-   if(!r||!['legacy','score','evidence-min3-v1'].includes(r.policy)||typeof r.captured!=='string'||!Number.isInteger(r.age)||!r.results||!/^[a-f0-9]{64}$/.test(r.id))return false;
+   if(!r||!['legacy','score','evidence-min3-v1','score23-evidence-min3-v1'].includes(r.policy)||typeof r.captured!=='string'||!Number.isInteger(r.age)||!r.results||!/^[a-f0-9]{64}$/.test(r.id))return false;
    if(r.members&&!Array.isArray(r.members)||r.curve&&(!Array.isArray(r.curve)||!r.curve.every(p=>Array.isArray(p)&&p.length===2)))return false;
    if(r.members&&!r.members.every(p=>Array.isArray(p)&&Number.isInteger(p[1])&&(p[2]===null||Number.isInteger(p[2]))))return false;
    if(!Object.values(r.results).every(x=>x&&(!r.members||Array.isArray(x.returns)&&r.members.length===x.returns.length)&&(!x.blend||arr(x.blend))))return false;
@@ -721,7 +721,7 @@ function allocationReviewHTML(p){
  return `<section class="allocation-review"><b>配分案 · ${esc(p.asOf)}</b>
  <p>${esc(p.reviewNote||'配分の見直しは週次。下の順位は同期したデータで再計算します。')}</p>
  <details><summary>候補の現在地 · Buy 50 ${data.available?esc(data.date)+' 終値':'価格確認待ち'}</summary>
- ${lines}<p>次点を含む全候補。対象外は企業上位50位と同点の範囲外です。以下の配分案の株価・順位は作成時点の記録です。</p></details></section>`;
+ ${lines}<p>次点を含む全候補。対象外は企業点23点以上の範囲外です。以下の配分案の株価・順位は作成時点の記録です。</p></details></section>`;
 }
 function portfolioProposalPage(){
  app.innerHTML=title('PORTFOLIO','セクター別の配分案','各枠から1社を選ぶ研究用の案です。')+allocationReviewHTML(D.portfolioProposal)+portfolioProposalHTML(D.portfolioProposal);

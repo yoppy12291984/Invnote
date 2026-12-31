@@ -732,10 +732,14 @@ function candidateOrder(rows,horizon){
  eligible.forEach((r,i)=>{if(r.assessment[key]!==previous){previous=r.assessment[key];rank=i+1;}ranks.set(r.code,rank);});
  return {commonDate,ranks,eligible,pending:rows.filter(r=>!ranks.has(r.code))};
 }
+// The label stays Buy 50. Membership requires the complete price-independent grade.
+function inPurchaseCohort(r){
+ return Number.isInteger(r.businessLong)&&r.businessLong>=23;
+}
 function candidateData(){
  const ranked=businessRankedRows(businessCompanyRows()),source=D.purchaseCompany;
  const registry=new Map((source?.companies||[]).map(r=>[r.code,r]));
- const rows=ranked.rows.filter(r=>(ranked.ranks.get(r.code)??Infinity)<=50).map(r=>{
+ const rows=ranked.rows.filter(inPurchaseCohort).map(r=>{
   const record=registry.get(r.code),assessment=ratings[r.code]||null,review=record?.comparisonReview;
   return {...r,businessRank:ranked.ranks.get(r.code),record,assessment,review,reviewed:candidateReviewMatches(review,assessment,companyEvaluation(r.code)),quote:D.purchaseCompanyQuotes?.rows?.[r.code]||null};
  });
@@ -769,7 +773,7 @@ function candidateCard(row,rank){
 }
 function savedCandidatesPage(){
  const data=candidateData();
- app.innerHTML=`<section class="candidate-board"><header class="candidate-heading"><p>企業上位50位・同点を含む</p><h1>購入候補を比較する</h1><p>企業の強さと、株価を含む投資妙味を分けて比較します。</p></header>
+ app.innerHTML=`<section class="candidate-board"><header class="candidate-heading"><p>企業点23点以上</p><h1>購入候補を比較する</h1><p>企業の強さと、株価を含む投資妙味を分けて比較します。</p></header>
  <div class="candidate-overview"><div><b>${data.rows.length}</b><span>購入候補</span></div><div><b>${data.eligible.length}</b><span>共通基準で再評価済み</span></div><div><b>${data.pending.length}</b><span>確認待ち</span></div></div>
  <p class="candidate-note">順位は再評価済み銘柄の保存点で比較しています。比較基準の株価日：${esc(data.commonDate||'未確認')}。取得終値の更新と再採点は別です。同点は同順位です。</p>
  <div class="candidate-tools">${boardControls('比較する期間','data-candidate-horizon',candidateHorizon,[['short','3か月'],['long','12か月']])}<label>銘柄を絞る<input id="candidate-query" type="search" placeholder="会社名・コード" value="${esc(candidateQuery)}"></label></div>
@@ -811,7 +815,7 @@ function candidateDemandControls(rows){
 }
 function currentCandidateData(now=new Date()){
  const ranked=businessRankedRows(businessCompanyRows());
- const cohort=ranked.rows.filter(r=>(ranked.ranks.get(r.code)??Infinity)<=50);
+ const cohort=ranked.rows.filter(inPurchaseCohort);
  const source=new Map((D.purchaseCompany?.companies||[]).map(r=>[r.code,r]));
  const companies=cohort.map(r=>({...source.get(r.code),code:r.code,name:r.name,businessLong:r.businessLong,businessRank:ranked.ranks.get(r.code)}));
  const result=commonPurchaseComparison({...D.purchaseCompany,companies},D.purchaseCompanyQuotes,now);
@@ -870,7 +874,7 @@ function commonCandidateEvidence(row){
 }
 function savedCandidateSnapshot(){
  const h=D.purchaseCompanyHistory?.current;
- if(h?.policy!=='evidence-min3-v1'||h.method!=='calendar-upside-v1'||h.available!==true||!/^\d{4}-\d{2}-\d{2}$/.test(h.date||'')||!Array.isArray(h.rows))return null;
+ if(h?.policy!=='score23-evidence-min3-v1'||h.method!=='calendar-upside-v1'||h.available!==true||!/^\d{4}-\d{2}-\d{2}$/.test(h.date||'')||!Array.isArray(h.rows))return null;
  const rows=h.rows.filter(r=>/^[0-9A-Z]{4}$/.test(r.code||'')&&['中','高'].includes(r.evidence)&&Number.isInteger(r.rank)&&r.rank>0&&Number.isFinite(r.price)&&r.price>0&&r.priceDate===h.date);
  return rows.length?{date:h.date,rows:rows.slice().sort((a,b)=>a.rank-b.rank||a.code.localeCompare(b.code))}:null;
 }
@@ -987,7 +991,7 @@ function rankedCandidatesPage(){
  ${!data.available&&!saved?'<p class="purchase-warning">終値または取引日カレンダーの更新待ちです。最新価格による順位は表示していません。</p>':''}
  ${typeof buy50Dashboard==='function'?buy50Dashboard(data,saved):''}
  <details class="ranking-options"><summary class="buy-filter">Filter & Info <small class="buy-close-date">${dateLabel}</small><small id="candidate-options-state"></small></summary>
- <p>企業上位50位・同点を含む${data.total}社 · 共通利益期間の中心価値に対する価格余地順</p>
+ <p>企業点23点以上の${data.total}社 · 共通利益期間の中心価値に対する価格余地順</p>
  <div class="purchase-status"><span><i></i>株価基準 <b>${esc(data.date||'未取得')}</b> 終値</span><span>順位算定 <b>${data.ranked.length}</b>社 · 未算定 <b>${data.pending.length}</b>社</span></div>
  <p class="purchase-period">利益期間 ${esc(data.period?.start||'同期待ち')}〜${esc(data.period?.end||'')} · 順位幅・利益の仮定は各行を開いて確認</p>
  ${candidateHistorySummary(data)}
@@ -995,7 +999,7 @@ function rankedCandidatesPage(){
  <label class="purchase-search">Search<input id="current-candidate-query" type="search" placeholder="会社名・コード・需要" value="${esc(candidateQuery)}"></label>
  <p id="candidate-demand-count" class="purchase-filter-count" aria-live="polite"></p></details>
  <div id="candidate-saved-results"></div><div class="purchase-list-heading"><span>Rank · Company</span><span>Upside</span></div><div id="current-candidate-results"></div>
- <details class="purchase-method"><summary>順位の決め方と更新</summary><p>利益予想とPERの根拠が両方3/5以上で、現モデルに一致する銘柄だけを比較します。50位の同点はすべて調査し、件数合わせはしません。</p><p>共通期間のEPS中点×PER中点を中心価値とし、中心価値÷終値−1の大きい順です。丸めるのは表示だけ。同値は同順位で、同順位内のコード順に優劣はありません。総合的な安全性や買付数量の順位ではありません。</p><p>順位幅は根拠が中以上の算定銘柄の通常EPS・PERレンジ端から計算する可能範囲で、確率や信頼区間ではありません。共通ストレスはEPS20%減・PER20%低下の比較条件で、実際の下値予想ではなく順位にも加算しません。</p><p>価格は既存の日次取得・私用同期に従い、順位と幅を受信した終値で再計算します。企業30点と保存済み10点は値動きだけで変更しません。価格余地が負の銘柄も表示します。45日超のモデル、価格未着、分割等の照合待ち、正常利益の未確認は保留です。利益対象年を自動で翌年へ読み替えません。</p><p>未公表期の横ばい延長や独自予想は個別に表示します。PERは根拠のある判断幅で、将来利益・投資リターンの精度を検証済みという意味ではありません。反証・未確認の前提を合わせて確認してください。</p><a href="#review/comparisons">過去の購入順位・比較履歴を見る</a></details></section>`;
+ <details class="purchase-method"><summary>順位の決め方と更新</summary><p>利益予想とPERの根拠が両方3/5以上で、現モデルに一致する銘柄だけを比較します。企業点は30点満点で、23点の全社を含みます。企業順位や社数では区切りません。</p><p>共通期間のEPS中点×PER中点を中心価値とし、中心価値÷終値−1の大きい順です。丸めるのは表示だけ。同値は同順位で、同順位内のコード順に優劣はありません。総合的な安全性や買付数量の順位ではありません。</p><p>順位幅は根拠が中以上の算定銘柄の通常EPS・PERレンジ端から計算する可能範囲で、確率や信頼区間ではありません。共通ストレスはEPS20%減・PER20%低下の比較条件で、実際の下値予想ではなく順位にも加算しません。</p><p>価格は既存の日次取得・私用同期に従い、順位と幅を受信した終値で再計算します。企業30点と保存済み10点は値動きだけで変更しません。価格余地が負の銘柄も表示します。45日超のモデル、価格未着、分割等の照合待ち、正常利益の未確認は保留です。利益対象年を自動で翌年へ読み替えません。</p><p>未公表期の横ばい延長や独自予想は個別に表示します。PERは根拠のある判断幅で、将来利益・投資リターンの精度を検証済みという意味ではありません。反証・未確認の前提を合わせて確認してください。</p><a href="#review/comparisons">過去の購入順位・比較履歴を見る</a></details></section>`;
  const render=()=>{const q=candidateQuery.normalize('NFKC').toLowerCase().trim(),match=r=>candidateDemandMatches(r,q),active=data.ranked.filter(match),pending=data.pending.filter(match);
  document.getElementById('candidate-saved-results').innerHTML=savedCandidateHTML(saved,match);
  document.getElementById('candidate-demand-count').textContent=`表示 ${active.length+pending.length} / ${data.total}社 · 順位は全体のまま`;
@@ -1058,7 +1062,7 @@ function candidateHistorySummary(data){
 let buyLabMode='track',buyLabWindow='126',buyLabId='',buyLabOpen=false;
 const buyLabPct=(n,u='%')=>Number.isFinite(n)?(n>0?'+':'')+n.toFixed(2)+u:'—';
 const buyLabNum=n=>Number.isFinite(n)?n.toFixed(1):'—';
-const buyLabTitle=p=>p==='score'?'旧12か月点':p==='legacy'?'旧Buy 50':'中以上';
+const buyLabTitle=p=>p==='score'?'旧12か月点':p==='legacy'?'旧Buy 50':p==='evidence-min3-v1'?'旧・企業上位50位':'企業点23点以上';
 function buyLabRing(value,caption){
  const n=Number.isFinite(value)?Math.min(100,Math.max(value,0)):0;
  return `<div class="bl-ring"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36"/><circle cx="40" cy="40" r="36" pathLength="100" stroke-dasharray="${n} 100"/></svg><b>${Number.isFinite(value)?Math.round(value):'—'}</b><small>${caption}</small></div>`;
@@ -1071,7 +1075,7 @@ function buy50Dashboard(data,saved){
  const ready=lab?.schema===1&&lab.asOf===D.purchaseCompanyQuotes?.date&&Array.isArray(lab.runs);
  return `<section class="bl" aria-label="Buy 50の概要と検証"><div class="bl-overview">
  ${buyLabRing(100*good/n,'充足率 %')}
- <div><div class="bl-caption">BUY 50　/　根拠が中以上</div>
+ <div><div class="bl-caption">BUY 50　/　企業点23点以上</div>
  <div class="bl-head">${data.available?'順位あり '+data.ranked.length:saved?'保存順位 '+saved.rows.length:'終値待ち'}<small> ／ 候補 ${n}社</small></div>
  <div class="bl-stack" aria-hidden="true">${groups.map(([,v])=>`<i style="width:${100*v/n}%"></i>`).join('')}</div>
  <div class="bl-legend">${groups.map(([k,v])=>`<span>${k} ${v}</span>`).join('')}</div></div></div>
@@ -1123,7 +1127,7 @@ function buyLabTrack(lab,r,h){
  const avg=a=>a.reduce((v,x)=>v+x,0)/a.length;
  const tests=samples.filter(x=>x.blend);
  const trend=tests.length?lab.study.weights.map((_,i)=>avg(tests.map(x=>x.blend[i]))):[];
- const feedback=progress||r.policy!=='evidence-min3-v1'?'':`<details><summary>配分の見直し · 評価済み ${tests.length}期間</summary>
+ const feedback=progress||r.policy!=='score23-evidence-min3-v1'?'':`<details><summary>配分の見直し · 評価済み ${tests.length}期間</summary>
  <p>各記録で当時の価格余地と63日騰落率を百分位にそろえ、同じ銘柄で5通りの順位を比較。価格余地だけのScoreに対する差を、期間の重複を除いて平均します。</p>
  ${tests.length?buyLabBars(trend.map(x=>x-trend[0]),lab.study.weights.map(w=>w+' / '+(100-w)),'pt'):''}
  <p>${tests.length<4?'4期間未満のため配分は判定保留。':trend.every(x=>x<=trend[0])?'価格余地だけの順位を上回る配分はありません。':'改善した配分は次の未使用期間で再確認。'}本番の順位には自動反映しません。</p></details>`;
@@ -1144,7 +1148,7 @@ function buyLabTrack(lab,r,h){
  ${r.members?`<details><summary>当時の順位と銘柄ごとの騰落率</summary>${r.members.map(([c,rank,score],i)=>`<div class="bl-member"><span>${rank}位</span><span>${esc(lab.names[c]||c)} ${esc(c)}${score?' · '+score+'点':''}</span><b>${buyLabPct(res.returns[i])}</b></div>`).join('')}</details>`:''}`;
 }
 function buyLabView(lab){
- const r=lab.runs.find(x=>x.id===buyLabId)||lab.runs.find(x=>x.policy==='evidence-min3-v1')||lab.runs.at(-1);
+ const r=lab.runs.find(x=>x.id===buyLabId)||lab.runs.find(x=>x.policy==='score23-evidence-min3-v1')||lab.runs.at(-1);
  const group=(opts,key,val)=>`<div class="bl-choices">${opts.map(([k,t])=>`<button type="button" data-bl-${key}="${k}" aria-pressed="${k===val}">${t}</button>`).join('')}</div>`;
  if(!r)return '<p>追跡できる記録がありません。</p>';
  return group([['track','順位の追跡'],['study','過去の配分比較']],'mode',buyLabMode)+group([['63','3か月'],['126','6か月'],['252','12か月'],...(buyLabMode==='track'?[['now','途中']]:[])],'window',buyLabWindow)+
