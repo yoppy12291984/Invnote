@@ -319,7 +319,15 @@ function validBundle(d){
   const u=d.usResearch, codes=new Set(), day=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s);
   const scale=(n,max)=>Number.isInteger(n)&&n>0&&n<=max;
   if(u?.schema!==1||!Array.isArray(u.rows)||!u.rows.length||!day(u.asOf))return false;
+  if(u.daily&&(!day(u.daily.session)||typeof u.daily.checked!=='string'||!day(u.daily.checked.slice(0,10))))return false;
   for(const r of u.rows){
+   if(u.daily&&(!r?.live||!Array.isArray(r.pending)||!r.pending.every(s=>typeof s==='string')))return false;
+   if(r?.live){
+    const a=r.live;
+    if((a.day&&(!day(a.day)||!/^https:\/\/finance\.yahoo\.com\/quote\//.test(a.url)))||
+       (a.end&&(!day(a.end)||!/^https:\/\/stockanalysis\.com\/stocks\//.test(a.quarterUrl)))||
+       (a.firstPass&&typeof a.detected!=='string'))return false;
+   }
    if(!r||!(/^[A-Z][A-Z0-9.-]{0,11}$/).test(r.code)||codes.has(r.code)||!scale(r.depth,5)||!day(r.date)||!day(r.depthDate))return false;
    codes.add(r.code);
    if(!['name','sector','task','priceDate','aliases'].every(k=>typeof r[k]==='string')||!Number.isFinite(r.price)||r.price<=0)return false;
@@ -327,7 +335,8 @@ function validBundle(d){
    if(!r.links.every(p=>/^https:\/\/[^\s<>]+$/.test(p[1]))||(r.nextDate!=null&&!day(r.nextDate)))return false;
    if(r.axes||r.values){
     if(!Array.isArray(r.axes)||r.axes.length!==6||!r.axes.every(v=>scale(v,5)))return false;
-    if(!Array.isArray(r.values)||r.values.length!==3||!r.values.every((v,i,a)=>Number.isFinite(v)&&v>=0&&(!i||v>=a[i-1])))return false;
+    if(r.values==null){if(!r.valuePending)return false;}
+    else if(!Array.isArray(r.values)||r.values.length!==3||!r.values.every((v,i,a)=>Number.isFinite(v)&&v>=0&&(!i||v>=a[i-1])))return false;
    }
    if(r.short!=null||r.long!=null){if(!scale(r.short,10)||!scale(r.long,10)||!day(r.ratingDate))return false;}
    if(r.screen&&(!Array.isArray(r.screen.rev)||!Array.isArray(r.screen.period)||r.screen.k!==r.code))return false;
