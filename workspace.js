@@ -2,7 +2,7 @@
 'use strict';
 const appRelease=JSON.parse(document.getElementById('app-release').textContent);
 let personalStocks=[],personalPositions=[],positionMeta={},researchHash='',syncTime=0;
-let directoryQuery='',directorySort='code';
+let directoryQuery='',directorySort='default',directoryMarket='all';
 let priorityBriefings=null;
 let recentNewsSnapshot=null;
 function priorityNewsRows(rows){
@@ -121,56 +121,103 @@ function watchedCompanyRows(localWatch){
   .map(code=>({code,name:notes[code].name,status:'監視',source:'この端末'}));
 }
 function directoryKey(value){
- return normalizeCompanyQuery(value).replace(/\s+/g,'').replace(/にっぽん|ニッポン|にほん|ニホン/g,'日本');
+ return normalizeCompanyQuery(value).replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96))
+  .replace(/[\s.・･'’‐‑–—\-]/g,'').replace(/ニッポン|ニホン/g,'日本');
+}
+function usDirectoryNames(r){
+ return [r.name,...r.aliases.split(/\s+/)].map(directoryKey).filter(Boolean);
+}
+function directoryMatch(r,q){
+ if(!q||r.codeKey===q)return 0;
+ if(r.names.includes(q))return 1;
+ if(r.codeKey.startsWith(q))return 2;
+ if(r.names.some(n=>n.startsWith(q)))return 3;
+ return r.codeKey.includes(q)||r.names.some(n=>n.includes(q))?4:-1;
 }
 function stockDirectory(){
  const business=businessRankedRows(businessCompanyRows()),domestic=boardRows(false);
  const short=savedRankedRows(domestic,'short'),long=savedRankedRows(domestic,'long');
  const buy=currentCandidateData(),buyRows=new Map(buy.rows.map(x=>[x.code,x]));
- const rows=business.rows.map(r=>{
-  const key=directoryKey(r.name);
-  return {...r,key,codeKey:normalizeCompanyQuery(r.code),overall:business.ranks.get(r.code),
+ const jp=business.rows.map(r=>{
+  return {...r,market:'JP',names:[directoryKey(r.name)],codeKey:directoryKey(r.code),overall:business.ranks.get(r.code),
    buy:buyRows.get(r.code)?.rank,short:short.ranks.get(r.code),long:long.ranks.get(r.code)};
  });
+ const us=D.usResearch?.rows||[];
+ const rows=jp.concat(us.map(r=>({market:'US',code:r.code,codeKey:directoryKey(r.code),name:r.name,
+  ja:r.aliases.split(/\s+/)[0],names:usDirectoryNames(r),pending:usPending(r),depth:r.depth,
+  businessLong:usPending(r)?null:usMeasures.business[2](r)})));
+ const byCode=new Map(rows.slice(jp.length).map(r=>[r.code,r]));
+ for(const [field,metric] of [['overall','business'],['screen','screen'],['short','short'],['long','long']]){
+  for(const {r,rank} of usSorted(us,metric))byCode.get(r.code)[field]=rank;
+ }
+ const path=r=>r.market==='US'?'stocks/us/'+encodeURIComponent(r.code):'company/'+r.code;
  const columns=[['overall','企業'],['buy','Buy 50'],['short','3か月'],['long','12か月']];
+ const usColumns=[columns[0],['screen','長期比較'],...columns.slice(2)];
  const methods=[['kiyohara','清原・調査'],['cand','清原・抽出'],['reb','逆張り'],['cs','CAN-SLIM']];
- app.innerHTML=`<section class="stock-directory"><div class="us-switch"><strong>JP Stocks</strong><a href="#ranking/us">US Stocks</a></div><div class="directory-tools">
- <input type="search" id="directory-query" placeholder="銘柄名・コードで検索" aria-label="銘柄名・コードで検索" autocomplete="off" value="${esc(directoryQuery)}">
- <select aria-label="表示順">${[['code','コード'],...columns].map(([k,label])=>`<option value="${k}">${label}順</option>`).join('')}</select></div>
+ app.innerHTML=`<section class="stock-directory"><div class="directory-tools">
+ <input type="search" id="directory-query" placeholder="社名・コード・ティッカーで検索" aria-label="日本株・米国株を社名、コード、ティッカーで検索" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" value="${esc(directoryQuery)}">
+ <div class="directory-markets" role="group" aria-label="市場で絞り込み">
+ ${[['all','すべて'],['JP','日本株'],['US','米国株']].map(([k,label])=>`<button type="button" data-market="${k}">${label}</button>`).join('')}</div>
+ <select aria-label="表示順"></select></div>
  <div class="directory-summary"><strong role="status"></strong><details><summary>順位の見方</summary>
- <p>企業は四季報全体の30点評価。3か月・12か月は国内の保存投資評価。検索しても全体の順位を表示し、同点は同順位です。各点数と調査日は銘柄をタップして確認できます。</p>
+ <p>順位は日本株と米国株で別々に集計し、検索後も各市場の順位を表示します。コードやティッカーの完全一致を最優先し、次に社名の完全一致を表示します。</p>
+ <p>日本株の企業順位は四季報全体の30点評価。米国株は収録銘柄内の企業評価と長期比較を表示します。3か月・12か月は各市場の投資評価です。</p>
  <p>Buy 50 ${buy.available?esc(buy.date)+' 終値':'価格確認待ち'} · 企業点23点以上が対象。保留は算定条件が未確認、— は順位なし。</p>
  <p>手法別は各タブに掲載された順位のみ表示。逆張りは進行順です。未取得や保存分だけの手法は全件比較できません。</p><div id="directory-dates"></div></details></div>
+ <div class="directory-us-link"><a href="#ranking/us">US Stock Ranking →</a>
+ ${!jp.length||!us.length?'<a href="#settings">'+(!rows.length?'日米の銘柄':!us.length?'米国株':'日本株')+'を同期</a>':''}</div>
  <div id="directory-rows"></div></section>`;
  const host=document.getElementById('directory-rows'),input=document.getElementById('directory-query');
  const sortBox=app.querySelector('.directory-tools select'),count=app.querySelector('.directory-summary strong');
- const indices=new Map();
+ const indices=new Map(),markets=app.querySelectorAll('.directory-markets button');
+ function updateControls(){
+  for(const btn of markets)btn.setAttribute('aria-pressed',String(btn.dataset.market===directoryMarket));
+  const choices=directoryMarket==='US'?usColumns:directoryMarket==='JP'?columns:columns.filter(([key])=>key!=='buy');
+  if(directorySort!=='code'&&!choices.some(([k])=>k===directorySort))directorySort='default';
+  sortBox.innerHTML='<option value="default">標準</option>'+[['code','コード'],...choices].map(([k,label])=>`<option value="${k}">${label}順</option>`).join('');
+  sortBox.value=directorySort;
+ }
  let matches=[];
  function paint(){
   const q=directoryKey(directoryQuery);
-  const rank=r=>r[directorySort]??Infinity;
-  matches=rows.filter(r=>!q||r.codeKey.includes(q)||r.key.includes(q));
-  matches.sort((a,b)=>(directorySort==='code'?0:rank(a)-rank(b))||a.code.localeCompare(b.code,'en',{numeric:true}));
-  count.textContent='四季報 '+matches.length+' / '+rows.length+'社';
+  const rank=r=>typeof r[directorySort]==='number'?r[directorySort]:Infinity;
+  matches=rows.filter(r=>{
+   if(directoryMarket!=='all'&&directoryMarket!==r.market)return false;
+   r.match=directoryMatch(r,q);return r.match>=0;
+  });
+  matches.sort((a,b)=>a.match-b.match||rank(a)-rank(b)||a.code.localeCompare(b.code,'en',{numeric:true}));
+  // Alternate equally relevant hits so one market cannot bury the other.
+  if(q&&directoryMarket==='all'&&directorySort==='default'){
+   const positions=new Map();
+   for(const r of matches){
+    const group=r.market+r.match;
+    r.place=positions.get(group)||0;positions.set(group,r.place+1);
+   }
+   matches.sort((a,b)=>a.match-b.match||a.place-b.place);
+  }
+  const n=matches.filter(r=>r.market==='US').length;
+  count.textContent=[directoryMarket!=='US'&&'日本株 '+(matches.length-n)+'社',directoryMarket!=='JP'&&'米国株 '+n+'社'].filter(Boolean).join(' · ');
   host.innerHTML=matches.map(r=>{
-   const tags=methods.map(([k,label])=>{const n=indices.get(k)?.get(r.code);return n?`<span>${label} ${n}位</span>`:'';}).join('');
-   return `<a class="directory-row" href="#company/${esc(r.code)}"><div><small>${esc(r.code)}</small><b>${esc(r.name)}</b><em>${r.businessLong==null?'未採点':r.businessLong+' / 30'}</em></div>
-   <div class="directory-ranks">${columns.map(([k,label])=>`<span>${label}<strong>${r[k]!=null?r[k]+'位':k==='buy'&&buyRows.has(r.code)?'保留':'—'}</strong></span>`).join('')}</div>
+   const isUS=r.market==='US';
+   const tags=isUS?'':methods.map(([k,label])=>{const n=indices.get(k)?.get(r.code);return n?`<span>${label} ${n}位</span>`:'';}).join('');
+   return `<a class="directory-row" href="#${esc(path(r))}"><div><small><span class="directory-market">${r.market}</span> ${esc(r.code)}</small><b>${esc(r.ja||r.name)}</b><em>${r.pending?'再評価待ち':r.businessLong==null?'未採点':r.businessLong+' / 30'}</em></div>
+   ${isUS?`<small>${r.ja?esc(r.name)+' · ':''}調査度 ★${r.depth}</small>`:''}
+   <div class="directory-ranks">${(isUS?usColumns:columns).map(([k,label])=>`<span>${label}<strong>${r[k]!=null?r[k]+'位':k==='buy'&&buyRows.has(r.code)?'保留':'—'}</strong></span>`).join('')}</div>
    ${tags?`<div class="directory-tags">${tags}</div>`:''}</a>`;
-  }).join('')||(rows.length?'<p class="empty">一致する銘柄がありません。社名の一部かコードで検索してください。</p>':'<p class="empty">四季報は未同期です。<a href="#settings">設定・同期へ</a></p>');
+  }).join('')||'<p class="empty">'+(!rows.length||(directoryMarket==='US'&&!us.length)||(directoryMarket==='JP'&&!jp.length)?'銘柄データは未同期です。':'一致する銘柄がありません。社名の一部やコードで検索してください。')+'</p>';
  }
- sortBox.value=directorySort;
+ updateControls();
+ for(const btn of markets)btn.onclick=()=>{directoryMarket=btn.dataset.market;updateControls();paint();};
  sortBox.onchange=()=>{directorySort=sortBox.value;paint();};
  input.oninput=()=>{directoryQuery=input.value;paint();};
  input.onkeydown=e=>{
   if(e.key!=='Enter'||e.isComposing||!directoryQuery.trim())return;
-  const q=directoryKey(directoryQuery);
-  const exact=matches.filter(r=>r.key===q||r.codeKey===q);
-  const row=matches.length===1?matches[0]:exact.length===1?exact[0]:null;
-  if(row){e.preventDefault();location.hash='company/'+row.code;}
+  if(!directoryKey(directoryQuery))return;
+  const row=matches[0];
+  if(row&&(matches.length===1||row.match<=1&&matches[1].match>row.match)){e.preventDefault();location.hash=path(row);}
  };
  paint();
- if(!rows.length)return;
+ if(!jp.length)return;
  Promise.resolve().then(loadMethodInputs).then(({feed,ranking,rebound,canslim})=>{
   if(!host.isConnected)return;
   const inputs={cand:feed,reb:rebound,cs:canslim},saved=D.kiyoharaRanking;

@@ -1742,7 +1742,7 @@ function usSorted(rows,metric){
  });
  return ranked;
 }
-function usResearchPage(code){
+function usResearchPage(code,fromStocks=false){
  const u=D.usResearch, f=usFilters, money=v=>Number.isFinite(v)?'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'未算定';
  const star=n=>`<span class="us-stars" aria-label="調査充実度 ${n} / 5">${'★'.repeat(n)}<i>${'☆'.repeat(5-n)}</i></span>`;
  const signed=n=>(n>=0?'+':'')+n.toFixed(1)+'%';
@@ -1757,7 +1757,7 @@ function usResearchPage(code){
  const label=(key,v)=>`<div><small>${esc(key)}</small><b>${esc(v)}</b></div>`;
  const dateInfo=r=>`最終調査 ${esc(r.date)}　次回決算 ${esc(r.nextDate?r.nextDate+'（米国）':'未確認')}`;
  if(code){
-  const back='<a class="us-back" href="#ranking/us">← US Stock Ranking</a>';
+  const back=fromStocks?'<a class="us-back" href="#stocks">← Stocks</a>':'<a class="us-back" href="#ranking/us">← US Stock Ranking</a>';
   if(!r){app.innerHTML=back+'<p>この銘柄の調査は未登録です。</p>';return;}
   const s=r.screen, v=usPending(r)?null:r.values, q=r.forecast;
   const a=r.live, sDate=(s?.factors&&s.liveDay)||s?.basis||'2026-12-30';
@@ -1832,11 +1832,11 @@ function usResearchPage(code){
   <div id="us-list"></div></section>`;
  const by=id=>app.querySelector('#us-'+id);
  function paint(){
-  const [title,max]=usMeasures[f.metric],norm=s=>String(s).normalize('NFKC').toLowerCase().replace(/[\s.・ー-]/g,'');
+  const [title,max]=usMeasures[f.metric],q=directoryKey(f.query);
   const list=usSorted(rows,f.metric).filter(({r,rank})=>
    (!f.depth||r.depth==f.depth)&&(!f.sector||r.sector===f.sector)&&
    (!f.scope||({urgent:usPending(r),retry:r.live?.priceError||r.live?.finError,fair:r.values&&!usPending(r),missing:!rank,pending:r.depth<5,report:r.reports.length})[f.scope])&&
-   norm([r.name,r.code,r.aliases,r.sector].join(' ')).includes(norm(f.query)));
+   (!q||[directoryKey(r.code),directoryKey(r.sector),...usDirectoryNames(r)].some(n=>n.includes(q))));
   by('count').textContent=title+'順　'+list.length+'社 / 順位あり '+list.filter(t=>t.rank).length+'社';
   const active=[f.sector,f.depth,f.scope].filter(Boolean).length;
   by('active').textContent=active?'（'+active+'件適用）':'';

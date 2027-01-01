@@ -1685,7 +1685,15 @@ nav[aria-label="メインナビゲーション"] a span{max-width:100%;overflow:
  .workspace-tabs[data-area=ranking] a.action{justify-content:center;font-size:12px;overflow:hidden}
 }
 .stock-directory{max-width:760px;margin:0 auto;font-variant-numeric:tabular-nums}
-.directory-tools{display:grid;gap:8px;grid-template-columns:minmax(0,1fr) auto}
+.directory-tools{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) auto}
+.directory-tools input{grid-column:1/-1}
+.directory-markets{display:flex;align-items:stretch;background:var(--soft);border-radius:10px;padding:3px}
+.directory-markets button{flex:1;min-width:0;padding:0 2px;font:inherit;font-size:13px;font-weight:600;white-space:nowrap;background:transparent;color:var(--mut);border:0;border-radius:8px;cursor:pointer}
+.directory-markets button[aria-pressed=true]{background:var(--paper);color:var(--green);box-shadow:0 1px 3px #0002}
+.directory-us-link{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:10px}
+.directory-us-link a{color:var(--green);text-decoration:none}
+.directory-row>div>small{white-space:nowrap}
+.directory-market{display:inline-block;font-size:11px;font-weight:650;border-radius:4px;color:var(--green);background:var(--soft);padding:1px 4px}
 .directory-tools input,.directory-tools select{min-width:0;width:100%;border-radius:10px;background:var(--paper);border:1px solid var(--line);color:var(--ink);padding:10px 8px;min-height:44px}
 .directory-tools input{font-size:16px}
 .directory-tools select{font-size:13px}
