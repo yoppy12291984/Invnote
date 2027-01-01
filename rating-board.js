@@ -1742,11 +1742,89 @@ function usSorted(rows,metric){
  });
  return ranked;
 }
-function usResearchPage(code,fromStocks=false){
+const usSectorView={metric:'screen',query:'',scroll:0};
+function usSectorGroups(rows,metric){
+ const groups=new Map();
+ for(const item of usSorted(rows,metric)){
+  const name=item.r.sector||'未分類';
+  if(!groups.has(name))groups.set(name,{name,members:[],ranked:0});
+  const group=groups.get(name),prev=group.members.at(-1);
+  if(item.rank){
+   group.ranked++;
+   item.localRank=prev?.rank===item.rank?prev.localRank:group.ranked;
+  }
+  group.members.push(item);
+ }
+ return [...groups.values()].sort((a,b)=>b.members.length-a.members.length||a.name.localeCompare(b.name,'ja'));
+}
+function usSectorsPage(id,code){
+ const u=D.usResearch,view=usSectorView,base='#ranking/us-sectors';
+ if(!u?.rows?.length){usResearchPage(null,false,true);return;}
+ const groups=()=>usSectorGroups(u.rows,view.metric);
+ const routeFor=name=>base+'/'+encodeURIComponent(name);
+ const selected=id&&groups().find(g=>encodeURIComponent(g.name)===id);
+ if(code&&selected?.members.some(x=>x.r.code===code)){
+  usResearchPage(code,false,true);return;
+ }
+ const back='<a class="sector-back" href="'+base+'">‹ US Sectors に戻る</a>';
+ if(id&&!selected){app.innerHTML='<section class="sector-board">'+back+'<p>指定された業種は見つかりません。</p></section>';return;}
+ const metrics=['screen','quality','business','long','short','gap','depth'];
+ const options=metrics.map(k=>`<option value="${k}" ${view.metric===k?'selected':''}>${usMeasures[k][0]}順</option>`).join('');
+ const day=u.daily?.session;
+ app.innerHTML=`<section class="sector-board us-sectors">
+  ${selected?back:''}
+  <div class="sector-head"><h1>${selected?esc(selected.name):'US Sectors'}</h1><small>${day?'米国 '+esc(day)+' 終値':'調査版 '+esc(u.asOf)}</small></div>
+  ${selected?'':'<input id="us-sector-search" type="search" aria-label="業種・会社名・ティッカーで検索" placeholder="業種・会社名・ティッカーで検索" autocomplete="off" value="'+esc(view.query)+'">'}
+  <div class="us-sector-tools"><p role="status" id="us-sector-status"></p><select id="us-sector-sort" aria-label="業種内の順位の種類">${options}</select></div>
+  <div id="us-sector-list"></div>
+  <details class="sector-note"><summary>順位と分類の見方</summary>
+   <p>米国上場の収録銘柄を、US Stocks と同じ業種に1社ずつ分類しています。業種一覧は収録社数の多い順です。各業種の先頭銘柄は選択した指標で決まり、同点は同順位です。</p>
+   <p>業種内順位と米国株全体の順位は検索しても変わりません。未採点や再評価待ちなどで順位が付かない場合は「—」を表示します。調査度は資料の確認状況です。</p>
+   <a href="#ranking/us">US Stocks で採点方法を見る →</a>
+  </details></section>`;
+ const list=document.getElementById('us-sector-list'),status=document.getElementById('us-sector-status');
+ function render(){
+  const [label,max]=usMeasures[view.metric];
+  const score=x=>!x.rank?'—':view.metric==='gap'?(x.v>0?'+':'')+x.v.toFixed(1)+'%':view.metric==='depth'?'★'+x.v:x.v+' / '+max;
+  const line=item=>{
+   const {r,rank,localRank}=item;
+   const company=r.aliases.split(/\s+/)[0]||r.name;
+   const caption=rank?'全体 '+rank+'位':usPending(r)?'再評価待ち':r.live?.priceError&&['screen','gap'].includes(view.metric)?'終値確認待ち':'順位なし';
+   return `<a class="sector-line sector-stock" href="${routeFor(r.sector||'未分類')}/${encodeURIComponent(r.code)}">
+    <b>${localRank?localRank+'位':'—'}</b><span>${esc(company)}<small>${esc(r.code)} · ${caption} · ★${r.depth}</small>${selected?'':'<small>'+esc(r.sector||'未分類')+'</small>'}</span>
+    <strong>${score(item)}</strong></a>`;
+  };
+  const all=groups();
+  if(selected){
+   const g=all.find(g=>g.name===selected.name);
+   status.textContent=g.members.length+'社 · 順位あり '+g.ranked+'社';
+   list.innerHTML=`<div class="sector-columns"><span>業種内</span><span>銘柄・全体順位</span><span>${label}</span></div>`+g.members.map(line).join('');
+   return;
+  }
+  const q=directoryKey(view.query);
+  const hits=q?all.filter(g=>directoryKey(g.name).includes(q)):[];
+  const companies=q?all.flatMap(g=>g.members).filter(({r})=>[directoryKey(r.code),...usDirectoryNames(r)].some(n=>n.includes(q))):[];
+  const visible=q?hits:all;
+  status.textContent=q?hits.length+'業種 · 銘柄 '+companies.length+'社':all.length+'業種 · '+u.rows.length+'社';
+  list.innerHTML=visible.map(g=>{
+   const leaders=g.members.filter(x=>x.localRank===1);
+   const lead=g.ranked?'首位 '+leaders.slice(0,3).map(x=>x.r.code).join('・')+(leaders.length>3?' ほか'+(leaders.length-3)+'社':''):'順位なし';
+   return `<a class="sector-line sector-group" href="${routeFor(g.name)}"><span>${esc(g.name)}<small>${esc(lead)}</small></span>
+    <em>${g.members.length}社<small>${g.ranked?'順位あり '+g.ranked+'社':'—'}</small></em></a>`;
+  }).join('')+(companies.length?'<div class="sector-columns"><span>業種内</span><span>該当銘柄</span><span>'+label+'</span></div>'+companies.map(line).join(''):'')||'<p class="empty">一致する業種・銘柄がありません。</p>';
+ }
+ const query=document.getElementById('us-sector-search');
+ if(query)query.oninput=()=>{view.query=query.value;view.scroll=0;render()};
+ document.getElementById('us-sector-sort').onchange=e=>{view.metric=e.target.value;render()};
+ if(!selected)list.onclick=()=>{view.scroll=window.scrollY};
+ render();
+ if(!selected&&view.scroll)requestAnimationFrame(()=>{if(location.hash===base)window.scrollTo(0,view.scroll)});
+}
+function usResearchPage(code,fromStocks=false,fromSector=false){
  const u=D.usResearch, f=usFilters, money=v=>Number.isFinite(v)?'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'未算定';
  const star=n=>`<span class="us-stars" aria-label="調査充実度 ${n} / 5">${'★'.repeat(n)}<i>${'☆'.repeat(5-n)}</i></span>`;
  const signed=n=>(n>=0?'+':'')+n.toFixed(1)+'%';
- const head='<h2>US Stock Ranking</h2>';
+ const head=fromSector?'<h2>US Sectors</h2>':'<h2>US Stock Ranking</h2>';
  if(!u?.rows?.length){
   app.innerHTML='<div class="us-panel">'+head+'<p>調査データを未受信</p><p>保存済みの研究を同期すると、ランキングと企業別の分析を表示します。</p><button class="action" id="us-sync">研究データを同期</button></div>';
   app.querySelector('#us-sync').onclick=()=>document.getElementById('workspace-sync')?.click();return;
@@ -1757,7 +1835,8 @@ function usResearchPage(code,fromStocks=false){
  const label=(key,v)=>`<div><small>${esc(key)}</small><b>${esc(v)}</b></div>`;
  const dateInfo=r=>`最終調査 ${esc(r.date)}　次回決算 ${esc(r.nextDate?r.nextDate+'（米国）':'未確認')}`;
  if(code){
-  const back=fromStocks?'<a class="us-back" href="#stocks">← Stocks</a>':'<a class="us-back" href="#ranking/us">← US Stock Ranking</a>';
+  const back=fromSector&&r?'<a class="us-back" href="#ranking/us-sectors/'+encodeURIComponent(r.sector||'未分類')+'">← '+esc(r.sector||'未分類')+'</a>':
+   fromStocks?'<a class="us-back" href="#stocks">← Stocks</a>':'<a class="us-back" href="#ranking/us">← US Stock Ranking</a>';
   if(!r){app.innerHTML=back+'<p>この銘柄の調査は未登録です。</p>';return;}
   const s=r.screen, v=usPending(r)?null:r.values, q=r.forecast;
   const a=r.live, sDate=(s?.factors&&s.liveDay)||s?.basis||'2026-12-30';
