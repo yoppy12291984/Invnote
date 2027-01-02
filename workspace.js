@@ -986,10 +986,11 @@ if(tabSettings['discover/inv:vHot']&&!tabSettings['notebook/inv:vHot'])tabSettin
 function tabOption(key,label){
  const value=tabSettings[key],name=typeof value?.label==='string'?value.label.trim().slice(0,30):'';
  const legacySearch=key==='discover'&&name==='Search';
+ const legacyJapan=(key==='ranking/all'&&name==='Rank')||(key==='ranking/sectors'&&name==='Sectors');
  const legacyPortfolio=key==='today/inv:vPf'&&['ポートフォリオ','PF','P/F'].includes(name.normalize('NFKC'));
  const legacyPilot=key==='ranking/candidates'&&['買い優先(試用)','買い優先(使用)','最優先(試用)','最優先(使用)'].includes(name.normalize('NFKC'));
  const japaneseLabel=/[\u3040-\u30ff\u3400-\u9fff\uff66-\uff9f]/.test(name);
- return {label:!name||legacySearch||legacyPortfolio||legacyPilot||japaneseLabel?label:name,hidden:typeof value?.hidden==='boolean'?value.hidden:key==='today/inv:vTodos'};
+ return {label:!name||legacySearch||legacyJapan||legacyPortfolio||legacyPilot||japaneseLabel?label:name,hidden:typeof value?.hidden==='boolean'?value.hidden:key==='today/inv:vTodos'};
 }
 function applyTabSettings(){
  for(const [area,items] of Object.entries(defaultSections)){
